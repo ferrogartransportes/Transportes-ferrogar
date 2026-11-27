@@ -1276,49 +1276,73 @@
                                 <h3 class="font-bold text-base flex items-center gap-2 text-accentBlue">
                                     <i class="fa-solid fa-folder-open"></i> Histórico General de Envíos y Facturación
                                 </h3>
-                                <p class="text-xs text-slate-400 mt-0.5">Consulte y filtre por día, semana, mes, año o fecha exacta, con búsqueda por factura, cliente o chofer.</p>
+                                <p class="text-xs text-slate-400 mt-0.5">Filtre por calendario escogiendo cualquier día, semana, mes o año, y consulte el desglose de viajes por sucursal.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <select id="filterType" onchange="cambiarFiltroHistoricoTipo()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-accentBlue font-medium">
                                     <option value="todos">Todo el Historial</option>
-                                    <option value="dia">Hoy (Día)</option>
-                                    <option value="semana">Esta Semana</option>
-                                    <option value="mes">Este Mes</option>
-                                    <option value="anio">Este Año</option>
-                                    <option value="fecha">Fecha Específica...</option>
+                                    <option value="dia">Por Día (Calendario)</option>
+                                    <option value="semana">Por Semana (Calendario)</option>
+                                    <option value="mes">Por Mes (Calendario)</option>
+                                    <option value="anio">Por Año</option>
                                 </select>
-                                
-                                <input type="date" id="historicoDateInput" onchange="renderHistoricoTable()" class="hidden bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-accentBlue">
 
                                 <div class="relative">
                                     <input type="text" id="historicoSearchInput" oninput="debouncedRenderHistorico()" placeholder="Buscar factura, cliente, chofer..." class="bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-200 w-56 sm:w-64 focus:outline-none focus:border-accentBlue">
                                     <span class="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-500"><i class="fa-solid fa-magnifying-glass text-xs"></i></span>
                                 </div>
 
-                                <button onclick="limpiarFiltrosHistorico()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs transition-all flex items-center gap-1">
+                                <button onclick="limpiarFiltrosHistorico()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs transition-all flex items-center gap-1 cursor-pointer">
                                     <i class="fa-solid fa-filter-circle-xmark"></i> Limpiar
                                 </button>
                             </div>
                         </div>
 
-                        <!-- BOTONES DE ACCESO RÁPIDO POR PERÍODO -->
-                        <div class="flex flex-wrap items-center gap-2 pt-1 pb-1">
-                            <span class="text-xs text-slate-400 font-semibold mr-1 flex items-center gap-1">
-                                <i class="fa-solid fa-calendar-days text-accentBlue"></i> Período:
-                            </span>
-                            <button onclick="setHistoricoPeriodo('dia')" id="histPill_dia" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors">Hoy (Día)</button>
-                            <button onclick="setHistoricoPeriodo('semana')" id="histPill_semana" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors">Esta Semana</button>
-                            <button onclick="setHistoricoPeriodo('mes')" id="histPill_mes" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors">Este Mes</button>
-                            <button onclick="setHistoricoPeriodo('anio')" id="histPill_anio" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors">Este Año</button>
-                            <button onclick="setHistoricoPeriodo('todos')" id="histPill_todos" class="px-3 py-1 rounded-lg text-xs font-bold bg-accentBlue text-white shadow-sm transition-colors">Todo el Historial</button>
+                        <!-- BOTONES DE ACCESO RÁPIDO + SELECTOR DE CALENDARIO (DÍA, SEMANA, MES, AÑO) -->
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs text-slate-400 font-semibold mr-1 flex items-center gap-1">
+                                    <i class="fa-solid fa-calendar-days text-accentBlue"></i> Período:
+                                </span>
+                                <button type="button" onclick="setHistoricoPeriodo('dia')" id="histPill_dia" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors cursor-pointer">Por Día</button>
+                                <button type="button" onclick="setHistoricoPeriodo('semana')" id="histPill_semana" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors cursor-pointer">Por Semana</button>
+                                <button type="button" onclick="setHistoricoPeriodo('mes')" id="histPill_mes" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors cursor-pointer">Por Mes</button>
+                                <button type="button" onclick="setHistoricoPeriodo('anio')" id="histPill_anio" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors cursor-pointer">Por Año</button>
+                                <button type="button" onclick="setHistoricoPeriodo('todos')" id="histPill_todos" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-accentBlue text-white shadow-sm transition-colors cursor-pointer">Todo el Historial</button>
+                            </div>
+
+                            <!-- Controles interactivos de calendario según el período elegido -->
+                            <div id="historicoCalendarControls" class="hidden flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="navegarCalendarioHistorico(-1)" title="Período anterior" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center justify-center cursor-pointer transition-colors">
+                                    <i class="fa-solid fa-chevron-left text-[11px]"></i>
+                                </button>
+
+                                <input type="date" id="historicoDateInput" onchange="renderHistoricoTable()" class="hidden bg-slate-950 border border-accentBlue/60 rounded-xl px-3 py-1.5 text-xs text-slate-100 font-semibold focus:outline-none focus:border-accentBlue cursor-pointer">
+
+                                <input type="week" id="historicoWeekInput" onchange="renderHistoricoTable()" class="hidden bg-slate-950 border border-accentBlue/60 rounded-xl px-3 py-1.5 text-xs text-slate-100 font-semibold focus:outline-none focus:border-accentBlue cursor-pointer">
+
+                                <input type="month" id="historicoMonthInput" onchange="renderHistoricoTable()" class="hidden bg-slate-950 border border-accentBlue/60 rounded-xl px-3 py-1.5 text-xs text-slate-100 font-semibold focus:outline-none focus:border-accentBlue cursor-pointer">
+
+                                <select id="historicoYearInput" onchange="renderHistoricoTable()" class="hidden bg-slate-950 border border-accentBlue/60 rounded-xl px-3 py-1.5 text-xs text-slate-100 font-bold focus:outline-none focus:border-accentBlue cursor-pointer"></select>
+
+                                <button type="button" onclick="navegarCalendarioHistorico(1)" title="Período siguiente" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 flex items-center justify-center cursor-pointer transition-colors">
+                                    <i class="fa-solid fa-chevron-right text-[11px]"></i>
+                                </button>
+
+                                <button type="button" onclick="irAPeriodoActualHistorico()" class="px-2.5 py-1.5 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border border-blue-500/40 text-[11px] font-bold cursor-pointer transition-colors">
+                                    Actual
+                                </button>
+
+                                <span id="historicoPeriodoRangoBadge" class="hidden text-[11px] font-mono text-cyan-300 bg-cyan-950/50 border border-cyan-500/30 px-2.5 py-1 rounded-lg"></span>
+                            </div>
                         </div>
 
                         <!-- TARJETAS KPIS CON INFORMACIÓN COMPLETA -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-                                <div class="flex items-center justify-between">
+                                <div class="flex items-center justify-between gap-2">
                                     <span class="text-[10px] uppercase font-semibold text-slate-400">Total Viajes</span>
-                                    <span id="histLabelPeriodo" class="text-[10px] px-2 py-0.5 rounded bg-blue-500/20 text-accentBlue font-bold">Todo</span>
+                                    <span id="histLabelPeriodo" class="text-[10px] px-2 py-0.5 rounded bg-blue-500/20 text-accentBlue font-bold truncate max-w-[140px]">Todo</span>
                                 </div>
                                 <h4 id="histKpiViajes" class="text-2xl font-bold text-slate-100 mt-1">0</h4>
                             </div>
@@ -1334,6 +1358,34 @@
                                 <span class="text-[10px] uppercase font-semibold text-slate-400">Total Facturado</span>
                                 <h4 id="histKpiFacturado" class="text-2xl font-bold text-emerald-400 mt-1">$0.00</h4>
                             </div>
+                        </div>
+
+                        <!-- KPIs DE VIAJES POR SUCURSAL (TODOS LOS VIAJES DEL PERÍODO SELECCIONADO - ACTUALIZACIÓN EN VIVO) -->
+                        <div id="histSucursalesSection" class="bg-slate-900/50 border border-slate-800 rounded-2xl p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-xs shrink-0">
+                                        <i class="fa-solid fa-store"></i>
+                                    </span>
+                                    <div>
+                                        <h4 class="font-bold text-xs sm:text-sm text-slate-100 flex items-center gap-2">
+                                            <span>KPIs de Viajes por Sucursal</span>
+                                            <span id="histSucursalesPeriodoBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">Todo el Historial</span>
+                                        </h4>
+                                        <p class="text-[11px] text-slate-400">Conteo acumulado en vivo de todos los viajes realizados por cada sucursal. Haga clic en una sucursal para filtrar la tabla.</p>
+                                    </div>
+                                </div>
+                                <div id="histSucursalFiltroActivoWrap" class="hidden flex items-center gap-2">
+                                    <span class="text-[11px] text-emerald-300 font-semibold bg-emerald-950/60 border border-emerald-500/40 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+                                        <i class="fa-solid fa-filter text-[10px]"></i>
+                                        <span>Sucursal: <strong id="histSucursalFiltroActivoNombre">---</strong></span>
+                                        <button type="button" onclick="toggleFiltroSucursalHistorico('')" class="ml-1 text-emerald-200 hover:text-white cursor-pointer" title="Quitar filtro de sucursal">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </button>
+                                    </span>
+                                </div>
+                            </div>
+                            <div id="histSucursalesKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
                         </div>
 
                         <div class="overflow-x-auto pt-2">
@@ -14958,18 +15010,18 @@
             let html = '';
 
             sucursalesOficiales.forEach(suc => {
-                let viajes = 0;
+                const viajesSuc = [];
                 let transporteTotal = 0;
-                let facturadoTotal = 0;
 
                 for (let i = 0; i < viajesOperacionHoy.length; i++) {
                     const r = viajesOperacionHoy[i];
                     if (r.origen === suc) {
-                        viajes++;
+                        viajesSuc.push(r);
                         transporteTotal += (parseFloat(r.transporte) || 0);
-                        facturadoTotal += (parseFloat(r.monto) || 0);
                     }
                 }
+                const viajes = viajesSuc.length;
+                const facturadoTotal = sumarMontoFacturadoUnico(viajesSuc);
 
                 html += `
                     <div onclick="abrirModalKpiDetalle('sucursal_origen', '${suc}')" title="Clic para ver detalle de viajes desde ${suc}" class="cursor-pointer bg-slate-900 border border-slate-800 hover:border-emerald-500/60 hover:bg-slate-800/60 rounded-xl p-4 space-y-2 transition-all group shadow-sm">
@@ -15257,17 +15309,170 @@
             grid.innerHTML = gridHtml;
         }
 
-        function cambiarFiltroHistoricoTipo() {
-            const filterType = document.getElementById('filterType') ? document.getElementById('filterType').value : 'todos';
-            const dateInput = document.getElementById('historicoDateInput');
-            if (dateInput) {
-                if (filterType === 'fecha') {
-                    dateInput.classList.remove('hidden');
-                } else {
-                    dateInput.classList.add('hidden');
+        let _historicoSucursalSeleccionada = '';
+        const MESES_HIST_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+        function obtenerSemanaIsoStr(fechaObj) {
+            const d = new Date(fechaObj.getFullYear(), fechaObj.getMonth(), fechaObj.getDate());
+            const dayNum = d.getDay() || 7; // Lunes=1 .. Domingo=7
+            d.setDate(d.getDate() + 4 - dayNum); // Jueves de la semana ISO
+            const yearStart = new Date(d.getFullYear(), 0, 1);
+            const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+            return `${d.getFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+        }
+
+        function obtenerRangoSemanaIso(weekStr) {
+            const m = String(weekStr || '').match(/^(\d{4})-W(\d{1,2})$/i);
+            if (!m) return null;
+            const year = parseInt(m[1], 10);
+            const week = parseInt(m[2], 10);
+            // El 4 de enero siempre pertenece a la semana ISO 1
+            const jan4 = new Date(year, 0, 4);
+            const dayOfWeek = jan4.getDay() || 7;
+            const lunesSem1 = new Date(year, 0, 4 - (dayOfWeek - 1));
+            const inicio = new Date(lunesSem1.getFullYear(), lunesSem1.getMonth(), lunesSem1.getDate() + (week - 1) * 7, 0, 0, 0, 0);
+            const fin = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + 6, 23, 59, 59, 999);
+            return { inicio, fin, year, week };
+        }
+
+        function formatearFechaCortaHist(d) {
+            if (!d || isNaN(d.getTime())) return '';
+            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        }
+
+        function poblarAniosHistorico() {
+            const selAnio = document.getElementById('historicoYearInput');
+            if (!selAnio) return;
+            const prevVal = selAnio.value;
+            const hoyY = new Date().getFullYear();
+            const aniosSet = new Set([hoyY, hoyY - 1]);
+            if (Array.isArray(registrosGlobales)) {
+                for (let i = 0; i < registrosGlobales.length; i++) {
+                    const fObj = parsearFechaRegistro(registrosGlobales[i]);
+                    if (fObj && !isNaN(fObj.getTime())) {
+                        const y = fObj.getFullYear();
+                        if (y >= 2020 && y <= hoyY + 2) aniosSet.add(y);
+                    }
                 }
             }
+            const aniosOrdenados = Array.from(aniosSet).sort((a, b) => b - a);
+            selAnio.innerHTML = aniosOrdenados.map(y => `<option value="${y}">Año ${y}</option>`).join('');
+            if (prevVal && aniosSet.has(parseInt(prevVal, 10))) {
+                selAnio.value = prevVal;
+            } else {
+                selAnio.value = String(hoyY);
+            }
+        }
+
+        function asegurarValoresCalendarioHistorico() {
+            const ahora = new Date();
+            const hoyIso = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
+            const mesIso = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}`;
+            const semIso = obtenerSemanaIsoStr(ahora);
+
+            const dateInp = document.getElementById('historicoDateInput');
+            const weekInp = document.getElementById('historicoWeekInput');
+            const monthInp = document.getElementById('historicoMonthInput');
+
+            if (dateInp && !dateInp.value) dateInp.value = hoyIso;
+            if (weekInp && !weekInp.value) weekInp.value = semIso;
+            if (monthInp && !monthInp.value) monthInp.value = mesIso;
+            poblarAniosHistorico();
+        }
+
+        function cambiarFiltroHistoricoTipo() {
+            let filterType = document.getElementById('filterType') ? document.getElementById('filterType').value : 'todos';
+            if (filterType === 'fecha') {
+                filterType = 'dia';
+                const sel = document.getElementById('filterType');
+                if (sel) sel.value = 'dia';
+            }
+
+            asegurarValoresCalendarioHistorico();
+
+            const calControls = document.getElementById('historicoCalendarControls');
+            const dateInput = document.getElementById('historicoDateInput');
+            const weekInput = document.getElementById('historicoWeekInput');
+            const monthInput = document.getElementById('historicoMonthInput');
+            const yearInput = document.getElementById('historicoYearInput');
+
+            if (dateInput) dateInput.classList.add('hidden');
+            if (weekInput) weekInput.classList.add('hidden');
+            if (monthInput) monthInput.classList.add('hidden');
+            if (yearInput) yearInput.classList.add('hidden');
+
+            if (calControls) {
+                if (filterType === 'todos') {
+                    calControls.classList.add('hidden');
+                } else {
+                    calControls.classList.remove('hidden');
+                    if (filterType === 'dia' && dateInput) dateInput.classList.remove('hidden');
+                    else if (filterType === 'semana' && weekInput) weekInput.classList.remove('hidden');
+                    else if (filterType === 'mes' && monthInput) monthInput.classList.remove('hidden');
+                    else if (filterType === 'anio' && yearInput) yearInput.classList.remove('hidden');
+                }
+            }
+
             actualizarPildorasHistorico(filterType);
+            renderHistoricoTable();
+        }
+
+        function navegarCalendarioHistorico(delta) {
+            const filterType = document.getElementById('filterType') ? document.getElementById('filterType').value : 'todos';
+            asegurarValoresCalendarioHistorico();
+
+            if (filterType === 'dia') {
+                const inp = document.getElementById('historicoDateInput');
+                if (inp && inp.value) {
+                    const p = inp.value.split('-');
+                    const d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+                    d.setDate(d.getDate() + delta);
+                    inp.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                }
+            } else if (filterType === 'semana') {
+                const inp = document.getElementById('historicoWeekInput');
+                const rango = obtenerRangoSemanaIso(inp ? inp.value : '');
+                if (inp && rango) {
+                    const nuevaRef = new Date(rango.inicio.getFullYear(), rango.inicio.getMonth(), rango.inicio.getDate() + (delta * 7));
+                    inp.value = obtenerSemanaIsoStr(nuevaRef);
+                }
+            } else if (filterType === 'mes') {
+                const inp = document.getElementById('historicoMonthInput');
+                if (inp && inp.value) {
+                    const p = inp.value.split('-');
+                    const d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1 + delta, 1);
+                    inp.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                }
+            } else if (filterType === 'anio') {
+                const sel = document.getElementById('historicoYearInput');
+                if (sel && sel.value) {
+                    const nuevoAnio = parseInt(sel.value, 10) + delta;
+                    if (!Array.from(sel.options).some(o => o.value === String(nuevoAnio))) {
+                        const opt = document.createElement('option');
+                        opt.value = String(nuevoAnio);
+                        opt.textContent = `Año ${nuevoAnio}`;
+                        sel.appendChild(opt);
+                    }
+                    sel.value = String(nuevoAnio);
+                }
+            }
+
+            renderHistoricoTable();
+        }
+
+        function irAPeriodoActualHistorico() {
+            const ahora = new Date();
+            const dateInp = document.getElementById('historicoDateInput');
+            const weekInp = document.getElementById('historicoWeekInput');
+            const monthInp = document.getElementById('historicoMonthInput');
+            const yearInp = document.getElementById('historicoYearInput');
+
+            if (dateInp) dateInp.value = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
+            if (weekInp) weekInp.value = obtenerSemanaIsoStr(ahora);
+            if (monthInp) monthInp.value = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}`;
+            poblarAniosHistorico();
+            if (yearInp) yearInp.value = String(ahora.getFullYear());
+
             renderHistoricoTable();
         }
 
@@ -15277,64 +15482,211 @@
             cambiarFiltroHistoricoTipo();
         }
 
+        function toggleFiltroSucursalHistorico(sucursal) {
+            const suc = String(sucursal || '').trim();
+            if (!suc || _historicoSucursalSeleccionada === suc) {
+                _historicoSucursalSeleccionada = '';
+            } else {
+                _historicoSucursalSeleccionada = suc;
+            }
+            renderHistoricoTable();
+        }
+
         function actualizarPildorasHistorico(periodo) {
             const periodos = ['dia', 'semana', 'mes', 'anio', 'todos'];
             periodos.forEach(p => {
                 const btn = document.getElementById(`histPill_${p}`);
                 if (btn) {
                     if (p === periodo) {
-                        btn.className = "px-3 py-1 rounded-lg text-xs font-bold bg-accentBlue text-white shadow-sm transition-colors";
+                        btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-accentBlue text-white shadow-sm transition-colors cursor-pointer";
                     } else {
-                        btn.className = "px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors";
+                        btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors cursor-pointer";
                     }
                 }
             });
         }
 
+        function renderHistoricoSucursalesKPIs(listaBasePeriodo, labelPeriodo) {
+            const grid = document.getElementById('histSucursalesKpiGrid');
+            if (!grid) return;
+
+            const badgePer = document.getElementById('histSucursalesPeriodoBadge');
+            if (badgePer) badgePer.textContent = labelPeriodo || 'Todo el Historial';
+
+            const wrapFiltro = document.getElementById('histSucursalFiltroActivoWrap');
+            const nomFiltro = document.getElementById('histSucursalFiltroActivoNombre');
+            if (wrapFiltro && nomFiltro) {
+                if (_historicoSucursalSeleccionada) {
+                    wrapFiltro.classList.remove('hidden');
+                    nomFiltro.textContent = _historicoSucursalSeleccionada;
+                } else {
+                    wrapFiltro.classList.add('hidden');
+                }
+            }
+
+            // Incluir todas las sucursales oficiales + cualquier otra sucursal que aparezca en los viajes
+            const mapaSuc = new Map();
+            const listaOficial = (typeof sucursalesOficiales !== 'undefined' && Array.isArray(sucursalesOficiales)) ? sucursalesOficiales : [];
+            listaOficial.forEach(s => {
+                const nom = String(s || '').trim();
+                if (nom && !mapaSuc.has(nom)) mapaSuc.set(nom, []);
+            });
+
+            if (Array.isArray(listaBasePeriodo)) {
+                for (let i = 0; i < listaBasePeriodo.length; i++) {
+                    const r = listaBasePeriodo[i];
+                    const orig = (r.origen && String(r.origen).trim() !== '' && r.origen !== 'N/A') ? String(r.origen).trim() : 'Sin Sucursal';
+                    if (!mapaSuc.has(orig)) mapaSuc.set(orig, []);
+                    mapaSuc.get(orig).push(r);
+                }
+            }
+
+            const totalGlobalViajes = Array.isArray(listaBasePeriodo) ? listaBasePeriodo.length : 0;
+            const entradas = Array.from(mapaSuc.entries()).map(([nombre, viajesArr]) => {
+                const viajes = viajesArr.length;
+                const entregados = viajesArr.filter(x => x.estado === 'Entregado').length;
+                const pendientes = viajes - entregados;
+                const transporte = viajesArr.reduce((acc, x) => acc + (parseFloat(x.transporte) || 0), 0);
+                const facturado = sumarMontoFacturadoUnico(viajesArr);
+                const pct = totalGlobalViajes > 0 ? Math.round((viajes / totalGlobalViajes) * 100) : 0;
+                return { nombre, viajes, entregados, pendientes, transporte, facturado, pct };
+            });
+
+            // Ordenar por mayor cantidad de viajes (desempate por orden oficial)
+            entradas.sort((a, b) => {
+                if (b.viajes !== a.viajes) return b.viajes - a.viajes;
+                return a.nombre.localeCompare(b.nombre);
+            });
+
+            let html = '';
+            entradas.forEach(s => {
+                const activa = (_historicoSucursalSeleccionada === s.nombre);
+                const sucEsc = s.nombre.replace(/'/g, "\\'");
+                const sucHtml = (typeof escTxtDrive === 'function') ? escTxtDrive(s.nombre) : s.nombre;
+
+                html += `
+                    <div onclick="toggleFiltroSucursalHistorico('${sucEsc}')" title="Clic para ${activa ? 'mostrar todas las sucursales' : ('filtrar el histórico por ' + sucHtml)}" class="cursor-pointer rounded-xl p-3.5 space-y-2.5 transition-all group shadow-sm border ${activa ? 'bg-emerald-950/50 border-emerald-400 ring-1 ring-emerald-400/40' : 'bg-slate-900/90 border-slate-800 hover:border-emerald-500/50 hover:bg-slate-800/70'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-xs ${activa ? 'text-emerald-300' : 'text-accentBlue group-hover:text-emerald-300'} transition-colors flex items-center gap-1.5 truncate">
+                                <i class="fa-solid fa-store text-[10px] ${activa ? 'text-emerald-300' : 'text-emerald-400'}"></i>
+                                <span class="truncate">${sucHtml}</span>
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${s.viajes > 0 ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-500 border border-slate-700'}">${s.pct}%</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
+                            <div class="bg-slate-950/60 p-1.5 rounded-lg border border-slate-800/80">
+                                <span class="text-[9px] text-slate-400 block uppercase">Viajes</span>
+                                <span class="font-extrabold text-sm ${s.viajes > 0 ? 'text-white' : 'text-slate-500'}">${s.viajes}</span>
+                            </div>
+                            <div class="bg-slate-950/60 p-1.5 rounded-lg border border-slate-800/80">
+                                <span class="text-[9px] text-slate-400 block uppercase">Fletes</span>
+                                <span class="font-bold text-[11px] text-cyan-400 font-mono">$${s.transporte.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+                            </div>
+                            <div class="bg-slate-950/60 p-1.5 rounded-lg border border-slate-800/80">
+                                <span class="text-[9px] text-slate-400 block uppercase">Facturado</span>
+                                <span class="font-bold text-[11px] text-emerald-400 font-mono">$${s.facturado.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full transition-all duration-300 ${activa ? 'bg-emerald-400' : 'bg-gradient-to-r from-blue-500 to-emerald-400'}" style="width: ${Math.min(100, s.pct)}%"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-slate-400">
+                                <span><strong class="text-emerald-400">${s.entregados}</strong> ent. • <strong class="text-amber-400">${s.pendientes}</strong> pend.</span>
+                                <span class="${activa ? 'text-emerald-300 font-bold' : 'text-slate-500 group-hover:text-emerald-400'}">${activa ? 'Filtrado ✓' : 'Filtrar →'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = html || '<div class="col-span-full text-center text-xs text-slate-500 py-4">Sin datos de sucursales registrados.</div>';
+        }
+
         function renderHistoricoTable() {
             const tbody = document.getElementById('historicoTableBody');
             if(!tbody) return;
-            const searchType = document.getElementById('filterType') ? document.getElementById('filterType').value : 'todos';
+
+            asegurarValoresCalendarioHistorico();
+
+            let searchType = document.getElementById('filterType') ? document.getElementById('filterType').value : 'todos';
+            if (searchType === 'fecha') searchType = 'dia';
+
             const selectedDate = document.getElementById('historicoDateInput') ? document.getElementById('historicoDateInput').value : '';
+            const selectedWeek = document.getElementById('historicoWeekInput') ? document.getElementById('historicoWeekInput').value : '';
+            const selectedMonth = document.getElementById('historicoMonthInput') ? document.getElementById('historicoMonthInput').value : '';
+            const selectedYear = document.getElementById('historicoYearInput') ? document.getElementById('historicoYearInput').value : '';
             const search = document.getElementById('historicoSearchInput') ? String(document.getElementById('historicoSearchInput').value).toLowerCase().trim() : '';
 
             const terms = search ? search.split(/\s+/).filter(Boolean) : [];
 
-            let labelTexto = 'Todo';
-            if (searchType === 'dia') labelTexto = 'Hoy';
-            else if (searchType === 'semana') labelTexto = 'Esta Semana';
-            else if (searchType === 'mes') labelTexto = 'Este Mes';
-            else if (searchType === 'anio') labelTexto = 'Este Año';
-            else if (searchType === 'fecha' && selectedDate) labelTexto = formatearFechaDisplay(selectedDate);
-            
+            let labelTexto = 'Todo el Historial';
+            let rangoSemana = null;
+            const rangoBadgeEl = document.getElementById('historicoPeriodoRangoBadge');
+
+            if (searchType === 'dia' && selectedDate) {
+                const pD = selectedDate.split('-');
+                labelTexto = (pD.length === 3) ? `${pD[2]}/${pD[1]}/${pD[0]}` : selectedDate;
+                if (rangoBadgeEl) { rangoBadgeEl.classList.add('hidden'); }
+            } else if (searchType === 'semana' && selectedWeek) {
+                rangoSemana = obtenerRangoSemanaIso(selectedWeek);
+                if (rangoSemana) {
+                    const txtRango = `${formatearFechaCortaHist(rangoSemana.inicio)} – ${formatearFechaCortaHist(rangoSemana.fin)}`;
+                    labelTexto = `Sem. ${rangoSemana.week} (${txtRango})`;
+                    if (rangoBadgeEl) {
+                        rangoBadgeEl.textContent = txtRango;
+                        rangoBadgeEl.classList.remove('hidden');
+                    }
+                }
+            } else if (searchType === 'mes' && selectedMonth) {
+                const pM = selectedMonth.split('-');
+                const mIdx = parseInt(pM[1], 10) - 1;
+                labelTexto = (pM.length === 2 && mIdx >= 0 && mIdx < 12) ? `${MESES_HIST_ES[mIdx]} ${pM[0]}` : selectedMonth;
+                if (rangoBadgeEl) { rangoBadgeEl.classList.add('hidden'); }
+            } else if (searchType === 'anio' && selectedYear) {
+                labelTexto = `Año ${selectedYear}`;
+                if (rangoBadgeEl) { rangoBadgeEl.classList.add('hidden'); }
+            } else {
+                if (rangoBadgeEl) { rangoBadgeEl.classList.add('hidden'); }
+            }
+
             const badgeLbl = document.getElementById('histLabelPeriodo');
             if (badgeLbl) badgeLbl.innerText = labelTexto;
 
-            let filtrados = registrosGlobales.filter(r => {
-                // 1. Filtro por período de tiempo (Día, Semana, Mes, Año, Fecha Específica o Todos)
-                if (searchType === 'dia') {
-                    const c = clasificarPeriodoFecha(r);
-                    if (!c.esHoy) return false;
-                } else if (searchType === 'semana') {
-                    const c = clasificarPeriodoFecha(r);
-                    if (!c.esSemana) return false;
-                } else if (searchType === 'mes') {
-                    const c = clasificarPeriodoFecha(r);
-                    if (!c.esMes) return false;
-                } else if (searchType === 'anio') {
-                    const c = clasificarPeriodoFecha(r);
-                    if (!c.esAnio) return false;
-                } else if (searchType === 'fecha' && selectedDate) {
-                    let fechaRegistro = String(r.fecha || '').toLowerCase();
-                    const [year, month, day] = selectedDate.split('-'); 
-                    const fechaFormatoBuscado = `${day}-${month}-${year}`;
-                    
-                    if (!fechaRegistro.includes(fechaFormatoBuscado) && !fechaRegistro.includes(`${year}-${month}-${day}`) && r.fechaProgramada !== selectedDate) {
-                        return false;
+            // 1. Filtrar por período de calendario elegido y por búsqueda de texto
+            const filtradosSinSucursal = registrosGlobales.filter(r => {
+                const fObj = parsearFechaRegistro(r);
+
+                if (searchType === 'dia' && selectedDate) {
+                    const [selY, selM, selD] = selectedDate.split('-').map(n => parseInt(n, 10));
+                    let coincideDia = false;
+                    if (fObj && !isNaN(fObj.getTime())) {
+                        coincideDia = (fObj.getFullYear() === selY && (fObj.getMonth() + 1) === selM && fObj.getDate() === selD);
                     }
+                    if (!coincideDia) {
+                        const fStr = String(r.fecha || '').toLowerCase();
+                        const dPad = String(selD).padStart(2, '0');
+                        const mPad = String(selM).padStart(2, '0');
+                        if (fStr.includes(`${dPad}-${mPad}-${selY}`) || fStr.includes(`${dPad}/${mPad}/${selY}`) || fStr.includes(`${selY}-${mPad}-${dPad}`) || r.fechaProgramada === selectedDate) {
+                            coincideDia = true;
+                        }
+                    }
+                    if (!coincideDia) return false;
+                } else if (searchType === 'semana' && rangoSemana) {
+                    if (!fObj || isNaN(fObj.getTime())) return false;
+                    const t = fObj.getTime();
+                    if (t < rangoSemana.inicio.getTime() || t > rangoSemana.fin.getTime()) return false;
+                } else if (searchType === 'mes' && selectedMonth) {
+                    const [selY, selM] = selectedMonth.split('-').map(n => parseInt(n, 10));
+                    if (!fObj || isNaN(fObj.getTime())) return false;
+                    if (fObj.getFullYear() !== selY || (fObj.getMonth() + 1) !== selM) return false;
+                } else if (searchType === 'anio' && selectedYear) {
+                    const selY = parseInt(selectedYear, 10);
+                    if (!fObj || isNaN(fObj.getTime())) return false;
+                    if (fObj.getFullYear() !== selY) return false;
                 }
 
-                // 2. Filtro por búsqueda de texto
+                // Filtro por búsqueda de texto
                 if (terms.length > 0) {
                     const rowText = `${r.factura || ''} ${r.origen || ''} ${r.cliente || ''} ${r.telefonoCliente || ''} ${r.conductor || ''} ${r.camion || ''} ${r.destino || ''} ${r.linkUbicacion || ''} ${r.descripcion || ''}`.toLowerCase();
                     for (let t = 0; t < terms.length; t++) {
@@ -15344,6 +15696,17 @@
 
                 return true;
             });
+
+            // Renderizar siempre los KPIs de Viajes por Sucursal del período activo (en vivo)
+            renderHistoricoSucursalesKPIs(filtradosSinSucursal, labelTexto);
+
+            // 2. Aplicar filtro opcional por sucursal seleccionada al hacer clic en una tarjeta KPI
+            const filtrados = _historicoSucursalSeleccionada
+                ? filtradosSinSucursal.filter(r => {
+                    const orig = (r.origen && String(r.origen).trim() !== '' && r.origen !== 'N/A') ? String(r.origen).trim() : 'Sin Sucursal';
+                    return orig === _historicoSucursalSeleccionada;
+                })
+                : filtradosSinSucursal;
 
             let tViajes = filtrados.length;
             let tEntregados = filtrados.filter(r => r.estado === 'Entregado').length;
@@ -15403,7 +15766,7 @@
                         </td>
                         <td class="py-3 px-4 text-[10px]">${estadoFactText}</td>
                         <td class="py-3 px-4">
-                            <div class="text-emerald-400 font-bold">$${r.monto.toFixed(2)}</div>
+                            <div class="text-emerald-400 font-bold">$${(Number(r.monto) || 0).toFixed(2)}</div>
                             <div class="text-[10px] text-cyan-400 font-medium">Flete: $${(parseFloat(r.transporte) || 0).toFixed(2)}</div>
                         </td>
                         <td class="py-3 px-4">${renderDestinoHTML(r)}</td>
@@ -15415,13 +15778,32 @@
         }
 
         function limpiarFiltrosHistorico() {
-            document.getElementById('filterType').value = 'todos';
+            const sel = document.getElementById('filterType');
+            if (sel) sel.value = 'todos';
+            const calControls = document.getElementById('historicoCalendarControls');
+            if (calControls) calControls.classList.add('hidden');
             const dateInp = document.getElementById('historicoDateInput');
             if (dateInp) {
                 dateInp.value = '';
                 dateInp.classList.add('hidden');
             }
-            document.getElementById('historicoSearchInput').value = '';
+            const weekInp = document.getElementById('historicoWeekInput');
+            if (weekInp) {
+                weekInp.value = '';
+                weekInp.classList.add('hidden');
+            }
+            const monthInp = document.getElementById('historicoMonthInput');
+            if (monthInp) {
+                monthInp.value = '';
+                monthInp.classList.add('hidden');
+            }
+            const yearInp = document.getElementById('historicoYearInput');
+            if (yearInp) yearInp.classList.add('hidden');
+            const rangoBadgeEl = document.getElementById('historicoPeriodoRangoBadge');
+            if (rangoBadgeEl) rangoBadgeEl.classList.add('hidden');
+            const searchInp = document.getElementById('historicoSearchInput');
+            if (searchInp) searchInp.value = '';
+            _historicoSucursalSeleccionada = '';
             actualizarPildorasHistorico('todos');
             renderHistoricoTable();
         }
