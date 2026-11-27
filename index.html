@@ -1569,25 +1569,29 @@
                 <!-- ================= VISTA: BASE DE DATOS Y ESTUDIO COMERCIAL DE CLIENTES ================= -->
                 <div id="adminViewClientes" class="hidden space-y-6">
 
-                    <!-- SUB-BARRA DE NAVEGACIÓN SUPERIOR: DIRECTORIO | ESTUDIO DE MERCADO | SEGUIMIENTO Y VENTAS -->
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-900/90 p-2.5 rounded-2xl border border-slate-800 shadow-lg">
-                        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-                            <button id="subTabBtnClientesDirectorio" onclick="cambiarSubTabClientes('directorio')" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 whitespace-nowrap cursor-pointer">
+                    <!-- SUB-BARRA DE NAVEGACIÓN SUPERIOR: DIRECTORIO | ESTUDIO DE MERCADO | RADIOGRAFÍA 360° | SEGUIMIENTO Y VENTAS -->
+                    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 bg-slate-900/90 p-2.5 rounded-2xl border border-slate-800 shadow-lg">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button id="subTabBtnClientesDirectorio" onclick="cambiarSubTabClientes('directorio')" class="px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 whitespace-nowrap cursor-pointer">
                                 <i class="fa-solid fa-address-book"></i>
                                 <span>Directorio de Clientes</span>
                             </button>
-                            <button id="subTabBtnClientesEstudio" onclick="cambiarSubTabClientes('estudio')" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 whitespace-nowrap cursor-pointer">
+                            <button id="subTabBtnClientesEstudio" onclick="cambiarSubTabClientes('estudio')" class="px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 whitespace-nowrap cursor-pointer">
                                 <i class="fa-solid fa-chart-pie text-cyan-400"></i>
-                                <span>Estadísticas & Estudio de Mercado</span>
+                                <span>Estadísticas &amp; Estudio</span>
                             </button>
-                            <button id="subTabBtnClientesSeguimiento" onclick="cambiarSubTabClientes('seguimiento')" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 whitespace-nowrap cursor-pointer">
+                            <button id="subTabBtnClientesRadiografia360" onclick="cambiarSubTabClientes('radiografia360')" class="px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 whitespace-nowrap cursor-pointer">
+                                <i class="fa-solid fa-microscope text-sky-400"></i>
+                                <span>Radiografía 360° Clientes</span>
+                            </button>
+                            <button id="subTabBtnClientesSeguimiento" onclick="cambiarSubTabClientes('seguimiento')" class="px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 whitespace-nowrap cursor-pointer">
                                 <i class="fa-solid fa-user-tag text-amber-400"></i>
-                                <span>Lista de Seguimiento & Fidelización</span>
-                                <span id="badgeSeguimientoPendientesCount" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-slate-950">0</span>
+                                <span>Seguimiento &amp; CRM</span>
+                                <span id="badgeSeguimientoPendientesCount" class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-slate-950">0</span>
                             </button>
                         </div>
 
-                        <div class="flex items-center gap-2 self-end sm:self-auto flex-wrap">
+                        <div class="flex items-center gap-2 flex-wrap xl:justify-end shrink-0">
                             <button id="btnToggleNotifClientes" type="button" onclick="toggleNotificacionesClientesRiesgo()" title="Activar o desactivar notificaciones de clientes inactivos (>30d) y en riesgo (15-30d)" class="px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer">
                                 <i id="iconToggleNotifClientes" class="fa-solid fa-bell"></i>
                                 <span id="labelToggleNotifClientes">Alertas: ON</span>
@@ -2019,91 +2023,137 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                        <!-- SECCIÓN 4: ESTADÍSTICA EXHAUSTIVA 360° POR CLIENTE (RADIOGRAFÍA COMPLETA) -->
-                        <div id="estudioCliente360Section" class="bg-slate-900/90 border border-cyan-500/40 rounded-2xl p-5 space-y-5 shadow-2xl">
-                            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-4">
-                                <div>
-                                    <h4 class="font-bold text-base text-cyan-300 flex items-center gap-2">
-                                        <i class="fa-solid fa-microscope text-cyan-400"></i>
-                                        <span>Estadística Exhaustiva por Cliente (Radiografía 360°)</span>
-                                    </h4>
-                                    <p class="text-xs text-slate-400 mt-0.5">Analice a fondo a cada cliente: facturación real, participación, frecuencia de compra, tendencia, evolución mensual, sucursales, destinos, conductores, productos JSON, pagos e historial completo.</p>
+                    <!-- ================= SUB-VISTA 2B: ESTADÍSTICA EXHAUSTIVA POR CLIENTE (RADIOGRAFÍA 360°) ================= -->
+                    <div id="subViewClientesRadiografia360" class="hidden bg-darkCard border border-sky-500/40 rounded-2xl p-6 space-y-6 shadow-xl">
+                        <!-- Cabecera principal de la pestaña -->
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                            <div>
+                                <h3 class="font-bold text-base flex items-center gap-2 text-sky-300">
+                                    <i class="fa-solid fa-microscope text-sky-400"></i>
+                                    <span>Estadística Exhaustiva por Cliente (Radiografía 360°)</span>
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-1">1) Toque una sucursal para ver sus clientes • 2) Toque cualquier cliente para abrir su radiografía comercial completa.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="renderVistaRadiografia360Clientes()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs transition-all flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-rotate"></i> <span>Actualizar</span>
+                                </button>
+                                <button type="button" onclick="exportarEstadistica360ClienteExcel()" title="Descargar reporte Excel 360° completo del cliente seleccionado" class="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-file-excel"></i> <span>Excel 360°</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- PASO 1: SELECCIONAR SUCURSAL (TARJETAS CLICKEABLES POR SUCURSAL) -->
+                        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 flex items-center justify-center text-xs font-black">1</span>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-slate-100">Seleccione una Sucursal para ver sus Clientes</h4>
+                                        <p class="text-[11px] text-slate-400">Cada tarjeta muestra cuántos clientes compran en esa sucursal y su facturación real acumulada.</p>
+                                    </div>
+                                </div>
+                                <span id="radiografia360TotalSucBadge" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30">Todas las Sucursales</span>
+                            </div>
+                            <div id="radiografia360SucursalesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                <!-- Renderizado dinámicamente por JS -->
+                            </div>
+                        </div>
+
+                        <!-- PASO 2: LISTA DE CLIENTES DE LA SUCURSAL SELECCIONADA -->
+                        <div id="radiografia360ListaClientesCard" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
+                            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center justify-center text-xs font-black shrink-0">2</span>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-slate-100 flex flex-wrap items-center gap-2">
+                                            <span>Clientes de:</span>
+                                            <span id="radiografia360SucursalActivaBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 font-bold">Todas las Sucursales</span>
+                                            <span id="estudioMatrizClientesBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono">0 clientes</span>
+                                        </h4>
+                                        <p class="text-[11px] text-slate-400">Toque cualquier cliente de la lista para ver su Radiografía Exhaustiva 360° completa abajo.</p>
+                                    </div>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <div class="relative w-full sm:w-52">
-                                        <input type="text" id="estudioCliente360Search" oninput="filtrarOpcionesSelectorCliente360()" placeholder="Buscar cliente para analizar..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
-                                        <span class="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-500"><i class="fa-solid fa-magnifying-glass text-xs"></i></span>
+                                    <div class="relative w-full sm:w-44">
+                                        <input type="text" id="estudioMatrizSearch" oninput="renderTablaMatrizExhaustivaClientes()" placeholder="Buscar cliente..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-7 pr-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-400">
+                                        <span class="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-500"><i class="fa-solid fa-magnifying-glass text-[10px]"></i></span>
                                     </div>
-                                    <select id="estudioCliente360Select" onchange="renderEstadisticaExhaustivaCliente(this.value)" class="w-full sm:w-64 bg-slate-950 border border-cyan-500/40 rounded-xl px-3 py-2 text-xs text-slate-100 font-bold focus:outline-none focus:border-cyan-400 cursor-pointer">
+                                    <select id="estudioMatrizSegmento" onchange="renderTablaMatrizExhaustivaClientes()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-400">
+                                        <option value="todos">Todos los segmentos</option>
+                                        <option value="activos">✅ Activos (≤14 días)</option>
+                                        <option value="riesgo">⚠️ En Riesgo (15-30d)</option>
+                                        <option value="inactivos">🚨 Inactivos (&gt;30d)</option>
+                                        <option value="vip">⭐ VIP / Excelente</option>
+                                        <option value="con_deuda">💳 Con Facturas Por Cobrar</option>
+                                    </select>
+                                    <select id="estudioMatrizOrden" onchange="renderTablaMatrizExhaustivaClientes()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-400 font-semibold">
+                                        <option value="monto_desc">💰 Mayor Facturación ($)</option>
+                                        <option value="viajes_desc">🚚 Más Pedidos</option>
+                                        <option value="ticket_desc">🧾 Mayor Ticket Promedio</option>
+                                        <option value="fecha_desc">📅 Última Compra: Mayor a Menor</option>
+                                        <option value="fecha_asc">📅 Última Compra: Menor a Mayor</option>
+                                        <option value="inactividad_desc">🚨 Más Días Inactivo</option>
+                                        <option value="fletes_desc">💵 Mayor Flete ($)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto max-h-[380px] overflow-y-auto rounded-xl border border-slate-800/80">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-10 border-b border-slate-800">
+                                        <tr>
+                                            <th class="py-2.5 px-2.5 text-center">#</th>
+                                            <th class="py-2.5 px-2.5">Cliente &amp; Rango</th>
+                                            <th class="py-2.5 px-2.5 text-right">Facturación Real</th>
+                                            <th class="py-2.5 px-2.5 text-center">% Emp.</th>
+                                            <th class="py-2.5 px-2.5 text-center">Envíos / Docs</th>
+                                            <th class="py-2.5 px-2.5 text-right">Ticket Prom.</th>
+                                            <th class="py-2.5 px-2.5 text-right">Fletes</th>
+                                            <th class="py-2.5 px-2.5 text-center">Frecuencia</th>
+                                            <th class="py-2.5 px-2.5">Última Compra</th>
+                                            <th class="py-2.5 px-2.5 text-right">Por Cobrar</th>
+                                            <th class="py-2.5 px-2.5 text-center">Ver 360°</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="estudioTablaExhaustivaClientesBody" class="divide-y divide-slate-800/60"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- PASO 3: RADIOGRAFÍA EXHAUSTIVA 360° DEL CLIENTE SELECCIONADO -->
+                        <div id="estudioCliente360Section" class="bg-slate-900/90 border border-cyan-500/40 rounded-2xl p-4 sm:p-5 space-y-5 shadow-2xl">
+                            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 flex items-center justify-center text-xs font-black shrink-0">3</span>
+                                    <div>
+                                        <h4 class="font-bold text-sm sm:text-base text-cyan-300 flex items-center gap-2">
+                                            <i class="fa-solid fa-chart-line text-cyan-400"></i>
+                                            <span>Radiografía Completa del Cliente Seleccionado</span>
+                                        </h4>
+                                        <p class="text-[11px] text-slate-400">Facturación real, participación, frecuencia, tendencia, evolución mensual, sucursales, destinos, conductores, productos JSON, pagos e historial completo.</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <div class="relative w-full sm:w-44">
+                                        <input type="text" id="estudioCliente360Search" oninput="filtrarOpcionesSelectorCliente360()" placeholder="Ir a otro cliente..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
+                                        <span class="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-500"><i class="fa-solid fa-magnifying-glass text-[10px]"></i></span>
+                                    </div>
+                                    <select id="estudioCliente360Select" onchange="renderEstadisticaExhaustivaCliente(this.value)" class="w-full sm:w-60 bg-slate-950 border border-cyan-500/40 rounded-xl px-3 py-1.5 text-xs text-slate-100 font-bold focus:outline-none focus:border-cyan-400 cursor-pointer">
                                         <option value="">Seleccione un cliente...</option>
                                     </select>
-                                    <button type="button" onclick="exportarEstadistica360ClienteExcel()" title="Descargar reporte Excel 360° completo de este cliente" class="px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer">
-                                        <i class="fa-solid fa-file-excel"></i> <span>Excel 360°</span>
+                                    <button type="button" onclick="document.getElementById('radiografia360ListaClientesCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer">
+                                        <i class="fa-solid fa-arrow-up text-[10px]"></i> <span>Lista</span>
                                     </button>
                                 </div>
                             </div>
 
-                            <!-- CONTENEDOR DINÁMICO DE LA RADIOGRAFÍA 360° DEL CLIENTE SELECCIONADO -->
+                            <!-- CONTENEDOR DINÁMICO DE LA RADIOGRAFÍA 360° -->
                             <div id="estudioCliente360Contenido" class="space-y-5">
-                                <div class="py-8 text-center text-slate-500 text-xs italic">Seleccione un cliente para ver su estadística exhaustiva 360°.</div>
-                            </div>
-
-                            <!-- TABLA COMPARATIVA EXHAUSTIVA DE TODOS LOS CLIENTES -->
-                            <div class="border-t border-slate-800 pt-5 space-y-3">
-                                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                                    <div>
-                                        <h5 class="font-bold text-sm text-slate-100 flex items-center gap-2">
-                                            <i class="fa-solid fa-table-list text-emerald-400"></i>
-                                            <span>Matriz Comparativa Exhaustiva de Todos los Clientes</span>
-                                            <span id="estudioMatrizClientesBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono">0 clientes</span>
-                                        </h5>
-                                        <p class="text-[11px] text-slate-400">Toque cualquier cliente en la tabla para cargar su Radiografía 360° completa arriba.</p>
-                                    </div>
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <div class="relative w-full sm:w-44">
-                                            <input type="text" id="estudioMatrizSearch" oninput="renderTablaMatrizExhaustivaClientes()" placeholder="Filtrar cliente..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-7 pr-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
-                                            <span class="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-500"><i class="fa-solid fa-magnifying-glass text-[10px]"></i></span>
-                                        </div>
-                                        <select id="estudioMatrizSegmento" onchange="renderTablaMatrizExhaustivaClientes()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-400">
-                                            <option value="todos">Todos los segmentos</option>
-                                            <option value="activos">✅ Activos (≤14 días)</option>
-                                            <option value="riesgo">⚠️ En Riesgo (15-30d)</option>
-                                            <option value="inactivos">🚨 Inactivos (&gt;30d)</option>
-                                            <option value="vip">⭐ VIP / Excelente</option>
-                                            <option value="con_deuda">💳 Con Facturas Por Cobrar</option>
-                                        </select>
-                                        <select id="estudioMatrizOrden" onchange="renderTablaMatrizExhaustivaClientes()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-400 font-semibold">
-                                            <option value="monto_desc">💰 Mayor Facturación ($)</option>
-                                            <option value="viajes_desc">🚚 Más Pedidos</option>
-                                            <option value="ticket_desc">🧾 Mayor Ticket Promedio</option>
-                                            <option value="fecha_desc">📅 Última Compra: Mayor a Menor</option>
-                                            <option value="fecha_asc">📅 Última Compra: Menor a Mayor</option>
-                                            <option value="inactividad_desc">🚨 Más Días Inactivo</option>
-                                            <option value="fletes_desc">💵 Mayor Flete ($)</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="overflow-x-auto max-h-[420px] overflow-y-auto rounded-xl border border-slate-800/80">
-                                    <table class="w-full text-left text-xs">
-                                        <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider sticky top-0 z-10 border-b border-slate-800">
-                                            <tr>
-                                                <th class="py-2.5 px-2.5 text-center">#</th>
-                                                <th class="py-2.5 px-2.5">Cliente &amp; Rango</th>
-                                                <th class="py-2.5 px-2.5 text-right">Facturación Real</th>
-                                                <th class="py-2.5 px-2.5 text-center">% Emp.</th>
-                                                <th class="py-2.5 px-2.5 text-center">Envíos / Docs</th>
-                                                <th class="py-2.5 px-2.5 text-right">Ticket Prom.</th>
-                                                <th class="py-2.5 px-2.5 text-right">Fletes</th>
-                                                <th class="py-2.5 px-2.5 text-center">Frecuencia</th>
-                                                <th class="py-2.5 px-2.5">Última Compra</th>
-                                                <th class="py-2.5 px-2.5 text-right">Por Cobrar</th>
-                                                <th class="py-2.5 px-2.5 text-center">Analizar</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="estudioTablaExhaustivaClientesBody" class="divide-y divide-slate-800/60"></tbody>
-                                    </table>
-                                </div>
+                                <div class="py-8 text-center text-slate-500 text-xs italic">Toque una sucursal y luego un cliente arriba para ver su Radiografía 360° completa.</div>
                             </div>
                         </div>
                     </div>
@@ -18290,6 +18340,8 @@
             }
             if (typeof renderEstudioMercadoClientes === 'function' && typeof subTabClientesActiva !== 'undefined' && subTabClientesActiva === 'estudio') {
                 renderEstudioMercadoClientes();
+            } else if (typeof renderVistaRadiografia360Clientes === 'function' && typeof subTabClientesActiva !== 'undefined' && subTabClientesActiva === 'radiografia360') {
+                renderVistaRadiografia360Clientes();
             }
             poblarAutocompletadoClientes();
 
@@ -18365,6 +18417,8 @@
             }
             if (typeof renderEstudioMercadoClientes === 'function' && typeof subTabClientesActiva !== 'undefined' && subTabClientesActiva === 'estudio') {
                 renderEstudioMercadoClientes();
+            } else if (typeof renderVistaRadiografia360Clientes === 'function' && typeof subTabClientesActiva !== 'undefined' && subTabClientesActiva === 'radiografia360') {
+                renderVistaRadiografia360Clientes();
             }
             poblarAutocompletadoClientes();
         }
@@ -18580,29 +18634,38 @@
             subTabClientesActiva = subTab;
             const btnDirectorio = document.getElementById('subTabBtnClientesDirectorio');
             const btnEstudio = document.getElementById('subTabBtnClientesEstudio');
+            const btnRadiografia = document.getElementById('subTabBtnClientesRadiografia360');
             const btnSeguimiento = document.getElementById('subTabBtnClientesSeguimiento');
 
             const viewDirectorio = document.getElementById('subViewClientesDirectorio');
             const viewEstudio = document.getElementById('subViewClientesEstudio');
+            const viewRadiografia = document.getElementById('subViewClientesRadiografia360');
             const viewSeguimiento = document.getElementById('subViewClientesSeguimiento');
 
-            const activeClassDirectorio = "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 whitespace-nowrap cursor-pointer";
-            const activeClassEstudio = "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-cyan-600 text-white shadow-lg shadow-cyan-600/30 whitespace-nowrap cursor-pointer";
-            const activeClassSeguimiento = "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/30 whitespace-nowrap cursor-pointer";
-            const inactiveClass = "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 whitespace-nowrap cursor-pointer";
+            const activeClassDirectorio = "px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 whitespace-nowrap cursor-pointer";
+            const activeClassEstudio = "px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-cyan-600 text-white shadow-lg shadow-cyan-600/30 whitespace-nowrap cursor-pointer";
+            const activeClassRadiografia = "px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-sky-600 text-white shadow-lg shadow-sky-600/30 whitespace-nowrap cursor-pointer";
+            const activeClassSeguimiento = "px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/30 whitespace-nowrap cursor-pointer";
+            const inactiveClass = "px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 whitespace-nowrap cursor-pointer";
 
             if (btnDirectorio) btnDirectorio.className = (subTab === 'directorio') ? activeClassDirectorio : inactiveClass;
             if (btnEstudio) btnEstudio.className = (subTab === 'estudio') ? activeClassEstudio : inactiveClass;
+            if (btnRadiografia) btnRadiografia.className = (subTab === 'radiografia360') ? activeClassRadiografia : inactiveClass;
             if (btnSeguimiento) btnSeguimiento.className = (subTab === 'seguimiento') ? activeClassSeguimiento : inactiveClass;
 
             if (viewDirectorio) viewDirectorio.classList.toggle('hidden', subTab !== 'directorio');
             if (viewEstudio) viewEstudio.classList.toggle('hidden', subTab !== 'estudio');
+            if (viewRadiografia) viewRadiografia.classList.toggle('hidden', subTab !== 'radiografia360');
             if (viewSeguimiento) viewSeguimiento.classList.toggle('hidden', subTab !== 'seguimiento');
 
             if (subTab === 'directorio') {
                 renderClientesTable();
             } else if (subTab === 'estudio') {
                 renderEstudioMercadoClientes();
+            } else if (subTab === 'radiografia360') {
+                if (typeof renderVistaRadiografia360Clientes === 'function') {
+                    renderVistaRadiografia360Clientes();
+                }
             } else if (subTab === 'seguimiento') {
                 renderSeguimientoClientes();
             }
@@ -21319,11 +21382,12 @@
                 ejecutarFiltroClientesMaterial();
             }
 
-            // 8. Renderizar Estadística Exhaustiva 360° por Cliente y Matriz Comparativa
+            // 8. Actualizar caché para la pestaña Radiografía 360° Clientes
             _estudioTotalVentasEmpresaCache = totalVentasGlobal;
             _estudioClientesCache360 = clientes;
-            poblarSelectorCliente360(clientes);
-            renderTablaMatrizExhaustivaClientes(clientes, totalVentasGlobal);
+            if (typeof subTabClientesActiva !== 'undefined' && subTabClientesActiva === 'radiografia360') {
+                renderVistaRadiografia360Clientes();
+            }
         }
 
         // ==========================================
@@ -21507,6 +21571,124 @@
         let _cliente360SeleccionadoNorm = '';
         let _cliente360ReporteActual = null;
         let _cliente360HistorialOrden = 'fecha_desc';
+        let _radiografia360SucursalActiva = 'todas';
+
+        function filtrarClientesPorSucursal360(clientesLista, sucursal) {
+            const lista = Array.isArray(clientesLista) ? clientesLista : [];
+            if (!sucursal || sucursal === 'todas') return lista;
+            if (sucursal === 'sin_compras') return lista.filter(c => (c.totalViajes || 0) === 0);
+            return lista.filter(c => {
+                const sucsArr = Array.isArray(c.sucursalesArr) ? c.sucursalesArr : [];
+                return sucsArr.includes(sucursal) || c.sucursalPrincipal === sucursal;
+            });
+        }
+
+        function renderVistaRadiografia360Clientes() {
+            if (typeof sincronizarViajesMismaFacturaEnRegistros === 'function') {
+                sincronizarViajesMismaFacturaEnRegistros();
+            }
+            const clientes = calcularMetricasCompletasClientes();
+            const todosViajes = registrosGlobales.filter(r => esViajeComercialEstudio(r));
+            const totalVentasGlobal = sumarMontoFacturadoUnico(todosViajes);
+
+            _estudioClientesCache360 = clientes;
+            _estudioTotalVentasEmpresaCache = totalVentasGlobal;
+
+            renderSucursalesRadiografia360(clientes, todosViajes, totalVentasGlobal);
+            renderTablaMatrizExhaustivaClientes(clientes, totalVentasGlobal);
+            poblarSelectorCliente360(filtrarClientesPorSucursal360(clientes, _radiografia360SucursalActiva));
+        }
+
+        function renderSucursalesRadiografia360(clientesLista, todosViajes, totalVentasGlobal) {
+            const grid = document.getElementById('radiografia360SucursalesGrid');
+            if (!grid) return;
+
+            const clientes = Array.isArray(clientesLista) ? clientesLista : _estudioClientesCache360;
+            const desglose = calcularDesgloseSucursalesEstudio(todosViajes || registrosGlobales.filter(r => esViajeComercialEstudio(r)));
+
+            const totalClientesAll = clientes.length;
+            const activosAll = clientes.filter(c => c.totalViajes > 0 && c.diasSinComprar <= 14).length;
+            const alertasAll = clientes.filter(c => c.totalViajes > 0 && c.diasSinComprar > 15).length;
+
+            const badgeTop = document.getElementById('radiografia360TotalSucBadge');
+            if (badgeTop) {
+                badgeTop.textContent = _radiografia360SucursalActiva === 'todas'
+                    ? `Todas las Sucursales (${totalClientesAll} clientes)`
+                    : `Sucursal activa: ${_radiografia360SucursalActiva}`;
+            }
+
+            const activaTodas = (_radiografia360SucursalActiva === 'todas');
+            let html = `
+                <div onclick="seleccionarSucursalRadiografia360('todas')" class="cursor-pointer rounded-2xl p-3.5 transition-all border flex flex-col justify-between ${activaTodas ? 'bg-sky-950/45 border-sky-400 ring-2 ring-sky-400/50 shadow-lg' : 'bg-slate-950/75 border-slate-800 hover:border-sky-500/50 hover:bg-slate-900/70'}">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="font-bold text-xs ${activaTodas ? 'text-sky-200' : 'text-sky-300'} flex items-center gap-1.5">
+                            <i class="fa-solid fa-layer-group text-[11px]"></i> Todas las Sucursales
+                        </span>
+                        <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">${totalClientesAll} cli.</span>
+                    </div>
+                    <div class="space-y-1 text-xs">
+                        <div class="flex items-center justify-between text-slate-400">
+                            <span>Facturación real:</span>
+                            <span class="font-mono font-bold text-emerald-400">$${(totalVentasGlobal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-800/80">
+                            <span><strong class="text-emerald-400">${activosAll}</strong> act. • <strong class="text-amber-400">${alertasAll}</strong> alerta</span>
+                            <span class="${activaTodas ? 'text-sky-300 font-bold' : 'text-slate-500'}">${activaTodas ? 'Activa ✓' : 'Ver →'}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            desglose.sucursalesSorted.forEach(suc => {
+                const st = desglose.sucursalesStats[suc];
+                const clientesSuc = filtrarClientesPorSucursal360(clientes, suc);
+                if (clientesSuc.length === 0 && st.count === 0 && !sucursalesOficiales.includes(suc)) return;
+
+                const activa = (_radiografia360SucursalActiva === suc);
+                const activosSuc = clientesSuc.filter(c => c.totalViajes > 0 && c.diasSinComprar <= 14).length;
+                const alertasSuc = clientesSuc.filter(c => c.totalViajes > 0 && c.diasSinComprar > 15).length;
+                const sucEsc = String(suc).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+                html += `
+                    <div onclick="seleccionarSucursalRadiografia360('${sucEsc}')" class="cursor-pointer rounded-2xl p-3.5 transition-all border flex flex-col justify-between ${activa ? 'bg-sky-950/45 border-sky-400 ring-2 ring-sky-400/50 shadow-lg' : 'bg-slate-950/75 border-slate-800 hover:border-sky-500/50 hover:bg-slate-900/70'}">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <div class="truncate">${getBadgeSucursalHTML(suc)}</div>
+                            <span class="text-[10px] font-black px-2 py-0.5 rounded-full shrink-0 ${clientesSuc.length > 0 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-500 border border-slate-700'}">${clientesSuc.length} cli.</span>
+                        </div>
+                        <div class="space-y-1 text-xs">
+                            <div class="flex items-center justify-between text-slate-400">
+                                <span>Facturación:</span>
+                                <span class="font-mono font-bold ${st.monto > 0 ? 'text-emerald-400' : 'text-slate-500'}">$${st.monto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-800/80">
+                                <span><strong class="text-emerald-400">${activosSuc}</strong> act. • <strong class="text-amber-400">${alertasSuc}</strong> alerta</span>
+                                <span class="${activa ? 'text-sky-300 font-bold' : 'text-slate-500'}">${activa ? 'Seleccionada ✓' : 'Ver clientes →'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = html;
+        }
+
+        function seleccionarSucursalRadiografia360(sucursal) {
+            _radiografia360SucursalActiva = sucursal || 'todas';
+            const clientes = _estudioClientesCache360.length ? _estudioClientesCache360 : calcularMetricasCompletasClientes();
+            const todosViajes = registrosGlobales.filter(r => esViajeComercialEstudio(r));
+            const totalEmp = _estudioTotalVentasEmpresaCache || sumarMontoFacturadoUnico(todosViajes);
+
+            renderSucursalesRadiografia360(clientes, todosViajes, totalEmp);
+            renderTablaMatrizExhaustivaClientes(clientes, totalEmp);
+
+            const clientesSuc = filtrarClientesPorSucursal360(clientes, _radiografia360SucursalActiva);
+            poblarSelectorCliente360(clientesSuc);
+
+            const listaCard = document.getElementById('radiografia360ListaClientesCard');
+            if (listaCard) {
+                listaCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
 
         function calcularEstadisticaExhaustivaCliente(clienteObj, totalVentasEmpresa = 0) {
             if (!clienteObj) return null;
@@ -21835,7 +22017,7 @@
         }
 
         function filtrarOpcionesSelectorCliente360() {
-            poblarSelectorCliente360(_estudioClientesCache360);
+            poblarSelectorCliente360(filtrarClientesPorSucursal360(_estudioClientesCache360, _radiografia360SucursalActiva));
         }
 
         function verEstadistica360Cliente(encodedNombre) {
@@ -21846,11 +22028,28 @@
             if (typeof pestanaAdminActivaActual !== 'undefined' && pestanaAdminActivaActual !== 'clientes') {
                 switchAdminTab('clientes');
             }
-            cambiarSubTabClientes('estudio');
+
+            // Si el cliente no pertenece a la sucursal actualmente filtrada, cambiar a 'todas' o a su sucursal principal
+            const clientesBase = _estudioClientesCache360.length ? _estudioClientesCache360 : calcularMetricasCompletasClientes();
+            const cliTarget = clientesBase.find(c => c.normNom === normTarget);
+            if (_radiografia360SucursalActiva !== 'todas' && cliTarget) {
+                const pertenece = filtrarClientesPorSucursal360([cliTarget], _radiografia360SucursalActiva).length > 0;
+                if (!pertenece) {
+                    _radiografia360SucursalActiva = (cliTarget.sucursalPrincipal && cliTarget.sucursalPrincipal !== 'Sin compras')
+                        ? cliTarget.sucursalPrincipal
+                        : 'todas';
+                }
+            }
+
+            if (subTabClientesActiva !== 'radiografia360') {
+                cambiarSubTabClientes('radiografia360');
+            } else {
+                renderTablaMatrizExhaustivaClientes();
+            }
 
             const searchEl = document.getElementById('estudioCliente360Search');
             if (searchEl) searchEl.value = '';
-            poblarSelectorCliente360(_estudioClientesCache360.length ? _estudioClientesCache360 : calcularMetricasCompletasClientes());
+            poblarSelectorCliente360(filtrarClientesPorSucursal360(_estudioClientesCache360.length ? _estudioClientesCache360 : calcularMetricasCompletasClientes(), _radiografia360SucursalActiva));
 
             const select = document.getElementById('estudioCliente360Select');
             if (select && normTarget) {
@@ -22180,8 +22379,14 @@
             const tbody = document.getElementById('estudioTablaExhaustivaClientesBody');
             if (!tbody) return;
 
-            const clientes = Array.isArray(clientesParam) ? clientesParam : (_estudioClientesCache360.length ? _estudioClientesCache360 : calcularMetricasCompletasClientes());
+            const clientesTodos = Array.isArray(clientesParam) ? clientesParam : (_estudioClientesCache360.length ? _estudioClientesCache360 : calcularMetricasCompletasClientes());
+            const clientes = filtrarClientesPorSucursal360(clientesTodos, _radiografia360SucursalActiva);
             const totalEmp = (totalEmpParam !== null) ? totalEmpParam : (_estudioTotalVentasEmpresaCache || sumarMontoFacturadoUnico(registrosGlobales.filter(r => esViajeComercialEstudio(r))));
+
+            const sucActBadge = document.getElementById('radiografia360SucursalActivaBadge');
+            if (sucActBadge) {
+                sucActBadge.textContent = (_radiografia360SucursalActiva === 'todas') ? 'Todas las Sucursales' : _radiografia360SucursalActiva;
+            }
 
             const q = (document.getElementById('estudioMatrizSearch')?.value || '').toLowerCase().trim();
             const seg = document.getElementById('estudioMatrizSegmento')?.value || 'todos';
@@ -23971,6 +24176,10 @@
             renderClientesTable();
             if (subTabClientesActiva === 'estudio') {
                 renderEstudioMercadoClientes();
+            } else if (subTabClientesActiva === 'radiografia360') {
+                if (typeof renderVistaRadiografia360Clientes === 'function') {
+                    renderVistaRadiografia360Clientes();
+                }
             } else if (subTabClientesActiva === 'seguimiento') {
                 renderSeguimientoClientes();
             }
