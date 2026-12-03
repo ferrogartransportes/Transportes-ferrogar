@@ -1529,11 +1529,61 @@
                                             <span>KPIs por Empleado / Conductor (Todos los Viajes)</span>
                                             <span id="histEmpConductoresTotalBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold">0 conductores</span>
                                         </h4>
-                                        <p class="text-[11px] text-slate-400">Toque cualquier conductor para abrir su Hoja de Análisis Exhaustivo 360° con filtros por Día, Semana, Mes, Año y desglose de camiones utilizados.</p>
+                                        <p class="text-[11px] text-slate-400">Toque cualquier conductor para ver abajo su Análisis Exhaustivo 360° con filtros por Día, Semana, Mes, Año y desglose de camiones utilizados.</p>
                                     </div>
                                 </div>
+                                <span id="histEmpEmpleadoActivoBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Seleccione un empleado</span>
                             </div>
                             <div id="histEmpConductoresKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+                        </div>
+
+                        <!-- ANÁLISIS EXHAUSTIVO 360° INLINE DEL EMPLEADO / CONDUCTOR SELECCIONADO (IGUAL QUE CAMIONES) -->
+                        <div id="empleado360DetalleSection" class="bg-slate-900/90 border border-cyan-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xl">
+                            <!-- Barra de Cabecera + Calendario (Día / Semana / Mes / Año / Todo) -->
+                            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-600 to-blue-600 text-white flex items-center justify-center text-xl shadow-lg shrink-0">
+                                        <i class="fa-solid fa-id-badge"></i>
+                                    </div>
+                                    <div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <h4 id="emp360InlineNombre" class="font-black text-base sm:text-lg text-white">Análisis Exhaustivo 360°: Empleado</h4>
+                                            <span id="emp360InlineUnidadBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">---</span>
+                                            <span id="emp360InlinePeriodoBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40">Todo el Historial</span>
+                                        </div>
+                                        <p class="text-xs text-slate-400">Radiografía completa del conductor, camiones/equipos utilizados y viajes por período.</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <select id="emp360CalTipo" onchange="cambiarTipoCalendarioEmp360()" class="bg-slate-950 border border-cyan-500/40 rounded-xl px-3 py-1.5 text-xs text-cyan-200 font-bold focus:outline-none focus:border-cyan-400 cursor-pointer">
+                                        <option value="todos">♾️ Todo el Historial</option>
+                                        <option value="dia">📅 Por Día</option>
+                                        <option value="semana">📆 Por Semana</option>
+                                        <option value="mes">🗓️ Por Mes</option>
+                                        <option value="anio">📊 Por Año</option>
+                                    </select>
+                                    <div id="emp360CalControlesWrap" class="hidden flex items-center gap-1.5 bg-slate-950 border border-slate-700 rounded-xl px-2 py-1">
+                                        <button type="button" onclick="moverCalendarioEmp360(-1)" title="Anterior" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs cursor-pointer"><i class="fa-solid fa-chevron-left"></i></button>
+                                        <input type="date" id="emp360CalDia" onchange="renderDetalle360EmpleadoInline()" class="hidden bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100 font-mono">
+                                        <input type="week" id="emp360CalSemana" onchange="renderDetalle360EmpleadoInline()" class="hidden bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100 font-mono">
+                                        <input type="month" id="emp360CalMes" onchange="renderDetalle360EmpleadoInline()" class="hidden bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100 font-mono">
+                                        <select id="emp360CalAnio" onchange="renderDetalle360EmpleadoInline()" class="hidden bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-100 font-mono font-bold"></select>
+                                        <button type="button" onclick="moverCalendarioEmp360(1)" title="Siguiente" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs cursor-pointer"><i class="fa-solid fa-chevron-right"></i></button>
+                                        <button type="button" onclick="irActualCalendarioEmp360()" class="px-2 py-1 bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-300 border border-cyan-500/40 rounded-lg text-[11px] font-bold cursor-pointer">Actual</button>
+                                    </div>
+                                    <button type="button" onclick="exportarAnalisis360ConductorExcel()" class="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                                        <i class="fa-solid fa-file-excel"></i> <span>Excel 360°</span>
+                                    </button>
+                                    <button type="button" onclick="exportarAnalisis360ConductorPDF()" class="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                                        <i class="fa-solid fa-file-pdf"></i> <span>PDF 360°</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Contenido Dinámico 360° del Empleado -->
+                            <div id="empleado360DetalleContenido" class="space-y-4">
+                                <div class="py-8 text-center text-slate-500 text-xs italic">Toque cualquier empleado arriba para ver su Análisis Exhaustivo 360°.</div>
+                            </div>
                         </div>
 
                         <!-- KPIs Historial Empleado -->
@@ -1618,6 +1668,9 @@
                                 </div>
                                 <button type="button" onclick="exportarFlotaCamionesExcel()" class="px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
                                     <i class="fa-solid fa-file-excel"></i> <span>Excel Flota</span>
+                                </button>
+                                <button type="button" onclick="exportarFlotaCamionesPDF()" class="px-3 py-2 bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-file-pdf"></i> <span>PDF Flota</span>
                                 </button>
                             </div>
                         </div>
@@ -12633,9 +12686,10 @@
         // ==========================================
         let _modalZIndexTop = 120;
         function elevarModalAlFrente(modalEl) {
-            if (!modalEl) return;
+            const el = (typeof modalEl === 'string') ? document.getElementById(modalEl) : modalEl;
+            if (!el || !el.style) return;
             _modalZIndexTop += 5;
-            modalEl.style.zIndex = String(_modalZIndexTop);
+            el.style.zIndex = String(_modalZIndexTop);
         }
 
         // ==========================================
@@ -25324,6 +25378,10 @@
             return Array.from(mapa.values()).sort((a, b) => (b.viajes.length - a.viajes.length) || a.name.localeCompare(b.name));
         }
 
+        let _emp360InlineSeleccionado = '';
+        let _emp360InlineCamionFiltro = '';
+        let _emp360InlineOrden = 'fecha_desc';
+
         function renderKpisEmpleadosHistorial() {
             const grid = document.getElementById('histEmpConductoresKpiGrid');
             if (!grid) return;
@@ -25331,6 +25389,12 @@
             const listaConductores = obtenerCatalogoConductoresCompleto();
             const badgeTot = document.getElementById('histEmpConductoresTotalBadge');
             if (badgeTot) badgeTot.textContent = `${listaConductores.length} empleado${listaConductores.length === 1 ? '' : 's'}`;
+
+            // Auto-seleccionar el empleado con más viajes si aún no hay selección activa
+            if (!_emp360InlineSeleccionado || !listaConductores.some(c => c.name === _emp360InlineSeleccionado)) {
+                _emp360InlineSeleccionado = listaConductores.length > 0 ? listaConductores[0].name : '';
+                _emp360InlineCamionFiltro = '';
+            }
 
             let html = '';
             listaConductores.forEach(c => {
@@ -25343,12 +25407,13 @@
                 const facturado = sumarMontoFacturadoUnico(ventas);
                 const equiposSet = new Set(c.viajes.map(r => normalizarNombreCamion(r)).filter(eq => eq !== 'Sin Equipo'));
                 const encNom = encodeURIComponent(c.name);
+                const activo = (_emp360InlineSeleccionado === c.name);
 
                 html += `
-                    <div onclick="abrirModalAnalisis360Conductor('${encNom}')" title="Clic para abrir Análisis 360° de ${c.name}" class="cursor-pointer bg-slate-900/90 border ${total > 0 ? 'border-cyan-500/35 hover:border-cyan-400' : 'border-slate-800 hover:border-slate-700'} hover:bg-slate-800/70 rounded-xl p-3.5 space-y-2.5 transition-all group shadow-sm">
+                    <div onclick="seleccionarEmpleado360('${encNom}', true)" title="Clic para ver Análisis Exhaustivo 360° de ${c.name}" class="cursor-pointer rounded-2xl p-3.5 space-y-2.5 transition-all group shadow-sm border ${activo ? 'bg-cyan-950/45 border-cyan-400 ring-2 ring-cyan-400/50 shadow-lg' : (total > 0 ? 'bg-slate-900/90 border-cyan-500/30 hover:border-cyan-400 hover:bg-slate-800/70' : 'bg-slate-900/80 border-slate-800 hover:border-slate-700 hover:bg-slate-800/60')}">
                         <div class="flex items-center justify-between gap-2">
                             <div class="min-w-0">
-                                <span class="font-bold text-xs text-slate-100 group-hover:text-cyan-300 transition-colors flex items-center gap-1.5 truncate">
+                                <span class="font-bold text-xs ${activo ? 'text-cyan-200' : 'text-slate-100 group-hover:text-cyan-300'} transition-colors flex items-center gap-1.5 truncate">
                                     <i class="fa-solid fa-user-tie text-[11px] text-cyan-400"></i>
                                     <span class="truncate">${c.name}</span>
                                 </span>
@@ -25372,13 +25437,362 @@
                         </div>
                         <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-800/80">
                             <span><strong class="text-emerald-400">${ventas.length}</strong> vtas • <strong class="text-violet-300">${traslados}</strong> trasl. • <strong class="text-amber-400">${pendientes}</strong> pend.</span>
-                            <span class="text-cyan-400 font-bold group-hover:translate-x-0.5 transition-transform">360° →</span>
+                            <span class="${activo ? 'text-cyan-300 font-bold' : 'text-cyan-400 font-bold group-hover:translate-x-0.5 transition-transform'}">${activo ? 'Activo ✓' : '360° →'}</span>
                         </div>
                     </div>
                 `;
             });
 
             grid.innerHTML = html || '<div class="col-span-full py-6 text-center text-xs text-slate-500 italic">Sin empleados registrados.</div>';
+
+            if (_emp360InlineSeleccionado) {
+                renderDetalle360EmpleadoInline();
+            }
+        }
+
+        function seleccionarEmpleado360(encodedNombre, hacerScroll = false) {
+            const nom = decodeURIComponent(encodedNombre || '');
+            _emp360InlineSeleccionado = nom;
+            _emp360InlineCamionFiltro = '';
+            renderKpisEmpleadosHistorial();
+            if (hacerScroll) {
+                const sec = document.getElementById('empleado360DetalleSection');
+                if (sec) setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+            }
+        }
+
+        function cambiarTipoCalendarioEmp360() {
+            _emp360InlineCamionFiltro = '';
+            cambiarTipoCalendarioPanelGenerico('emp360', renderDetalle360EmpleadoInline);
+        }
+
+        function moverCalendarioEmp360(delta) {
+            moverCalendarioPanelGenerico('emp360', delta, renderDetalle360EmpleadoInline);
+        }
+
+        function irActualCalendarioEmp360() {
+            irActualCalendarioPanelGenerico('emp360', renderDetalle360EmpleadoInline);
+        }
+
+        function toggleFiltroCamionEnEmp360(encodedCamion) {
+            const cam = decodeURIComponent(encodedCamion || '');
+            _emp360InlineCamionFiltro = (_emp360InlineCamionFiltro === cam) ? '' : cam;
+            renderDetalle360EmpleadoInline();
+        }
+
+        function cambiarOrdenViajesEmp360(nuevoOrden) {
+            _emp360InlineOrden = nuevoOrden || 'fecha_desc';
+            renderDetalle360EmpleadoInline();
+        }
+
+        function renderDetalle360EmpleadoInline() {
+            const cont = document.getElementById('empleado360DetalleContenido');
+            if (!cont || !_emp360InlineSeleccionado) return;
+
+            const badgeAct = document.getElementById('histEmpEmpleadoActivoBadge');
+            if (badgeAct) badgeAct.textContent = `Analizando: ${_emp360InlineSeleccionado}`;
+
+            const catalogo = obtenerCatalogoConductoresCompleto();
+            const normTarget = normalizarTextoClave(_emp360InlineSeleccionado);
+            const condObj = catalogo.find(c => normalizarTextoClave(c.name) === normTarget) || { key: normTarget, name: _emp360InlineSeleccionado, unit: 'N/A', viajes: [] };
+
+            const todosViajesCond = (Array.isArray(registrosGlobales) ? registrosGlobales : []).filter(r => {
+                if (!r || r.estado === 'Cancelado') return false;
+                if (condObj.key && r.driverKey === condObj.key) return true;
+                return r.conductor && normalizarTextoClave(r.conductor) === normTarget;
+            });
+
+            const resCal = filtrarViajesCalendarioGenerico(todosViajesCond, 'emp360');
+            const viajesPeriodo = resCal.viajes;
+            const labelPeriodo = resCal.label;
+
+            const elNom = document.getElementById('emp360InlineNombre');
+            const elUni = document.getElementById('emp360InlineUnidadBadge');
+            const elPer = document.getElementById('emp360InlinePeriodoBadge');
+            if (elNom) elNom.textContent = `Análisis Exhaustivo 360°: ${condObj.name}`;
+            if (elUni) elUni.textContent = `Unidad habitual: ${condObj.unit}`;
+            if (elPer) elPer.textContent = labelPeriodo;
+
+            const totalViajes = viajesPeriodo.length;
+            const viajesVentas = viajesPeriodo.filter(r => !esRegistroTraslado(r));
+            const viajesTraslados = viajesPeriodo.filter(r => esRegistroTraslado(r));
+            const entregados = viajesPeriodo.filter(r => esRegistroEntregado(r)).length;
+            const pendientes = totalViajes - entregados;
+            const tasaEntrega = totalViajes > 0 ? Math.round((entregados / totalViajes) * 100) : 0;
+            const retrasados = viajesPeriodo.filter(r => r.motivoRetraso && String(r.motivoRetraso).trim() !== '').length;
+            const puntualidad = totalViajes > 0 ? Math.round(((totalViajes - retrasados) / totalViajes) * 100) : 100;
+            const totalFletes = +viajesPeriodo.reduce((s, r) => s + (parseFloat(r.transporte) || 0), 0).toFixed(2);
+            const promFlete = totalViajes > 0 ? +(totalFletes / totalViajes).toFixed(2) : 0;
+            const totalFacturado = sumarMontoFacturadoUnico(viajesVentas);
+
+            const camionesMap = {};
+            const sucursalesMap = {};
+            const clientesMap = {};
+            const destinosMap = {};
+            const mensualMap = {};
+            const diasActivosSet = new Set();
+
+            viajesPeriodo.forEach(r => {
+                const eq = normalizarNombreCamion(r);
+                if (!camionesMap[eq]) camionesMap[eq] = { equipo: eq, viajes: [], ventas: 0, traslados: 0, entregados: 0, fletes: 0, facturado: 0 };
+                camionesMap[eq].viajes.push(r);
+                if (esRegistroTraslado(r)) camionesMap[eq].traslados++; else camionesMap[eq].ventas++;
+                if (esRegistroEntregado(r)) camionesMap[eq].entregados++;
+                camionesMap[eq].fletes += (parseFloat(r.transporte) || 0);
+
+                const orig = normalizarSucursalOrigenOficial(r.origen, 'Sin Sucursal');
+                if (!sucursalesMap[orig]) sucursalesMap[orig] = { sucursal: orig, count: 0 };
+                sucursalesMap[orig].count++;
+
+                if (!esRegistroTraslado(r) && r.cliente && r.cliente !== 'N/A') {
+                    const cn = String(r.cliente).trim();
+                    const ck = normalizarTextoClave(cn);
+                    if (!clientesMap[ck]) clientesMap[ck] = { nombre: cn, count: 0, viajes: [] };
+                    clientesMap[ck].count++;
+                    clientesMap[ck].viajes.push(r);
+                }
+
+                const dest = String(r.destino || '').trim();
+                if (dest && dest !== 'N/A' && !/^https?:\/\//i.test(dest)) {
+                    const dk = dest.toUpperCase();
+                    if (!destinosMap[dk]) destinosMap[dk] = { destino: dest, count: 0 };
+                    destinosMap[dk].count++;
+                }
+
+                const fObj = parsearFechaRegistro(r);
+                if (fObj && !isNaN(fObj.getTime())) {
+                    diasActivosSet.add(`${fObj.getFullYear()}-${fObj.getMonth() + 1}-${fObj.getDate()}`);
+                    const ym = `${fObj.getFullYear()}-${String(fObj.getMonth() + 1).padStart(2, '0')}`;
+                    const mesesC = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+                    if (!mensualMap[ym]) mensualMap[ym] = { key: ym, label: `${mesesC[fObj.getMonth()]} ${fObj.getFullYear()}`, viajes: 0, fletes: 0 };
+                    mensualMap[ym].viajes++;
+                    mensualMap[ym].fletes += (parseFloat(r.transporte) || 0);
+                }
+            });
+
+            const camionesArr = Object.values(camionesMap).map(c => {
+                c.facturado = sumarMontoFacturadoUnico(c.viajes.filter(x => !esRegistroTraslado(x)));
+                c.fletes = +c.fletes.toFixed(2);
+                c.pct = totalViajes > 0 ? Math.round((c.viajes.length / totalViajes) * 100) : 0;
+                return c;
+            }).sort((a, b) => (b.viajes.length - a.viajes.length) || a.equipo.localeCompare(b.equipo));
+
+            const sucursalesArr = Object.values(sucursalesMap).sort((a, b) => b.count - a.count);
+            const clientesArr = Object.values(clientesMap).map(c => ({ ...c, monto: sumarMontoFacturadoUnico(c.viajes) })).sort((a, b) => (b.count - a.count) || (b.monto - a.monto)).slice(0, 6);
+            const destinosArr = Object.values(destinosMap).sort((a, b) => b.count - a.count).slice(0, 6);
+            const mensualArr = Object.values(mensualMap).sort((a, b) => a.key.localeCompare(b.key)).slice(-12);
+            const diasActivos = diasActivosSet.size;
+            const promViajesDia = diasActivos > 0 ? (totalViajes / diasActivos).toFixed(1) : '0.0';
+
+            const qBusq = (document.getElementById('emp360InlineBuscarViaje')?.value || '').toLowerCase().trim();
+            let viajesTabla = _emp360InlineCamionFiltro
+                ? viajesPeriodo.filter(r => normalizarNombreCamion(r) === _emp360InlineCamionFiltro)
+                : [...viajesPeriodo];
+
+            if (qBusq) {
+                viajesTabla = viajesTabla.filter(r => `${r.factura || ''} ${r.cliente || ''} ${r.destino || ''} ${r.origen || ''} ${normalizarNombreCamion(r)} ${r.estado || ''}`.toLowerCase().includes(qBusq));
+            }
+
+            viajesTabla.sort((a, b) => {
+                if (_emp360InlineOrden === 'monto_desc') return obtenerMontoContabilizableRegistro(b) - obtenerMontoContabilizableRegistro(a);
+                const fa = parsearFechaRegistro(a); const fb = parsearFechaRegistro(b);
+                const ta = (fa && !isNaN(fa.getTime())) ? fa.getTime() : 0;
+                const tb = (fb && !isNaN(fb.getTime())) ? fb.getTime() : 0;
+                return _emp360InlineOrden === 'fecha_asc' ? (ta - tb) : (tb - ta);
+            });
+
+            _modal360CondReporteCache = {
+                conductor: condObj,
+                labelPeriodo, totalViajes, ventasCount: viajesVentas.length, trasladosCount: viajesTraslados.length,
+                entregados, pendientes, tasaEntrega, retrasados, puntualidad, totalFletes, promFlete, totalFacturado,
+                diasActivos, promViajesDia, camionesArr, sucursalesArr, clientesArr, destinosArr, mensualArr, viajesTabla
+            };
+
+            const camionesCardsHtml = camionesArr.length > 0
+                ? camionesArr.map(eq => {
+                    const activo = (_emp360InlineCamionFiltro === eq.equipo);
+                    const encEq = encodeURIComponent(eq.equipo);
+                    return `
+                        <div onclick="toggleFiltroCamionEnEmp360('${encEq}')" title="Clic para ${activo ? 'ver todos los equipos' : ('desglosar viajes en ' + eq.equipo)}" class="cursor-pointer rounded-xl p-3 space-y-2 transition-all border ${activo ? 'bg-orange-950/50 border-orange-400 ring-2 ring-orange-400/50 shadow-lg' : 'bg-slate-950/80 border-slate-800 hover:border-orange-500/60 hover:bg-slate-900'}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-black text-xs ${activo ? 'text-orange-200' : 'text-orange-300'} flex items-center gap-1.5">
+                                    <i class="fa-solid fa-truck text-[11px] text-orange-400"></i> ${eq.equipo}
+                                </span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30">${eq.pct}%</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1 text-center text-[11px]">
+                                <div class="bg-slate-900 p-1 rounded-lg"><span class="text-[9px] text-slate-400 block">Viajes</span><strong class="text-white">${eq.viajes.length}</strong></div>
+                                <div class="bg-slate-900 p-1 rounded-lg"><span class="text-[9px] text-slate-400 block">Fletes</span><strong class="text-cyan-400 font-mono">$${eq.fletes.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong></div>
+                                <div class="bg-slate-900 p-1 rounded-lg"><span class="text-[9px] text-slate-400 block">Facturado</span><strong class="text-emerald-400 font-mono">$${eq.facturado.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-slate-400">
+                                <span><strong class="text-emerald-400">${eq.ventas}</strong> vtas • <strong class="text-violet-300">${eq.traslados}</strong> trasl.</span>
+                                <span class="${activo ? 'text-orange-300 font-bold' : 'text-slate-500'}">${activo ? 'Filtrado ✓' : 'Ver viajes →'}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : '<div class="col-span-full text-center text-xs text-slate-500 italic py-4">Sin camiones utilizados en este período.</div>';
+
+            const maxViajesMes = mensualArr.length > 0 ? Math.max(...mensualArr.map(m => m.viajes), 1) : 1;
+            const mensualHtml = mensualArr.length > 0
+                ? mensualArr.map(m => `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-slate-200">${m.label}</span>
+                            <span class="text-slate-400"><strong class="text-white">${m.viajes}</strong> viajes • <strong class="text-cyan-400 font-mono">$${m.fletes.toFixed(2)}</strong></span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-400" style="width:${Math.max(4, Math.round((m.viajes / maxViajesMes) * 100))}%"></div>
+                        </div>
+                    </div>
+                `).join('')
+                : '<p class="text-xs text-slate-500 italic text-center py-3">Sin datos mensuales en este período.</p>';
+
+            const viajesRowsHtml = viajesTabla.length > 0
+                ? viajesTabla.map((r, i) => {
+                    const fechaD = formatearFechaDisplay(r.fechaProgramada || r.fecha);
+                    const eq = normalizarNombreCamion(r);
+                    const esTras = esRegistroTraslado(r);
+                    const ent = esRegistroEntregado(r);
+                    const encFact = encodeURIComponent(r.factura || '');
+                    return `
+                        <tr class="hover:bg-slate-900/70">
+                            <td class="py-2 px-2 text-center font-mono text-slate-500">${i + 1}</td>
+                            <td class="py-2 px-2 font-mono text-[11px] text-slate-300 whitespace-nowrap">${fechaD}</td>
+                            <td class="py-2 px-2"><span class="px-2 py-0.5 rounded-md bg-orange-500/15 text-orange-300 border border-orange-500/30 text-[10px] font-bold whitespace-nowrap">${eq}</span></td>
+                            <td class="py-2 px-2">
+                                <button type="button" onclick="abrirModalPrevisualizarFactura('${encFact}')" class="font-mono font-bold ${esTras ? 'text-violet-300' : 'text-accentBlue'} hover:underline cursor-pointer text-left">${r.factura}</button>
+                                <div class="text-[10px] text-slate-500">${normalizarSucursalOrigenOficial(r.origen, 'Sin Sucursal')}</div>
+                            </td>
+                            <td class="py-2 px-2">
+                                <div class="font-semibold text-slate-200 truncate max-w-[180px]">${r.cliente || '-'}</div>
+                                <div class="text-[10px] text-slate-400 truncate max-w-[200px]">${r.destino || '-'}</div>
+                            </td>
+                            <td class="py-2 px-2 text-right font-mono text-cyan-400 font-bold">$${(parseFloat(r.transporte) || 0).toFixed(2)}</td>
+                            <td class="py-2 px-2 text-right font-mono text-emerald-400 font-bold">$${(parseFloat(r.monto) || 0).toFixed(2)}</td>
+                            <td class="py-2 px-2 text-center whitespace-nowrap">
+                                ${ent
+                                    ? `<button type="button" onclick="abrirModalVerComprobante('${encFact}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 cursor-pointer"><i class="fa-solid fa-check mr-0.5"></i> Entregado</button>`
+                                    : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30"><i class="fa-solid fa-clock mr-0.5"></i> Pendiente</span>`}
+                            </td>
+                        </tr>
+                    `;
+                }).join('')
+                : '<tr><td colspan="8" class="py-6 text-center text-slate-500 italic">No hay viajes registrados para este período / filtro.</td></tr>';
+
+            cont.innerHTML = `
+                <!-- 8 KPIS 360° DEL EMPLEADO -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="bg-slate-950/75 border border-blue-500/30 rounded-xl p-3">
+                        <span class="text-[10px] uppercase font-bold text-blue-400 block">Viajes Totales</span>
+                        <div class="text-xl font-black text-white mt-0.5">${totalViajes}</div>
+                        <div class="text-[10px] text-slate-400">${viajesVentas.length} ventas • ${viajesTraslados.length} traslados</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-emerald-500/30 rounded-xl p-3">
+                        <span class="text-[10px] uppercase font-bold text-emerald-400 block">Cumplimiento Entregas</span>
+                        <div class="text-xl font-black text-emerald-400 mt-0.5">${tasaEntrega}%</div>
+                        <div class="text-[10px] text-slate-400">${entregados} ent. • ${pendientes} pend.</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-cyan-500/30 rounded-xl p-3">
+                        <span class="text-[10px] uppercase font-bold text-cyan-400 block">Total Fletes Generados</span>
+                        <div class="text-xl font-black font-mono text-cyan-300 mt-0.5">$${totalFletes.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        <div class="text-[10px] text-slate-400">Prom: $${promFlete.toFixed(2)} / viaje</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-purple-500/30 rounded-xl p-3">
+                        <span class="text-[10px] uppercase font-bold text-purple-400 block">Facturación Real Movida</span>
+                        <div class="text-xl font-black font-mono text-emerald-400 mt-0.5">$${totalFacturado.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                        <div class="text-[10px] text-slate-400">Sin duplicados multiviaje</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-orange-500/30 rounded-xl p-3">
+                        <span class="text-[10px] uppercase font-bold text-orange-400 block">Camiones / Equipos Usados</span>
+                        <div class="text-xl font-black text-orange-300 mt-0.5">${camionesArr.length}</div>
+                        <div class="text-[10px] text-slate-400 truncate">Principal: ${camionesArr[0] ? camionesArr[0].equipo + ' (' + camionesArr[0].viajes.length + ')' : 'N/A'}</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-3">
+                        <span class="text-[10px] uppercase font-bold text-amber-400 block">Puntualidad / Retrasos</span>
+                        <div class="text-xl font-black ${retrasados > 0 ? 'text-amber-300' : 'text-emerald-400'} mt-0.5">${puntualidad}%</div>
+                        <div class="text-[10px] text-slate-400">${retrasados} viaje${retrasados === 1 ? '' : 's'} con retraso</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-3">
+                        <span class="text-[10px] uppercase font-bold text-sky-400 block">Ritmo Operativo</span>
+                        <div class="text-xl font-black text-sky-300 mt-0.5">${promViajesDia} <span class="text-xs font-normal text-slate-400">viajes/día</span></div>
+                        <div class="text-[10px] text-slate-400">${diasActivos} día${diasActivos === 1 ? '' : 's'} con ruta</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-3">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Cobertura Comercial</span>
+                        <div class="text-xl font-black text-white mt-0.5">${Object.keys(clientesMap).length} <span class="text-xs font-normal text-slate-400">clientes</span></div>
+                        <div class="text-[10px] text-slate-400">${sucursalesArr.length} sucursal${sucursalesArr.length === 1 ? '' : 'es'} de salida</div>
+                    </div>
+                </div>
+
+                <!-- CAMIONES / EQUIPOS UTILIZADOS POR ESTE EMPLEADO (CLICKEABLES PARA DESGLOSAR VIAJES) -->
+                <div class="bg-slate-950/60 border border-orange-500/35 rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                        <h5 class="font-bold text-xs sm:text-sm text-orange-300 flex items-center gap-2">
+                            <i class="fa-solid fa-truck text-orange-400"></i>
+                            <span>Camiones / Equipos Utilizados por ${condObj.name} (Toque un equipo para desglosar sus viajes)</span>
+                        </h5>
+                        ${_emp360InlineCamionFiltro ? `<button type="button" onclick="toggleFiltroCamionEnEmp360('${encodeURIComponent(_emp360InlineCamionFiltro)}')" class="px-2.5 py-1 rounded-lg bg-orange-500/20 hover:bg-orange-500/35 text-orange-200 border border-orange-400/50 text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-filter-circle-xmark mr-1"></i>Solo ${_emp360InlineCamionFiltro} (Quitar filtro)</button>` : ''}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">${camionesCardsHtml}</div>
+                </div>
+
+                <!-- EVOLUCIÓN MENSUAL + SUCURSALES / CLIENTES / DESTINOS -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                        <h6 class="font-bold text-xs uppercase tracking-wider text-cyan-300 border-b border-slate-800 pb-2"><i class="fa-solid fa-chart-column mr-1"></i>Evolución Mensual de Viajes y Fletes</h6>
+                        <div class="space-y-2 max-h-48 overflow-y-auto pr-1">${mensualHtml}</div>
+                    </div>
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+                        <h6 class="font-bold text-xs uppercase tracking-wider text-emerald-400 border-b border-slate-800 pb-2"><i class="fa-solid fa-store mr-1"></i>Sucursales, Top Clientes y Destinos Frecuentes</h6>
+                        <div class="flex flex-wrap gap-1.5">${sucursalesArr.map(s => `<span class="inline-flex items-center gap-1">${getBadgeSucursalHTML(s.sucursal)}<strong class="text-[11px] text-slate-300">(${s.count})</strong></span>`).join('') || '<span class="text-xs text-slate-500 italic">Sin datos</span>'}</div>
+                        <div class="pt-2 border-t border-slate-800/80">
+                            <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Clientes más atendidos:</span>
+                            <div class="flex flex-wrap gap-1.5">${clientesArr.map(c => `<span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-200">${c.nombre} <strong class="text-cyan-400">(${c.count})</strong></span>`).join('') || '<span class="text-xs text-slate-500 italic">Sin clientes</span>'}</div>
+                        </div>
+                        <div class="pt-2 border-t border-slate-800/80">
+                            <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Destinos frecuentes:</span>
+                            <div class="flex flex-wrap gap-1.5">${destinosArr.map(d => `<span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-300"><i class="fa-solid fa-location-dot text-rose-400 text-[9px] mr-1"></i>${d.destino} (${d.count})</span>`).join('') || '<span class="text-xs text-slate-500 italic">Sin destinos</span>'}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DESGLOSE DE VIAJES DEL EMPLEADO -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                        <h6 class="font-bold text-xs uppercase tracking-wider text-blue-300 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check"></i>
+                            <span>Desglose de Viajes de ${condObj.name} ${_emp360InlineCamionFiltro ? 'en ' + _emp360InlineCamionFiltro : '(Todos los Equipos)'} (${viajesTabla.length})</span>
+                        </h6>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" id="emp360InlineBuscarViaje" value="${qBusq.replace(/"/g, '&quot;')}" oninput="renderDetalle360EmpleadoInline()" placeholder="Buscar factura, cliente, equipo..." class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-cyan-400">
+                            <select onchange="cambiarOrdenViajesEmp360(this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-200 font-semibold cursor-pointer">
+                                <option value="fecha_desc" ${_emp360InlineOrden === 'fecha_desc' ? 'selected' : ''}>📅 Fecha: Mayor a Menor</option>
+                                <option value="fecha_asc" ${_emp360InlineOrden === 'fecha_asc' ? 'selected' : ''}>📅 Fecha: Menor a Mayor</option>
+                                <option value="monto_desc" ${_emp360InlineOrden === 'monto_desc' ? 'selected' : ''}>💰 Mayor Monto ($)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto max-h-80 overflow-y-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="text-[10px] uppercase text-slate-400 border-b border-slate-800 sticky top-0 bg-slate-950">
+                                <tr>
+                                    <th class="py-2 px-2 text-center">#</th>
+                                    <th class="py-2 px-2">Fecha</th>
+                                    <th class="py-2 px-2">Equipo / Camión</th>
+                                    <th class="py-2 px-2">Documento / Origen</th>
+                                    <th class="py-2 px-2">Cliente / Destino</th>
+                                    <th class="py-2 px-2 text-right">Flete</th>
+                                    <th class="py-2 px-2 text-right">Monto</th>
+                                    <th class="py-2 px-2 text-center">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/60">${viajesRowsHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
         }
 
         function abrirModalAnalisis360Conductor(encodedNombre) {
@@ -25400,7 +25814,7 @@
             const modal = document.getElementById('modalAnalisis360Conductor');
             if (modal) {
                 modal.classList.remove('hidden');
-                if (typeof elevarModalAlFrente === 'function') elevarModalAlFrente('modalAnalisis360Conductor');
+                if (typeof elevarModalAlFrente === 'function') elevarModalAlFrente(modal);
             }
             renderContenidoModal360Conductor();
         }
@@ -26175,9 +26589,14 @@
                             <p class="text-xs text-slate-400">Rendimiento operativo completo del equipo, conductores que lo operan y desglose total de rutas.</p>
                         </div>
                     </div>
-                    <button type="button" onclick="exportarAnalisis360CamionExcel()" class="px-3.5 py-2 bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0">
-                        <i class="fa-solid fa-file-excel"></i> <span>Excel 360° ${_camion360Seleccionado}</span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button type="button" onclick="exportarAnalisis360CamionExcel()" class="px-3.5 py-2 bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-file-excel"></i> <span>Excel 360°</span>
+                        </button>
+                        <button type="button" onclick="exportarAnalisis360CamionPDF()" class="px-3.5 py-2 bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-file-pdf"></i> <span>PDF 360° ${_camion360Seleccionado}</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- 8 KPIS 360° DEL CAMIÓN -->
@@ -26374,6 +26793,268 @@
             const nomClean = String(rep.camion || 'Camion').replace(/[^a-zA-Z0-9_-]/g, '_');
             XLSX.writeFile(wb, `Analisis_360_Camion_${nomClean}_${new Date().toISOString().split('T')[0]}.xlsx`);
             showToast('Excel 360° Descargado', `Se exportó el análisis exhaustivo de ${rep.camion}.`, 'success');
+        }
+
+        function exportarAnalisis360ConductorPDF() {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('Error', 'La librería PDF no está lista.', 'error');
+                return;
+            }
+            const rep = _modal360CondReporteCache;
+            if (!rep || !rep.conductor) {
+                showToast('Aviso', 'Seleccione un empleado primero para descargar el PDF.', 'info');
+                return;
+            }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });
+
+            doc.setFillColor(15, 23, 42);
+            doc.rect(0, 0, doc.internal.pageSize.width, 58, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text(`ANÁLISIS EXHAUSTIVO 360° DEL EMPLEADO: ${rep.conductor.name}`, 36, 28);
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(148, 163, 184);
+            doc.text(`Período: ${rep.labelPeriodo} | Unidad habitual: ${rep.conductor.unit || 'N/A'} | Generado: ${new Date().toLocaleString('es-ES')}`, 36, 45);
+
+            // Tabla 1: KPIs Resumen 360°
+            doc.autoTable({
+                startY: 70,
+                head: [['Viajes Totales', 'Ventas / Traslados', 'Entregas (%)', 'Retrasos / Puntualidad', 'Fletes Generados ($)', 'Facturación Movida ($)', 'Equipos Usados', 'Ritmo (viajes/día)']],
+                body: [[
+                    rep.totalViajes,
+                    `${rep.ventasCount} vtas / ${rep.trasladosCount} trasl.`,
+                    `${rep.entregados}/${rep.totalViajes} (${rep.tasaEntrega}%)`,
+                    `${rep.retrasados} (${rep.puntualidad}%)`,
+                    `$${rep.totalFletes.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                    `$${rep.totalFacturado.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                    rep.camionesArr.length,
+                    `${rep.promViajesDia} (${rep.diasActivos}d)`
+                ]],
+                theme: 'grid',
+                headStyles: { fillColor: [8, 145, 178], textColor: [255, 255, 255], fontSize: 8, halign: 'center' },
+                bodyStyles: { fontSize: 8.5, fontStyle: 'bold', halign: 'center', textColor: [15, 23, 42] },
+                margin: { left: 36, right: 36 }
+            });
+
+            // Tabla 2: Camiones / Equipos Utilizados
+            if (rep.camionesArr.length > 0) {
+                doc.autoTable({
+                    startY: doc.lastAutoTable.finalY + 14,
+                    head: [['Camión / Equipo Utilizado', 'Viajes', 'Ventas', 'Traslados', 'Entregados', 'Fletes ($)', 'Facturado ($)', '% del Conductor']],
+                    body: rep.camionesArr.map(c => [
+                        c.equipo, c.viajes.length, c.ventas, c.traslados, c.entregados,
+                        `$${c.fletes.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                        `$${c.facturado.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                        `${c.pct}%`
+                    ]),
+                    theme: 'striped',
+                    headStyles: { fillColor: [234, 88, 12], textColor: [255, 255, 255], fontSize: 8 },
+                    bodyStyles: { fontSize: 8, textColor: [30, 41, 59] },
+                    margin: { left: 36, right: 36 }
+                });
+            }
+
+            // Tabla 3: Desglose de Viajes
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 14,
+                head: [['#', 'Fecha', 'Equipo', 'Documento', 'Origen', 'Cliente', 'Destino', 'Flete ($)', 'Monto ($)', 'Estado']],
+                body: rep.viajesTabla.map((r, i) => [
+                    i + 1,
+                    formatearFechaDisplay(r.fechaProgramada || r.fecha),
+                    normalizarNombreCamion(r),
+                    r.factura || '-',
+                    normalizarSucursalOrigenOficial(r.origen, 'Sin Sucursal'),
+                    r.cliente || '-',
+                    r.destino || '-',
+                    `$${(parseFloat(r.transporte) || 0).toFixed(2)}`,
+                    `$${(parseFloat(r.monto) || 0).toFixed(2)}`,
+                    esRegistroEntregado(r) ? 'Entregado' : 'Pendiente'
+                ]),
+                theme: 'striped',
+                headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontSize: 7.5 },
+                bodyStyles: { fontSize: 7.2, textColor: [30, 41, 59] },
+                margin: { left: 36, right: 36 }
+            });
+
+            const nomClean = String(rep.conductor.name || 'Empleado').replace(/[^a-zA-Z0-9_-]/g, '_');
+            doc.save(`Analisis_360_Empleado_${nomClean}_${new Date().toISOString().split('T')[0]}.pdf`);
+            showToast('PDF 360° Descargado', `Se descargó el análisis PDF de ${rep.conductor.name}.`, 'success');
+        }
+
+        function exportarFlotaCamionesPDF() {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('Error', 'La librería PDF no está lista.', 'error');
+                return;
+            }
+            if (!_camionesFlotaCache || !_camionesFlotaCache.camiones) {
+                showToast('Aviso', 'No hay datos de flota cargados para exportar.', 'info');
+                return;
+            }
+            const fl = _camionesFlotaCache;
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });
+
+            doc.setFillColor(15, 23, 42);
+            doc.rect(0, 0, doc.internal.pageSize.width, 58, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(15);
+            doc.setFont('helvetica', 'bold');
+            doc.text('REPORTE GENERAL DE FLOTA — CAMIONES Y EQUIPOS', 36, 28);
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(148, 163, 184);
+            doc.text(`Período: ${fl.labelPeriodo} | Equipos: ${fl.camiones.length} | Generado: ${new Date().toLocaleString('es-ES')}`, 36, 45);
+
+            // Resumen Flota
+            const ventasFl = fl.viajesPeriodo.filter(r => !esRegistroTraslado(r)).length;
+            const traslFl = fl.totalViajesFlota - ventasFl;
+            const entFl = fl.viajesPeriodo.filter(r => esRegistroEntregado(r)).length;
+            const tasaFl = fl.totalViajesFlota > 0 ? Math.round((entFl / fl.totalViajesFlota) * 100) : 0;
+
+            doc.autoTable({
+                startY: 70,
+                head: [['Total Equipos', 'Viajes Totales', 'Ventas / Traslados', 'Cumplimiento Entregas', 'Total Fletes Flota ($)', 'Facturación Movilizada ($)']],
+                body: [[
+                    fl.camiones.length,
+                    fl.totalViajesFlota,
+                    `${ventasFl} ventas / ${traslFl} traslados`,
+                    `${entFl}/${fl.totalViajesFlota} (${tasaFl}%)`,
+                    `$${fl.fletesFlota.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                    `$${fl.facturadoFlota.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                ]],
+                theme: 'grid',
+                headStyles: { fillColor: [234, 88, 12], textColor: [255, 255, 255], fontSize: 8.5, halign: 'center' },
+                bodyStyles: { fontSize: 9, fontStyle: 'bold', halign: 'center', textColor: [15, 23, 42] },
+                margin: { left: 36, right: 36 }
+            });
+
+            // Tabla detallada por Camión
+            const bodyCam = fl.camiones.map((c, idx) => {
+                const ventas = c.viajes.filter(r => !esRegistroTraslado(r));
+                const ent = c.viajes.filter(r => esRegistroEntregado(r)).length;
+                const fletes = c.viajes.reduce((s, r) => s + (parseFloat(r.transporte) || 0), 0);
+                const facturado = sumarMontoFacturadoUnico(ventas);
+                const pct = fl.totalViajesFlota > 0 ? `${Math.round((c.viajes.length / fl.totalViajesFlota) * 100)}%` : '0%';
+                const conds = [...new Set(c.viajes.map(r => String(r.conductor || '').trim()).filter(Boolean))].join(', ') || 'Sin asignar';
+                return [
+                    idx + 1,
+                    c.nombre,
+                    c.viajes.length,
+                    pct,
+                    ventas.length,
+                    c.viajes.length - ventas.length,
+                    ent,
+                    `$${fletes.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                    `$${facturado.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                    conds
+                ];
+            });
+
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 16,
+                head: [['#', 'Camión / Equipo', 'Viajes', '% Flota', 'Ventas', 'Trasl.', 'Entreg.', 'Fletes ($)', 'Facturado ($)', 'Conductores que lo Operaron']],
+                body: bodyCam,
+                theme: 'striped',
+                headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontSize: 8 },
+                bodyStyles: { fontSize: 8, textColor: [30, 41, 59] },
+                columnStyles: { 0: { halign: 'center' }, 1: { fontStyle: 'bold' }, 2: { halign: 'center', fontStyle: 'bold' }, 3: { halign: 'center' }, 7: { halign: 'right' }, 8: { halign: 'right', fontStyle: 'bold' } },
+                margin: { left: 36, right: 36 }
+            });
+
+            doc.save(`Flota_Camiones_${new Date().toISOString().split('T')[0]}.pdf`);
+            showToast('PDF Flota Descargado', 'Se descargó el reporte PDF completo de la flota.', 'success');
+        }
+
+        function exportarAnalisis360CamionPDF() {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('Error', 'La librería PDF no está lista.', 'error');
+                return;
+            }
+            const rep = _camion360ReporteCache;
+            if (!rep || !rep.camion) {
+                showToast('Aviso', 'Seleccione un camión primero para descargar el PDF.', 'info');
+                return;
+            }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });
+
+            doc.setFillColor(15, 23, 42);
+            doc.rect(0, 0, doc.internal.pageSize.width, 58, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text(`ANÁLISIS EXHAUSTIVO 360° — EQUIPO / CAMIÓN: ${rep.camion}`, 36, 28);
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(148, 163, 184);
+            doc.text(`Período: ${rep.labelPeriodo} | Participación en Flota: ${rep.pctFlota}% | Generado: ${new Date().toLocaleString('es-ES')}`, 36, 45);
+
+            // Tabla 1: 8 KPIs del Camión
+            doc.autoTable({
+                startY: 70,
+                head: [['Viajes Totales', 'Ventas / Traslados', 'Entregas (%)', 'Puntualidad', 'Fletes ($)', 'Facturación ($)', 'Conductores', 'Actividad (viajes/día)']],
+                body: [[
+                    rep.totalViajes,
+                    `${rep.ventasCount} vtas / ${rep.trasladosCount} trasl.`,
+                    `${rep.entregados}/${rep.totalViajes} (${rep.tasaEntrega}%)`,
+                    `${rep.puntualidad}% (${rep.retrasados} retr.)`,
+                    `$${rep.totalFletes.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                    `$${rep.totalFacturado.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                    rep.conductoresArr.length,
+                    `${rep.promViajesDia} (${rep.diasActivos}d)`
+                ]],
+                theme: 'grid',
+                headStyles: { fillColor: [234, 88, 12], textColor: [255, 255, 255], fontSize: 8, halign: 'center' },
+                bodyStyles: { fontSize: 8.5, fontStyle: 'bold', halign: 'center', textColor: [15, 23, 42] },
+                margin: { left: 36, right: 36 }
+            });
+
+            // Tabla 2: Conductores que han operado este Camión
+            if (rep.conductoresArr.length > 0) {
+                doc.autoTable({
+                    startY: doc.lastAutoTable.finalY + 14,
+                    head: [['Conductor que Operó el Equipo', 'Viajes', 'Ventas', 'Traslados', 'Entregados', 'Fletes ($)', 'Facturado ($)', '% del Equipo']],
+                    body: rep.conductoresArr.map(c => [
+                        c.conductor, c.viajes.length, c.ventas, c.traslados, c.entregados,
+                        `$${c.fletes.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                        `$${c.facturado.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                        `${c.pct}%`
+                    ]),
+                    theme: 'striped',
+                    headStyles: { fillColor: [8, 145, 178], textColor: [255, 255, 255], fontSize: 8 },
+                    bodyStyles: { fontSize: 8, textColor: [30, 41, 59] },
+                    margin: { left: 36, right: 36 }
+                });
+            }
+
+            // Tabla 3: Desglose de Viajes del Camión
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 14,
+                head: [['#', 'Fecha', 'Conductor', 'Documento', 'Origen', 'Cliente', 'Destino', 'Flete ($)', 'Monto ($)', 'Estado']],
+                body: rep.viajesTabla.map((r, i) => [
+                    i + 1,
+                    formatearFechaDisplay(r.fechaProgramada || r.fecha),
+                    r.conductor || 'Sin asignar',
+                    r.factura || '-',
+                    normalizarSucursalOrigenOficial(r.origen, 'Sin Sucursal'),
+                    r.cliente || '-',
+                    r.destino || '-',
+                    `$${(parseFloat(r.transporte) || 0).toFixed(2)}`,
+                    `$${(parseFloat(r.monto) || 0).toFixed(2)}`,
+                    esRegistroEntregado(r) ? 'Entregado' : 'Pendiente'
+                ]),
+                theme: 'striped',
+                headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontSize: 7.5 },
+                bodyStyles: { fontSize: 7.2, textColor: [30, 41, 59] },
+                margin: { left: 36, right: 36 }
+            });
+
+            const nomClean = String(rep.camion || 'Camion').replace(/[^a-zA-Z0-9_-]/g, '_');
+            doc.save(`Analisis_360_Camion_${nomClean}_${new Date().toISOString().split('T')[0]}.pdf`);
+            showToast('PDF 360° Descargado', `Se descargó el análisis PDF completo de ${rep.camion}.`, 'success');
         }
 
         function exportarHistorialConductoresExcel() {
