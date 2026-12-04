@@ -806,17 +806,28 @@
                                                 </label>
                                                 <select id="manInputCategoria" onchange="actualizarPrevisualizacionCategoriasManual()" class="w-full bg-slate-900 border border-amber-500/50 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-bold cursor-pointer">
                                                     <option value="auto">⚡ Auto-detectar de la descripción</option>
-                                                    <option value="Cemento">🏗️ Cemento / Concreto</option>
-                                                    <option value="Hierro / Varilla">🔩 Hierro / Varilla / Perfiles</option>
-                                                    <option value="Arena / Grava">🏔️ Arena / Grava / Áridos</option>
-                                                    <option value="Bloques">🧱 Bloques / Ladrillos / Adoquines</option>
-                                                    <option value="Láminas / Techos">🏠 Láminas / Techos / Zinc</option>
-                                                    <option value="Pegamentos / Repello">🧪 Pegamentos / Repello / Pegamix</option>
-                                                    <option value="Fontanería / PVC">🚰 Fontanería / PVC / Tubería</option>
-                                                    <option value="Pinturas / Acabados">🎨 Pinturas / Acabados</option>
-                                                    <option value="Eléctricos / Iluminación">⚡ Eléctricos / Iluminación</option>
-                                                    <option value="Herramientas / Ferretería">🛠️ Herramientas / Ferretería</option>
-                                                    <option value="Carga General">📦 Carga General / Mixta</option>
+                                                    <option value="Cemento y Concreto">🏗️ Cemento y Concreto</option>
+                                                    <option value="Pétreos">🏔️ Pétreos (Arena, Grava, Piedrín, Polvillo)</option>
+                                                    <option value="Arena (Pétreos)">↳ 🏖️ Arena (Pétreos)</option>
+                                                    <option value="Grava / Piedrín (Pétreos)">↳ 🪨 Grava / Piedrín (Pétreos)</option>
+                                                    <option value="Polvillo / Selecto / Tierra (Pétreos)">↳ ⛰️ Polvillo / Selecto / Tierra (Pétreos)</option>
+                                                    <option value="Hierro, Varilla y Perfiles">🔩 Hierro, Varilla y Perfiles</option>
+                                                    <option value="Bloques, Ladrillos y Adoquines">🧱 Bloques, Ladrillos y Adoquines</option>
+                                                    <option value="Láminas y Techos">🏠 Láminas y Techos</option>
+                                                    <option value="Madera y Costaneras">🪵 Madera y Costaneras</option>
+                                                    <option value="Pegamentos, Repellos y Químicos">🧪 Pegamentos, Repellos y Químicos</option>
+                                                    <option value="Tornillería, Clavos y Fijación">🪛 Tornillería, Clavos y Fijación</option>
+                                                    <option value="Cerrajería, Bisagras y Herrajes">🔐 Cerrajería, Bisagras y Herrajes</option>
+                                                    <option value="Discos, Corte y Soldadura">💿 Discos, Corte y Soldadura</option>
+                                                    <option value="Fontanería, PVC y Sanitarios">🚰 Fontanería, PVC y Sanitarios</option>
+                                                    <option value="Pinturas, Solventes y Acabados">🎨 Pinturas, Solventes y Acabados</option>
+                                                    <option value="Eléctricos e Iluminación">⚡ Eléctricos e Iluminación</option>
+                                                    <option value="Pisos, Cerámica y Porcelanato">🪟 Pisos, Cerámica y Porcelanato</option>
+                                                    <option value="Tabla Roca y Cielo Falso">📐 Tabla Roca y Cielo Falso</option>
+                                                    <option value="Herramientas y Equipo">🛠️ Herramientas y Equipo</option>
+                                                    <option value="Seguridad Industrial y EPP">🦺 Seguridad Industrial y EPP</option>
+                                                    <option value="Jardinería, Cercos y Agro">🌿 Jardinería, Cercos y Agro</option>
+                                                    <option value="Ferretería General / Varios">📦 Ferretería General / Varios</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -1423,17 +1434,55 @@
                                         <p class="text-[11px] text-slate-400">Solo ventas comerciales (Facturas y CCF), separado de los traslados internos. Haga clic en una sucursal para filtrar la tabla.</p>
                                     </div>
                                 </div>
-                                <div id="histSucursalFiltroActivoWrap" class="hidden flex items-center gap-2">
-                                    <span class="text-[11px] text-emerald-300 font-semibold bg-emerald-950/60 border border-emerald-500/40 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
-                                        <i class="fa-solid fa-filter text-[10px]"></i>
-                                        <span>Sucursal: <strong id="histSucursalFiltroActivoNombre">---</strong></span>
-                                        <button type="button" onclick="toggleFiltroSucursalHistorico('')" class="ml-1 text-emerald-200 hover:text-white cursor-pointer" title="Quitar filtro de sucursal">
-                                            <i class="fa-solid fa-xmark"></i>
-                                        </button>
-                                    </span>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <div id="histSucursalFiltroActivoWrap" class="hidden flex items-center gap-2">
+                                        <span class="text-[11px] text-emerald-300 font-semibold bg-emerald-950/60 border border-emerald-500/40 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+                                            <i class="fa-solid fa-store text-[10px]"></i>
+                                            <span>Sucursal: <strong id="histSucursalFiltroActivoNombre">---</strong></span>
+                                            <button type="button" onclick="toggleFiltroSucursalHistorico('')" class="ml-1 text-emerald-200 hover:text-white cursor-pointer" title="Quitar filtro de sucursal">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </span>
+                                    </div>
+                                    <div id="histCategoriaFiltroActivoWrap" class="hidden flex items-center gap-2">
+                                        <span class="text-[11px] text-amber-300 font-semibold bg-amber-950/60 border border-amber-500/40 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+                                            <i class="fa-solid fa-tags text-[10px]"></i>
+                                            <span>Categoría: <strong id="histCategoriaFiltroActivoNombre">---</strong></span>
+                                            <button type="button" onclick="toggleFiltroCategoriaHistorico('')" class="ml-1 text-amber-200 hover:text-white cursor-pointer" title="Quitar filtro de categoría">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                             <div id="histSucursalesKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+
+                            <!-- DESGLOSE DE VIAJES DE VENTAS POR CATEGORÍA (TODAS LAS CATEGORÍAS — SE ACTUALIZA POR SUCURSAL Y PERÍODO) -->
+                            <div id="histCategoriasVentasWrap" class="pt-3 mt-1 border-t border-slate-800/90 space-y-2.5">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center justify-center text-[11px] shrink-0">
+                                            <i class="fa-solid fa-boxes-stacked"></i>
+                                        </span>
+                                        <h5 class="font-bold text-xs text-amber-300 flex items-center gap-2 flex-wrap">
+                                            <span>Viajes de Ventas por Categoría (Todas las Categorías)</span>
+                                            <span id="histCatVentasAlcanceBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 border border-cyan-500/30 font-bold">Todas las Sucursales</span>
+                                            <span id="histCatVentasTotalBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono font-bold">0 categorías</span>
+                                        </h5>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <div class="relative">
+                                            <input type="text" id="histCatVentasSearchInput" oninput="renderHistoricoCategoriasVentasGrid()" placeholder="Buscar categoría (techos, cemento, arena...)" class="bg-slate-950 border border-slate-700 rounded-xl pl-7 pr-2.5 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-amber-400 w-56 sm:w-64">
+                                            <span class="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-500"><i class="fa-solid fa-magnifying-glass text-[10px]"></i></span>
+                                        </div>
+                                        <button id="btnLimpiarCatHistVentas" type="button" onclick="toggleFiltroCategoriaHistorico('')" class="hidden px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 rounded-lg text-[11px] font-bold cursor-pointer">
+                                            Ver todas
+                                        </button>
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-slate-400">Toque una sucursal arriba para ver las categorías de esa sucursal, o toque cualquier categoría abajo para filtrar la tabla de viajes.</p>
+                                <div id="histCategoriasVentasGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 max-h-[300px] overflow-y-auto pr-1"></div>
+                            </div>
                         </div>
 
                         <!-- KPIs DE TRASLADOS POR SUCURSAL EN HISTÓRICO (SEPARADO DE VENTAS, CLICKEABLE PARA VER DATOS) -->
@@ -2041,57 +2090,85 @@
                             </div>
                             
                             <!-- CONTROLES DEL FILTRO -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                                <div>
-                                    <label class="block text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1">
-                                        <i class="fa-solid fa-cube mr-1"></i>Producto / Material
-                                    </label>
-                                    <select id="filtroMatSelectMaterial" onchange="ejecutarFiltroClientesMaterial()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400 font-bold cursor-pointer">
-                                        <option value="todos">Todos los Materiales</option>
-                                        <option value="Cemento" selected>🏗️ Cemento</option>
-                                        <option value="Hierro / Varilla">🔩 Hierro / Varilla</option>
-                                        <option value="Arena / Grava">🏔️ Arena / Grava</option>
-                                        <option value="Bloques">🧱 Bloques</option>
-                                        <option value="Láminas / Techos">🏠 Láminas / Techos</option>
-                                        <option value="Pegamentos / Repello">🧪 Pegamentos / Repello</option>
-                                        <option value="Fontanería / PVC">🚰 Fontanería / PVC</option>
-                                        <option value="Pinturas / Acabados">🎨 Pinturas / Acabados</option>
-                                        <option value="Eléctricos / Iluminación">⚡ Eléctricos / Iluminación</option>
-                                        <option value="Herramientas / Ferretería">🛠️ Herramientas / Ferretería</option>
-                                        <option value="Carga General">📦 Carga General / Mixta</option>
-                                    </select>
+                            <div class="space-y-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                    <div>
+                                        <label class="block text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-1">
+                                            <i class="fa-solid fa-calendar-days mr-1"></i>Período de Compra
+                                        </label>
+                                        <select id="filtroMatSelectPeriodo" onchange="ejecutarFiltroClientesMaterial()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyan-400 font-bold cursor-pointer">
+                                            <option value="14" selected>⏱️ Últimas 2 Semanas (≤14 días)</option>
+                                            <option value="7">📅 Esta Semana (≤7 días)</option>
+                                            <option value="30">🗓️ Último Mes (≤30 días)</option>
+                                            <option value="todos">♾️ Todo el Histórico</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">
+                                            <i class="fa-solid fa-store mr-1"></i>Sucursal de Salida
+                                        </label>
+                                        <select id="filtroMatSelectSucursal" onchange="ejecutarFiltroClientesMaterial()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-400 font-semibold cursor-pointer">
+                                            <option value="todos">Todas las Sucursales</option>
+                                            <option value="FG MATRIZ">FG MATRIZ</option>
+                                            <option value="FG HIERROGAR">FG HIERROGAR</option>
+                                            <option value="FG VIÑEDO">FG VIÑEDO</option>
+                                            <option value="FG COMALAPA">FG COMALAPA</option>
+                                            <option value="CONSTRUGAR AGUILA">CONSTRUGAR AGUILA</option>
+                                            <option value="CONSTRUGAR AUTOPISTA">CONSTRUGAR AUTOPISTA</option>
+                                            <option value="Local L6">Local L6</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold uppercase tracking-wider text-purple-400 mb-1">
+                                            <i class="fa-solid fa-sliders mr-1"></i>Coincidencia Multi-Categoría
+                                        </label>
+                                        <select id="filtroMatModoMatch" onchange="ejecutarFiltroClientesMaterial()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-purple-400 font-semibold cursor-pointer">
+                                            <option value="any" selected>🔀 Cualquiera de las elegidas</option>
+                                            <option value="all">🎯 Compró TODAS las elegidas</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                                            <i class="fa-solid fa-magnifying-glass mr-1"></i>Buscar en resultados
+                                        </label>
+                                        <input type="text" id="filtroMatSearchInput" oninput="ejecutarFiltroClientesMaterial()" placeholder="Buscar cliente, tel o producto JSON..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                                    </div>
                                 </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-1">
-                                        <i class="fa-solid fa-calendar-days mr-1"></i>Período de Compra
-                                    </label>
-                                    <select id="filtroMatSelectPeriodo" onchange="ejecutarFiltroClientesMaterial()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyan-400 font-bold cursor-pointer">
-                                        <option value="14" selected>⏱️ Últimas 2 Semanas (≤14 días)</option>
-                                        <option value="7">📅 Esta Semana (≤7 días)</option>
-                                        <option value="30">🗓️ Último Mes (≤30 días)</option>
-                                        <option value="todos">♾️ Todo el Histórico</option>
+
+                                <!-- SELECTOR MÚLTIPLE INTERACTIVO DE CATEGORÍAS (CON GRUPO PÉTREOS Y CATEGORÍAS AUTO-DETECTADAS DESDE JSON) -->
+                                <div id="filtroMatCategoriasPanel" class="bg-slate-950/75 border border-amber-500/30 rounded-2xl p-3.5 space-y-2.5">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/90 pb-2">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                                                <i class="fa-solid fa-layer-group"></i> Producto / Material — Selección Múltiple de Categorías (JSON + Envíos)
+                                            </span>
+                                            <span id="filtroMatCatsActivasBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">Todas las categorías</span>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <input type="text" id="filtroMatCatsSearchInput" oninput="renderSelectorCategoriasDemanda()" placeholder="Filtrar categoría..." class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-amber-400 w-36 sm:w-44">
+                                            <button type="button" onclick="toggleGrupoPetreosDemanda()" title="Seleccionar o quitar todo el grupo Pétreos (Arena, Grava, Piedrín, Polvillo, Piedra)" class="px-2.5 py-1 bg-yellow-500/15 hover:bg-yellow-500/25 text-yellow-300 border border-yellow-500/40 rounded-lg text-[11px] font-bold cursor-pointer transition-all">
+                                                🏔️ Pétreos
+                                            </button>
+                                            <button type="button" onclick="limpiarCategoriasDemanda()" title="Ver todos los materiales sin filtrar" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-lg text-[11px] font-bold cursor-pointer transition-all">
+                                                Todas / Limpiar
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Grupo Pétreos y sus subcategorías asociadas -->
+                                    <div id="filtroMatPetreosWrap" class="bg-yellow-950/20 border border-yellow-500/25 rounded-xl px-3 py-2 flex flex-wrap items-center gap-1.5">
+                                        <!-- Renderizado dinámicamente por renderSelectorCategoriasDemanda() -->
+                                    </div>
+
+                                    <!-- Chips interactivos de todas las categorías (auto-creadas desde JSON + catálogo base) -->
+                                    <div id="filtroMatCategoriasChipsGrid" class="flex flex-wrap gap-1.5 max-h-[160px] overflow-y-auto pr-1">
+                                        <!-- Renderizado dinámicamente por renderSelectorCategoriasDemanda() -->
+                                    </div>
+
+                                    <!-- Select espejo oculto por compatibilidad con llamadas heredadas -->
+                                    <select id="filtroMatSelectMaterial" class="hidden" onchange="sincronizarDesdeSelectLegacyDemanda()">
+                                        <option value="todos" selected>Todos los Materiales</option>
                                     </select>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-1">
-                                        <i class="fa-solid fa-store mr-1"></i>Sucursal de Salida
-                                    </label>
-                                    <select id="filtroMatSelectSucursal" onchange="ejecutarFiltroClientesMaterial()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-400 font-semibold cursor-pointer">
-                                        <option value="todos">Todas las Sucursales</option>
-                                        <option value="FG MATRIZ">FG MATRIZ</option>
-                                        <option value="FG HIERROGAR">FG HIERROGAR</option>
-                                        <option value="FG VIÑEDO">FG VIÑEDO</option>
-                                        <option value="FG COMALAPA">FG COMALAPA</option>
-                                        <option value="CONSTRUGAR AGUILA">CONSTRUGAR AGUILA</option>
-                                        <option value="CONSTRUGAR AUTOPISTA">CONSTRUGAR AUTOPISTA</option>
-                                        <option value="Local L6">Local L6</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                                        <i class="fa-solid fa-magnifying-glass mr-1"></i>Buscar en resultados
-                                    </label>
-                                    <input type="text" id="filtroMatSearchInput" oninput="ejecutarFiltroClientesMaterial()" placeholder="Buscar cliente por nombre o tel..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
                                 </div>
                             </div>
 
@@ -2347,16 +2424,24 @@
                                 </select>
                                 <select id="seguimientoFiltroMaterial" onchange="renderSeguimientoClientes()" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-medium">
                                     <option value="todos">Todos los Materiales</option>
-                                    <option value="Cemento">🏗️ Cemento</option>
-                                    <option value="Hierro / Varilla">🔩 Hierro / Varilla</option>
-                                    <option value="Arena / Grava">🏔️ Arena / Grava</option>
-                                    <option value="Bloques">🧱 Bloques</option>
-                                    <option value="Láminas / Techos">🏠 Láminas / Techos</option>
-                                    <option value="Pegamentos / Repello">🧪 Pegamentos / Repello</option>
-                                    <option value="Fontanería / PVC">🚰 Fontanería / PVC</option>
-                                    <option value="Pinturas / Acabados">🎨 Pinturas / Acabados</option>
-                                    <option value="Eléctricos / Iluminación">⚡ Eléctricos / Iluminación</option>
-                                    <option value="Herramientas / Ferretería">🛠️ Ferretería</option>
+                                    <option value="Cemento y Concreto">🏗️ Cemento y Concreto</option>
+                                    <option value="Pétreos">🏔️ Pétreos (Arena, Grava, Piedrín, Polvillo)</option>
+                                    <option value="Hierro, Varilla y Perfiles">🔩 Hierro, Varilla y Perfiles</option>
+                                    <option value="Bloques, Ladrillos y Adoquines">🧱 Bloques, Ladrillos y Adoquines</option>
+                                    <option value="Láminas y Techos">🏠 Láminas y Techos</option>
+                                    <option value="Madera y Costaneras">🪵 Madera y Costaneras</option>
+                                    <option value="Pegamentos, Repellos y Químicos">🧪 Pegamentos, Repellos y Químicos</option>
+                                    <option value="Tornillería, Clavos y Fijación">🪛 Tornillería, Clavos y Fijación</option>
+                                    <option value="Cerrajería, Bisagras y Herrajes">🔐 Cerrajería y Herrajes</option>
+                                    <option value="Discos, Corte y Soldadura">💿 Discos, Corte y Soldadura</option>
+                                    <option value="Fontanería, PVC y Sanitarios">🚰 Fontanería, PVC y Sanitarios</option>
+                                    <option value="Pinturas, Solventes y Acabados">🎨 Pinturas y Acabados</option>
+                                    <option value="Eléctricos e Iluminación">⚡ Eléctricos e Iluminación</option>
+                                    <option value="Pisos, Cerámica y Porcelanato">🪟 Pisos y Cerámica</option>
+                                    <option value="Tabla Roca y Cielo Falso">📐 Tabla Roca y Cielo Falso</option>
+                                    <option value="Herramientas y Equipo">🛠️ Herramientas y Equipo</option>
+                                    <option value="Seguridad Industrial y EPP">🦺 Seguridad Industrial y EPP</option>
+                                    <option value="Jardinería, Cercos y Agro">🌿 Jardinería, Cercos y Agro</option>
                                 </select>
                                 <select id="seguimientoFiltroSucursal" onchange="renderSeguimientoClientes()" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-medium">
                                     <option value="todos">Todas las Sucursales</option>
@@ -4867,11 +4952,16 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <h3 id="expedienteClienteNombre" class="font-black text-base sm:text-xl text-slate-100 leading-tight break-words">Nombre del Cliente</h3>
                                 <span id="expedienteClienteRangoBadge"></span>
+                                <span id="expedienteClienteEstado360Badges" class="inline-flex flex-wrap items-center gap-1.5"></span>
                             </div>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Ficha completa del cliente: teléfonos, ubicaciones, correo electrónico e historial de facturas.</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Expediente y Radiografía Exhaustiva 360°: contactos, KPIs comerciales, productos exactos (JSON), evolución mensual e historial de facturas.</p>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 shrink-0 justify-end">
+                        <button type="button" onclick="abrirClienteExpedienteEnPestana360()" title="Abrir este cliente en la pestaña completa Radiografía 360°" class="px-3 py-1.5 bg-sky-600/20 hover:bg-sky-600/35 text-sky-300 border border-sky-500/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm">
+                            <i class="fa-solid fa-chart-pie text-sky-400"></i>
+                            <span>Pestaña 360°</span>
+                        </button>
                         <button type="button" onclick="abrirModalEditarDireccionCliente()" title="Editar dirección principal o teléfono rápido" class="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm">
                             <i class="fa-solid fa-pen-to-square text-emerald-400"></i>
                             <span>Editar Rápido</span>
@@ -4944,28 +5034,37 @@
                         </div>
                     </div>
 
-                    <!-- Tarjetas de Análisis y Métricas del Cliente (KPIs 360°) -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-3 shadow-inner">
-                            <span class="text-[10px] uppercase font-bold text-emerald-400 block tracking-wider">Total Histórico Comprado</span>
-                            <h4 id="expedienteKpiTotalCompras" class="text-lg sm:text-xl font-black text-emerald-400 mt-1">$0.00</h4>
+                    <!-- SECCIÓN INTEGRADA: ANÁLISIS EXHAUSTIVO 360° Y PRODUCTOS EXACTOS (JSON) DEL CLIENTE -->
+                    <div class="bg-slate-900/75 border border-sky-500/35 rounded-2xl p-3.5 sm:p-4 space-y-3.5 shadow-lg">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/35 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-chart-pie"></i>
+                                </span>
+                                <div>
+                                    <h4 class="font-black text-xs sm:text-sm text-sky-300 uppercase tracking-wider">Información Exhaustiva 360° &amp; Productos Comprados (JSON)</h4>
+                                    <p class="text-[10px] text-slate-400">Métricas completas, frecuencia, cartera, gasto exacto por producto JSON, categorías (incluye Pétreos) y evolución mensual.</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="document.getElementById('expedienteSeccionHistorialFacturas')?.scrollIntoView({behavior:'smooth', block:'start'})" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 rounded-lg text-[11px] font-bold cursor-pointer transition-all">
+                                <i class="fa-solid fa-arrow-down mr-1"></i>Ir a Historial Facturas
+                            </button>
                         </div>
-                        <div class="bg-slate-900/90 border border-cyan-500/30 rounded-2xl p-3 shadow-inner">
-                            <span class="text-[10px] uppercase font-bold text-cyan-400 block tracking-wider">Total Facturas / Pedidos</span>
-                            <h4 id="expedienteKpiTotalPedidos" class="text-lg sm:text-xl font-black text-cyan-300 mt-1">0</h4>
-                        </div>
-                        <div class="bg-slate-900/90 border border-blue-500/30 rounded-2xl p-3 shadow-inner">
-                            <span class="text-[10px] uppercase font-bold text-accentBlue block tracking-wider">Ticket Promedio Compra</span>
-                            <h4 id="expedienteKpiTicketPromedio" class="text-lg sm:text-xl font-black text-blue-300 mt-1">$0.00</h4>
-                        </div>
-                        <div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-3 shadow-inner">
-                            <span class="text-[10px] uppercase font-bold text-amber-400 block tracking-wider">Última Compra Registrada</span>
-                            <h4 id="expedienteKpiUltimaFecha" class="text-sm sm:text-base font-bold text-amber-300 mt-1.5 truncate">Sin registros</h4>
+                        <div id="expedienteAnalisis360Container" class="space-y-4">
+                            <div class="py-6 text-center text-xs text-slate-500 italic">Cargando información 360° del cliente...</div>
                         </div>
                     </div>
 
+                    <!-- KPIs heredados ocultos para mantener compatibilidad con referencias internas -->
+                    <div class="hidden">
+                        <h4 id="expedienteKpiTotalCompras">$0.00</h4>
+                        <h4 id="expedienteKpiTotalPedidos">0</h4>
+                        <h4 id="expedienteKpiTicketPromedio">$0.00</h4>
+                        <h4 id="expedienteKpiUltimaFecha">Sin registros</h4>
+                    </div>
+
                     <!-- Barra de búsqueda, selector de orden y exportación del expediente -->
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div id="expedienteSeccionHistorialFacturas" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-800">
                         <h4 class="font-bold text-xs text-slate-300 flex items-center gap-2">
                             <i class="fa-solid fa-clock-rotate-left text-cyan-400"></i> Historial Completo de Facturas, Envíos y Carga
                         </h4>
@@ -16473,6 +16572,10 @@
             cambiarFiltroHistoricoTipo();
         }
 
+        let _historicoCategoriaSeleccionada = '';
+        let _historicoVentasPeriodoCache = [];
+        let _historicoCategoriasStatsCache = [];
+
         function toggleFiltroSucursalHistorico(sucursal) {
             const suc = String(sucursal || '').trim();
             if (!suc || _historicoSucursalSeleccionada === suc) {
@@ -16481,6 +16584,173 @@
                 _historicoSucursalSeleccionada = suc;
             }
             renderHistoricoTable();
+        }
+
+        function toggleFiltroCategoriaHistorico(catEncoded) {
+            const cat = catEncoded ? decodeURIComponent(catEncoded) : '';
+            if (!cat || _historicoCategoriaSeleccionada === cat) {
+                _historicoCategoriaSeleccionada = '';
+            } else {
+                _historicoCategoriaSeleccionada = cat;
+            }
+            renderHistoricoTable();
+        }
+
+        function seleccionarSucursalYCategoriaHistorico(sucursal, catEncoded) {
+            const suc = String(sucursal || '').trim();
+            const cat = catEncoded ? decodeURIComponent(catEncoded) : '';
+            _historicoSucursalSeleccionada = suc;
+            _historicoCategoriaSeleccionada = cat;
+            renderHistoricoTable();
+        }
+
+        function obtenerCategoriasViajeHistoricoRapido(r, memoMap) {
+            if (memoMap && memoMap.has(r)) return memoMap.get(r);
+            let catsSet;
+            if (typeof obtenerCategoriasDeViajeConJson === 'function') {
+                catsSet = obtenerCategoriasDeViajeConJson(r).catsSet;
+            } else {
+                const combo = `${r.categoriaMaterial || ''} ${r.descripcion || ''} ${r.cantidadMercaderia || ''} ${r.tipoViaje || ''}`;
+                const arr = (typeof categorizarMateriales === 'function') ? categorizarMateriales(combo) : ['Ferretería General / Varios'];
+                catsSet = new Set(arr);
+            }
+            if (memoMap) memoMap.set(r, catsSet);
+            return catsSet;
+        }
+
+        function calcularDesgloseCategoriasVentasHistorico(viajesVentas, memoMap) {
+            const catMap = {};
+            const totalViajesBase = viajesVentas.length;
+
+            viajesVentas.forEach(r => {
+                const catsSet = obtenerCategoriasViajeHistoricoRapido(r, memoMap);
+                const orig = normalizarSucursalOrigenOficial(r.origen, 'Sin Sucursal');
+                const esEnt = esRegistroEntregado(r);
+                const flete = parseFloat(r.transporte) || 0;
+
+                catsSet.forEach(catNom => {
+                    if (!catMap[catNom]) {
+                        catMap[catNom] = {
+                            nombre: catNom,
+                            viajesArr: [],
+                            viajes: 0,
+                            entregados: 0,
+                            pendientes: 0,
+                            transporte: 0,
+                            sucursalesCount: {},
+                            esPetreoPadre: (typeof GRUPO_PETREOS_NOMBRE !== 'undefined' && catNom === GRUPO_PETREOS_NOMBRE),
+                            esSubPetreo: (typeof esSubcategoriaPetreos === 'function' && esSubcategoriaPetreos(catNom))
+                        };
+                    }
+                    const entry = catMap[catNom];
+                    entry.viajesArr.push(r);
+                    entry.viajes++;
+                    if (esEnt) entry.entregados++; else entry.pendientes++;
+                    entry.transporte += flete;
+                    entry.sucursalesCount[orig] = (entry.sucursalesCount[orig] || 0) + 1;
+                });
+            });
+
+            return Object.values(catMap).map(c => {
+                const facturado = sumarMontoFacturadoUnico(c.viajesArr);
+                const pct = totalViajesBase > 0 ? Math.round((c.viajes / totalViajesBase) * 100) : 0;
+                const topSucs = Object.entries(c.sucursalesCount)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 2)
+                    .map(([sNom, cnt]) => `${sNom.replace(/^CONSTRUGAR\s+/i, 'CG ').replace(/^FG\s+/i, '')}: ${cnt}`)
+                    .join(' • ');
+                return {
+                    nombre: c.nombre,
+                    viajes: c.viajes,
+                    entregados: c.entregados,
+                    pendientes: c.pendientes,
+                    transporte: +c.transporte.toFixed(2),
+                    facturado,
+                    pct,
+                    topSucs,
+                    esPetreoPadre: c.esPetreoPadre,
+                    esSubPetreo: c.esSubPetreo
+                };
+            }).sort((a, b) => (b.viajes - a.viajes) || (b.facturado - a.facturado) || a.nombre.localeCompare(b.nombre));
+        }
+
+        function renderHistoricoCategoriasVentasGrid() {
+            const grid = document.getElementById('histCategoriasVentasGrid');
+            if (!grid) return;
+
+            const badgeAlc = document.getElementById('histCatVentasAlcanceBadge');
+            const badgeTot = document.getElementById('histCatVentasTotalBadge');
+            const btnLimpiar = document.getElementById('btnLimpiarCatHistVentas');
+            const wrapCatFiltro = document.getElementById('histCategoriaFiltroActivoWrap');
+            const nomCatFiltro = document.getElementById('histCategoriaFiltroActivoNombre');
+
+            if (badgeAlc) {
+                badgeAlc.textContent = _historicoSucursalSeleccionada
+                    ? `Sucursal: ${_historicoSucursalSeleccionada}`
+                    : 'Todas las Sucursales';
+            }
+            if (wrapCatFiltro && nomCatFiltro) {
+                if (_historicoCategoriaSeleccionada) {
+                    wrapCatFiltro.classList.remove('hidden');
+                    nomCatFiltro.textContent = _historicoCategoriaSeleccionada;
+                } else {
+                    wrapCatFiltro.classList.add('hidden');
+                }
+            }
+            if (btnLimpiar) {
+                btnLimpiar.classList.toggle('hidden', !_historicoCategoriaSeleccionada);
+            }
+
+            const q = String(document.getElementById('histCatVentasSearchInput')?.value || '').trim().toLowerCase();
+            let stats = Array.isArray(_historicoCategoriasStatsCache) ? _historicoCategoriasStatsCache : [];
+            if (badgeTot) {
+                badgeTot.textContent = `${stats.length} categoría${stats.length === 1 ? '' : 's'}`;
+            }
+
+            if (q) {
+                stats = stats.filter(c => c.nombre.toLowerCase().includes(q) || (c.topSucs && c.topSucs.toLowerCase().includes(q)));
+            }
+
+            if (stats.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-500 italic">${q ? `No hay categorías que coincidan con "${q}".` : 'Sin viajes de ventas categorizados en este período.'}</div>`;
+                return;
+            }
+
+            grid.innerHTML = stats.map(c => {
+                const activa = (_historicoCategoriaSeleccionada === c.nombre);
+                const icon = typeof obtenerIconoCategoriaMaterial === 'function' ? obtenerIconoCategoriaMaterial(c.nombre) : 'fa-cube';
+                const encCat = encodeURIComponent(c.nombre);
+                const bordeCls = activa
+                    ? 'bg-amber-950/55 border-amber-400 ring-2 ring-amber-400/45 shadow-md'
+                    : (c.esPetreoPadre
+                        ? 'bg-yellow-950/30 border-yellow-500/40 hover:border-yellow-400 hover:bg-yellow-950/50'
+                        : (c.esSubPetreo
+                            ? 'bg-slate-950/80 border-yellow-500/25 hover:border-yellow-400/60 hover:bg-slate-900'
+                            : 'bg-slate-950/80 border-slate-800 hover:border-amber-500/50 hover:bg-slate-900'));
+
+                return `
+                    <div onclick="toggleFiltroCategoriaHistorico('${encCat}')" title="Clic para ${activa ? 'ver todas las categorías' : ('filtrar viajes de ' + c.nombre)}" class="cursor-pointer rounded-xl p-2.5 space-y-1.5 transition-all group border ${bordeCls}">
+                        <div class="flex items-start justify-between gap-1.5">
+                            <span class="font-bold text-[11px] leading-snug ${activa ? 'text-amber-200' : (c.esPetreoPadre ? 'text-yellow-300' : 'text-slate-100 group-hover:text-amber-300')} flex items-center gap-1.5 min-w-0">
+                                <i class="fa-solid ${icon} text-[10px] shrink-0 ${activa ? 'text-amber-300' : (c.esPetreoPadre || c.esSubPetreo ? 'text-yellow-400' : 'text-amber-400')}"></i>
+                                <span class="truncate">${c.nombre}</span>
+                            </span>
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${activa ? 'bg-amber-500 text-slate-950' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">${c.pct}%</span>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-2">
+                            <div class="flex items-baseline gap-1">
+                                <span class="text-base font-black font-mono ${activa ? 'text-white' : 'text-white'}">${c.viajes}</span>
+                                <span class="text-[10px] text-slate-400 font-semibold">viaje${c.viajes === 1 ? '' : 's'}</span>
+                            </div>
+                            <span class="text-[10px] font-mono font-bold text-emerald-400">$${c.facturado.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[9px] text-slate-400 pt-1 border-t border-slate-800/80 gap-1">
+                            <span class="truncate">${!_historicoSucursalSeleccionada && c.topSucs ? c.topSucs : `<strong class="text-emerald-400">${c.entregados}</strong> ent. • <strong class="text-amber-400">${c.pendientes}</strong> pend.`}</span>
+                            <span class="shrink-0 ${activa ? 'text-amber-300 font-bold' : 'text-slate-500 group-hover:text-amber-300'}">${activa ? 'Activo ✓' : 'Ver →'}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function actualizarPildorasHistorico(periodo) {
@@ -16607,6 +16877,8 @@
             const listaVentasPeriodo = Array.isArray(listaBasePeriodo)
                 ? listaBasePeriodo.filter(r => !esRegistroTraslado(r))
                 : [];
+            _historicoVentasPeriodoCache = listaVentasPeriodo;
+            const memoCatsHist = new Map();
 
             // Incluir todas las sucursales oficiales + cualquier otra sucursal que aparezca en las ventas
             const mapaSuc = new Map();
@@ -16631,7 +16903,14 @@
                 const transporte = viajesArr.reduce((acc, x) => acc + (parseFloat(x.transporte) || 0), 0);
                 const facturado = sumarMontoFacturadoUnico(viajesArr);
                 const pct = totalGlobalViajes > 0 ? Math.round((viajes / totalGlobalViajes) * 100) : 0;
-                return { nombre, viajes, entregados, pendientes, transporte, facturado, pct };
+                const catsSucMap = {};
+                viajesArr.forEach(v => {
+                    const cs = obtenerCategoriasViajeHistoricoRapido(v, memoCatsHist);
+                    cs.forEach(cn => { catsSucMap[cn] = (catsSucMap[cn] || 0) + 1; });
+                });
+                const topCats = Object.entries(catsSucMap)
+                    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+                return { nombre, viajes, entregados, pendientes, transporte, facturado, pct, topCats };
             });
 
             // Ordenar por mayor cantidad de viajes (desempate por orden oficial)
@@ -16646,8 +16925,19 @@
                 const sucEsc = String(s.nombre).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                 const sucHtml = (typeof escTxtDrive === 'function') ? escTxtDrive(s.nombre) : s.nombre;
 
+                const topCatsPreviewHtml = s.topCats.length > 0
+                    ? `<div class="pt-1.5 border-t border-slate-800/70 flex flex-wrap items-center gap-1">
+                        ${s.topCats.slice(0, 3).map(([cNom, cCnt]) => {
+                            const cActiva = activa && _historicoCategoriaSeleccionada === cNom;
+                            const lblCorto = cNom.length > 18 ? (cNom.slice(0, 17) + '…') : cNom;
+                            return `<button type="button" onclick="event.stopPropagation(); seleccionarSucursalYCategoriaHistorico('${sucEsc}', '${encodeURIComponent(cNom)}')" title="${cNom}: ${cCnt} viaje(s) en ${sucHtml}" class="px-1.5 py-0.5 rounded text-[9px] font-bold border transition-colors cursor-pointer ${cActiva ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-950/90 hover:bg-amber-500/20 text-slate-300 hover:text-amber-200 border-slate-700/80'}">${lblCorto} <span class="${cActiva ? 'text-slate-950 font-black' : 'text-amber-400'}">(${cCnt})</span></button>`;
+                        }).join('')}
+                        ${s.topCats.length > 3 ? `<span class="text-[9px] text-slate-500 font-semibold">+${s.topCats.length - 3}</span>` : ''}
+                       </div>`
+                    : '';
+
                 html += `
-                    <div onclick="toggleFiltroSucursalHistorico('${sucEsc}')" title="Clic para ${activa ? 'mostrar todas las sucursales' : ('filtrar el histórico por ' + sucHtml)}" class="cursor-pointer rounded-xl p-3.5 space-y-2.5 transition-all group shadow-sm border ${activa ? 'bg-emerald-950/50 border-emerald-400 ring-1 ring-emerald-400/40' : 'bg-slate-900/90 border-slate-800 hover:border-emerald-500/50 hover:bg-slate-800/70'}">
+                    <div onclick="toggleFiltroSucursalHistorico('${sucEsc}')" title="Clic para ${activa ? 'mostrar todas las sucursales' : ('filtrar el histórico y ver todas las categorías de ' + sucHtml)}" class="cursor-pointer rounded-xl p-3.5 space-y-2.5 transition-all group shadow-sm border ${activa ? 'bg-emerald-950/50 border-emerald-400 ring-1 ring-emerald-400/40' : 'bg-slate-900/90 border-slate-800 hover:border-emerald-500/50 hover:bg-slate-800/70'}">
                         <div class="flex items-center justify-between gap-2">
                             <span class="font-bold text-xs ${activa ? 'text-emerald-300' : 'text-accentBlue group-hover:text-emerald-300'} transition-colors flex items-center gap-1.5 truncate">
                                 <i class="fa-solid fa-store text-[10px] ${activa ? 'text-emerald-300' : 'text-emerald-400'}"></i>
@@ -16669,6 +16959,7 @@
                                 <span class="font-bold text-[11px] text-emerald-400 font-mono">$${s.facturado.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
                             </div>
                         </div>
+                        ${topCatsPreviewHtml}
                         <div class="space-y-1">
                             <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                                 <div class="h-full rounded-full transition-all duration-300 ${activa ? 'bg-emerald-400' : 'bg-gradient-to-r from-blue-500 to-emerald-400'}" style="width: ${Math.min(100, s.pct)}%"></div>
@@ -16683,6 +16974,13 @@
             });
 
             grid.innerHTML = html || '<div class="col-span-full text-center text-xs text-slate-500 py-4">Sin datos de ventas por sucursal registrados.</div>';
+
+            // Calcular y renderizar desglose completo de viajes por categoría (todas las categorías o de la sucursal seleccionada)
+            const baseViajesCats = _historicoSucursalSeleccionada
+                ? (mapaSuc.get(_historicoSucursalSeleccionada) || [])
+                : listaVentasPeriodo;
+            _historicoCategoriasStatsCache = calcularDesgloseCategoriasVentasHistorico(baseViajesCats, memoCatsHist);
+            renderHistoricoCategoriasVentasGrid();
         }
 
         function renderHistoricoTable() {
@@ -16782,10 +17080,21 @@
             // Renderizar siempre los KPIs de Viajes por Sucursal del período activo (en vivo)
             renderHistoricoSucursalesKPIs(filtradosSinSucursal, labelTexto);
 
-            // 2. Aplicar filtro opcional por sucursal de ventas seleccionada al hacer clic en una tarjeta KPI
-            const filtrados = _historicoSucursalSeleccionada
+            // 2. Aplicar filtros opcionales por sucursal de ventas y/o categoría seleccionada
+            let filtrados = _historicoSucursalSeleccionada
                 ? filtradosSinSucursal.filter(r => !esRegistroTraslado(r) && normalizarSucursalOrigenOficial(r.origen, 'Sin Sucursal') === _historicoSucursalSeleccionada)
                 : filtradosSinSucursal;
+
+            if (_historicoCategoriaSeleccionada) {
+                filtrados = filtrados.filter(r => {
+                    if (esRegistroTraslado(r)) return false;
+                    const cs = obtenerCategoriasViajeHistoricoRapido(r, null);
+                    if (typeof categoriaCoincideConObjetivo === 'function') {
+                        return categoriaCoincideConObjetivo(cs, _historicoCategoriaSeleccionada);
+                    }
+                    return cs.has(_historicoCategoriaSeleccionada);
+                });
+            }
 
             const filtradosVentasKpi = filtrados.filter(r => !esRegistroTraslado(r));
             let tViajes = filtradosVentasKpi.length;
@@ -19315,56 +19624,281 @@
             </span>`;
         }
 
+        // ==========================================
+        // MOTOR INTELIGENTE DE CATEGORÍAS (CON GRUPO PÉTREOS Y ASOCIACIÓN AUTOMÁTICA DESDE JSON)
+        // ==========================================
+        const GRUPO_PETREOS_NOMBRE = 'Pétreos';
+        const SUBCATEGORIAS_PETREOS = [
+            'Arena (Pétreos)',
+            'Grava / Piedrín (Pétreos)',
+            'Polvillo / Selecto / Tierra (Pétreos)',
+            'Piedra / Laja / Áridos (Pétreos)'
+        ];
+
+        const ALIAS_CATEGORIAS_CANONICAS = {
+            'cemento': 'Cemento y Concreto',
+            'cemento / concreto': 'Cemento y Concreto',
+            'hierro / varilla': 'Hierro, Varilla y Perfiles',
+            'hierro / varilla / perfiles': 'Hierro, Varilla y Perfiles',
+            'arena / grava': 'Pétreos',
+            'arena / grava / aridos': 'Pétreos',
+            'aridos': 'Pétreos',
+            'petreos': 'Pétreos',
+            'bloques': 'Bloques, Ladrillos y Adoquines',
+            'bloques / ladrillos / adoquines': 'Bloques, Ladrillos y Adoquines',
+            'laminas / techos': 'Láminas y Techos',
+            'laminas / techos / zinc': 'Láminas y Techos',
+            'madera / costaneras': 'Madera y Costaneras',
+            'tornilleria / clavos': 'Tornillería, Clavos y Fijación',
+            'cerrajeria / bisagras': 'Cerrajería, Bisagras y Herrajes',
+            'discos / corte / abrasivos': 'Discos, Corte y Soldadura',
+            'pegamentos / repello': 'Pegamentos, Repellos y Químicos',
+            'pegamentos / repello / pegamix': 'Pegamentos, Repellos y Químicos',
+            'fontaneria / pvc': 'Fontanería, PVC y Sanitarios',
+            'fontaneria / pvc / tuberia': 'Fontanería, PVC y Sanitarios',
+            'pinturas / acabados': 'Pinturas, Solventes y Acabados',
+            'electricos / iluminacion': 'Eléctricos e Iluminación',
+            'herramientas / ferreteria': 'Herramientas y Equipo',
+            'carga general': 'Ferretería General / Varios',
+            'ferreteria / varios': 'Ferretería General / Varios'
+        };
+
+        function normalizarNombreCategoria(cat) {
+            const raw = String(cat || '').trim();
+            if (!raw) return 'Ferretería General / Varios';
+            const norm = typeof normalizarTextoClave === 'function'
+                ? normalizarTextoClave(raw)
+                : raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+            if (ALIAS_CATEGORIAS_CANONICAS[norm]) return ALIAS_CATEGORIAS_CANONICAS[norm];
+            return raw;
+        }
+
+        function esSubcategoriaPetreos(cat) {
+            const c = normalizarNombreCategoria(cat);
+            return SUBCATEGORIAS_PETREOS.includes(c) || /\(pétreos\)|\(petreos\)/i.test(c);
+        }
+
+        function esCategoriaDeGrupoPetreos(cat) {
+            const c = normalizarNombreCategoria(cat);
+            return c === GRUPO_PETREOS_NOMBRE || esSubcategoriaPetreos(c);
+        }
+
+        function obtenerGruposYSubcategoriasAsociadas(cat) {
+            const c = normalizarNombreCategoria(cat);
+            const res = [c];
+            if (esSubcategoriaPetreos(c) && !res.includes(GRUPO_PETREOS_NOMBRE)) {
+                res.push(GRUPO_PETREOS_NOMBRE);
+            }
+            return res;
+        }
+
+        function detectarSubcategoriaPetreos(t) {
+            if (/\barena\b|arena de rio|arena de río|arena colad|arena lavad|arena amarill|arena fina|arena mezcla|saco arena/.test(t)) {
+                return 'Arena (Pétreos)';
+            }
+            if (/grava|gravin|gravín|gravilla|piedrin|piedrín|piedra cuarta|piedra tritur|piedra molid|chispa|chispas|ripio|balasto|balastre|cascajo/.test(t)) {
+                return 'Grava / Piedrín (Pétreos)';
+            }
+            if (/polvillo|selecto|tierra blanca|tierra negra|tierra\b|relleno|cascote|talpetate/.test(t)) {
+                return 'Polvillo / Selecto / Tierra (Pétreos)';
+            }
+            if (/piedra laja|piedra bola|piedra braza|piedra volc|piedra pomez|piedra pómez|marmol|mármol|granito|cantera|arido|aridos|áridos|petreo|petreos|pétreo|pétreos/.test(t)) {
+                return 'Piedra / Laja / Áridos (Pétreos)';
+            }
+            return '';
+        }
+
+        function inferirCategoriaDinamicaDesdeJson(descripcion, codigo) {
+            const desc = String(descripcion || '').trim();
+            const cod = String(codigo || '').trim().toUpperCase();
+            const t = desc.toLowerCase();
+
+            // 1. Asociación por prefijo de código ERP/DTE cuando la descripción es abreviada
+            if (/^LM/.test(cod)) return 'Láminas y Techos';
+            if (/^MA/.test(cod)) return 'Madera y Costaneras';
+            if (/^TO/.test(cod)) return 'Tornillería, Clavos y Fijación';
+            if (/^ES/.test(cod)) return 'Hierro, Varilla y Perfiles';
+            if (/^EL/.test(cod)) return 'Eléctricos e Iluminación';
+            if (/^PI|^PN/.test(cod)) return 'Pinturas, Solventes y Acabados';
+            if (/^FO|^PV|^PL/.test(cod)) return 'Fontanería, PVC y Sanitarios';
+            if (/^CE|^CR/.test(cod)) return 'Pisos, Cerámica y Porcelanato';
+
+            // 2. Familias adicionales frecuentes en ferretería (para que no caigan en "Varios")
+            if (/pl[aá]stico|nylon|polietileno|lona|carpa|toldo|malla sombra|saran|sarán/.test(t)) return 'Plásticos, Lonas y Cubiertas';
+            if (/puerta|ventana|port[oó]n|marco metal|marco de madera|celos[ií]a alum|vidrio|espejo/.test(t)) return 'Puertas, Ventanas y Vidrios';
+            if (/malla cicl[oó]n|alambre de p[uú]as|alambre puas|alambre espigado|malla gallinero|zaranda|cedazo|cerco/.test(t)) return 'Mallas, Cercos y Alambres';
+            if (/flete|transporte|env[ií]o|acarreo|servicio de entrega/.test(t)) return 'Servicios y Fletes';
+            if (/tanque|tinaco|cisterna|bomba de agua|hidroneum[aá]tico|flotador|valvula check/.test(t)) return 'Fontanería, PVC y Sanitarios';
+            if (/guante|casco|bota|lente|gafa|mascarilla|respirador|chaleco|arn[eé]s|tap[oó]n auditivo|careta|impermeable/.test(t)) return 'Seguridad Industrial y EPP';
+
+            // 3. Si es una palabra sustantiva clara del JSON (ej. "CARRETILLA...", "ESCALERA...", "TINACO..."), crear familia limpia
+            const stopWords = new Set(['DE','LA','EL','LOS','LAS','UN','UNA','PARA','CON','SIN','POR','EN','X','NO','NRO','NUM','SACO','BOLSA','CAJA','ROLLO','METRO','MTS','PIE','PIES','VARA','VARAS','UNIDAD','UND','PAQUETE','KIT','JUEGO','PAR','GALON','LITRO','LIBRA','LBS','KG','GR','MM','CM','PULG','PULGADAS','TIPO','MARCA','COLOR','GRANDE','PEQUENO','MEDIANO','NEGRO','BLANCO','GRIS','ROJO','AZUL','VERDE']);
+            const tokens = desc.toUpperCase()
+                .replace(/[^A-ZÁÉÍÓÚÑ\s]/g, ' ')
+                .split(/\s+/)
+                .filter(w => w.length >= 4 && !stopWords.has(w));
+            if (tokens.length > 0) {
+                const raiz = tokens[0].charAt(0) + tokens[0].slice(1).toLowerCase();
+                return `Ferretería: ${raiz}`;
+            }
+            return 'Ferretería General / Varios';
+        }
+
+        function categorizarItemJson(descripcion, codigo = '') {
+            const desc = String(descripcion || '').trim();
+            if (!desc || desc === 'N/A' || desc === '-') return 'Ferretería General / Varios';
+
+            // Respetar si el usuario guardó una categoría personalizada para este producto en el catálogo
+            if (typeof obtenerCostoProductoGuardado === 'function' && typeof normalizarTextoClave === 'function') {
+                const saved = obtenerCostoProductoGuardado(normalizarTextoClave(desc));
+                if (saved && saved.categoria && String(saved.categoria).trim() !== '') {
+                    return normalizarNombreCategoria(saved.categoria);
+                }
+            }
+
+            const t = desc.toLowerCase();
+
+            // Reglas de alta especificidad primero (evita falsos positivos como "Tornillo Zintro" o "Clavo de Hierro")
+            if (/tornillo|tornillos|clavo|clavos|perno|pernos|tuerca|tuercas|arandela|remache|tachuela|anclaje|taco fischer|grapa|pija|alcayata|c[aá]ncamo|varilla roscada|chazo/.test(t)) {
+                return 'Tornillería, Clavos y Fijación';
+            }
+            if (/bisagra|bisagras|candado|candados|cerradura|cerraduras|chapa\b|pasador|picaporte|aldaba|llav[ií]n|jaladera|manija|riel\b|polea|garrucha|rodaja|rueda girat/.test(t)) {
+                return 'Cerrajería, Bisagras y Herrajes';
+            }
+            if (/disco|discos|broca|brocas|sierra|segueta|electrodo|soldadura|esmeril|abrasiv|piedra de esmeril|corte fino|corte metal|corte diamante/.test(t)) {
+                return 'Discos, Corte y Soldadura';
+            }
+            if (/guante|casco|bota\b|botas\b|lente seg|gafa|mascarilla|respirador|chaleco|arn[eé]s|careta|impermeable|epp\b/.test(t)) {
+                return 'Seguridad Industrial y EPP';
+            }
+            const subPetreo = detectarSubcategoriaPetreos(t);
+            if (subPetreo) return subPetreo;
+
+            if (/cemento|fortaleza|argos|holcim|tolteca|concreto|mortero|cemex|pastex|\bcem\b/.test(t)) {
+                return 'Cemento y Concreto';
+            }
+            if (/bloque|bloques|block\b|blockitubo|ladrillo|ladrillos|adoquin|adoqu[ií]n|adoquines|bovedilla|celos[ií]a|loseta|poste concreto/.test(t)) {
+                return 'Bloques, Ladrillos y Adoquines';
+            }
+            if (/cer[aá]mica|porcelanato|piso cer[aá]mico|azulejo|z[oó]calo|cenefa|listelo|cruceta|separador piso/.test(t)) {
+                return 'Pisos, Cerámica y Porcelanato';
+            }
+            if (/tabla roca|tablaroca|gypsum|drywall|cielo falso|loseta ac[uú]stica|fibra vidrio|cinta malla/.test(t)) {
+                return 'Tabla Roca y Cielo Falso';
+            }
+            if (/lamina|laminas|l[aá]mina|l[aá]minas|zintro|durazinc|zinc|aluzinc|galvalume|fibrolit|duralita|teja|techo|techos|policarbonato|cumbrera|botagua|canal lluvia/.test(t)) {
+                return 'Láminas y Techos';
+            }
+            if (/costanera|madera|pino|regla\b|tabla\b|tablon|tabl[oó]n|triplay|plywood|cuarton|cuart[oó]n|cuartones|machihembre|\bmdf\b|\bosb\b|durmiente/.test(t)) {
+                return 'Madera y Costaneras';
+            }
+            if (/malla cicl[oó]n|alambre de p[uú]as|alambre puas|alambre espigado|malla gallinero|zaranda|machete|cuma|rastrillo|fumigadora|saran|sarán/.test(t)) {
+                return 'Jardinería, Cercos y Agro';
+            }
+            if (/hierro|varilla|electromalla|malla\b|alambre|estribo|polin|pol[ií]n|polines|viga|vigas|perfil|perfiles|canaleta met|tubo est|tubo estructural|tbo\.?\s*estr|angular|platina|corrugad|acero|chapa met/.test(t)) {
+                return 'Hierro, Varilla y Perfiles';
+            }
+            if (/pegamix|repello|repellos|pega piso|pega azulejo|pega porcelanato|adhesivo|boquilla|fragua|\bcal\b|estuco|sika|impermeabil|silicon|silic[oó]n|pegamento|cola blanca|ep[oó]xico|masilla|yeso|sellador acr/.test(t)) {
+                return 'Pegamentos, Repellos y Químicos';
+            }
+            if (/pvc|cpvc|tubo agua|tubo drenaje|tubo sanit|tubo\b|tubos\b|codo|codos|\btee\b|reducci[oó]n|uni[oó]n pvc|tap[oó]n pvc|v[aá]lvula|valvula|fontaner|drenaje|sif[oó]n|sifon|manguera|grifo|chorro|llave de paso|tefl[oó]n|inodoro|lavamanos|sanitario|fregadero|ducha|regadera|tanque|tinaco|cisterna|bomba agua/.test(t)) {
+                return 'Fontanería, PVC y Sanitarios';
+            }
+            if (/pintura|pinturas|esmalte|l[aá]tex|latex|anticorrosivo|solvente|thinner|aguarr[aá]s|brocha|brochas|rodillo|pasta\b|lija|sellador|barniz|primer|tinte|spray|aerosol/.test(t)) {
+                return 'Pinturas, Solventes y Acabados';
+            }
+            if (/cable|cables|alambre elec|thhn|poliducto|conduit|breaker|caja t[eé]rmica|caja termica|centro de carga|tomacorriente|interruptor|l[aá]mpara|lampara|foco|led\b|reflector|canaleta elec|enchufe|bombillo|cinta aislante|socket|extensi[oó]n/.test(t)) {
+                return 'Eléctricos e Iluminación';
+            }
+            if (/pala\b|palas\b|piocha|azad[oó]n|carretilla|martillo|cinta m[eé]trica|cinta metrica|flex[oó]metro|herramient|pita\b|lazo|cuerda|mecate|emtop|truper|stanley|ingco|makita|bosch|dewalt|alicate|tenaza|llave inglesa|desarmador|destornillador|nivel\b|plomada|cuchara alba|llana|esp[aá]tula|taladro|pulidora|amoladora|escalera/.test(t)) {
+                return 'Herramientas y Equipo';
+            }
+
+            return inferirCategoriaDinamicaDesdeJson(desc, codigo);
+        }
+
         function categorizarMateriales(texto) {
             if (!texto || texto === 'N/A' || texto === '-') return [];
             const t = String(texto).toLowerCase();
             const cats = [];
+            const addCat = (c) => { if (c && !cats.includes(c)) cats.push(c); };
 
             if (/cemento|fortaleza|argos|holcim|tolteca|concreto|mortero|cemex|pastex|\bcem\b/.test(t)) {
-                cats.push('Cemento');
+                addCat('Cemento y Concreto');
             }
-            if (/hierro|varilla|malla|alambre|estribo|polin|polines|viga|vigas|perfil|perfiles|canaleta|tubo est|tubo estructural|angular|platina|hierro negro|corrugad|electromalla/.test(t)) {
-                cats.push('Hierro / Varilla');
+            // Pétreos: detectar subcategorías específicas y asociar siempre el grupo padre "Pétreos"
+            let tienePetreo = false;
+            if (/\barena\b|arena de rio|arena de río|arena colad|arena lavad|arena amarill|arena fina|saco arena/.test(t)) {
+                addCat('Arena (Pétreos)');
+                tienePetreo = true;
             }
-            if (/lamina|laminas|lámina|láminas|zintro|durazinc|zinc|aluzinc|galvalume|fibrolit|duralita|teja|techo|techos|policarbonato|cumbrera|botagua/.test(t)) {
-                cats.push('Láminas / Techos');
+            if (/grava|gravin|gravín|gravilla|piedrin|piedrín|piedra cuarta|piedra tritur|piedra molid|chispa|chispas|ripio|balasto|balastre|cascajo/.test(t)) {
+                addCat('Grava / Piedrín (Pétreos)');
+                tienePetreo = true;
             }
-            if (/costanera|madera|pino|regla|tabla\b|tablon|tablón|triplay|plywood|cuarton|cuartón|cuartones|machihembre/.test(t)) {
-                cats.push('Madera / Costaneras');
+            if (/polvillo|selecto|tierra blanca|tierra negra|\btierra\b|relleno|cascote|talpetate/.test(t)) {
+                addCat('Polvillo / Selecto / Tierra (Pétreos)');
+                tienePetreo = true;
             }
-            if (/arena|grava|arido|aridos|áridos|balastre|polvillo|tierra|piedrin|piedrín|gravilla|selecto/.test(t)) {
-                cats.push('Arena / Grava');
+            if (/piedra laja|piedra bola|piedra braza|piedra volc|piedra p[oó]mez|m[aá]rmol|granito|cantera|[aá]rido|[aá]ridos|p[eé]treo|p[eé]treos/.test(t)) {
+                addCat('Piedra / Laja / Áridos (Pétreos)');
+                tienePetreo = true;
             }
-            if (/bloque|bloques|block|blockitubo|ladrillo|ladrillos|adoquin|adoquín|adoquines|bovedilla|celosia|loseta/.test(t)) {
-                cats.push('Bloques');
+            if (tienePetreo) {
+                addCat(GRUPO_PETREOS_NOMBRE);
             }
-            if (/tornillo|tornillos|clavo|clavos|perno|pernos|tuerca|tuercas|arandela|remache|tachuela|anclaje|grapa|pija/.test(t)) {
-                cats.push('Tornillería / Clavos');
+
+            if (/tornillo|tornillos|clavo|clavos|perno|pernos|tuerca|tuercas|arandela|remache|tachuela|anclaje|taco fischer|grapa|pija|varilla roscada/.test(t)) {
+                addCat('Tornillería, Clavos y Fijación');
             }
-            if (/bisagra|bisagras|candado|candados|cerradura|cerraduras|chapa|pasador|picaporte|aldaba|llav[ií]n/.test(t)) {
-                cats.push('Cerrajería / Bisagras');
+            if (/hierro(?!\s*\d)|varilla(?!\s*roscada)|electromalla|malla\b|alambre(?!\s*elec|\s*de\s*p)|\bestribo|polin|pol[ií]n|polines|viga|vigas|perfil|perfiles|canaleta met|tubo est|tubo estructural|tbo\.?\s*estr|angular|platina|corrugad/.test(t) && !/^\s*clavo\s+de\s+hierro/.test(t)) {
+                addCat('Hierro, Varilla y Perfiles');
+            }
+            if (/lamina|laminas|l[aá]mina|l[aá]minas|durazinc|zinc|aluzinc|galvalume|fibrolit|duralita|teja|techo|techos|policarbonato|cumbrera|botagua/.test(t) || (/zintro/.test(t) && !/tornillo/.test(t))) {
+                addCat('Láminas y Techos');
+            }
+            if (/costanera|madera|pino|regla\b|tabla\b(?!\s*roca)|tablon|tabl[oó]n|triplay|plywood|cuarton|cuart[oó]n|cuartones|machihembre|\bmdf\b|\bosb\b/.test(t)) {
+                addCat('Madera y Costaneras');
+            }
+            if (/bloque|bloques|block\b|blockitubo|ladrillo|ladrillos|adoquin|adoqu[ií]n|adoquines|bovedilla|celos[ií]a|loseta/.test(t)) {
+                addCat('Bloques, Ladrillos y Adoquines');
+            }
+            if (/cer[aá]mica|porcelanato|piso cer[aá]mico|azulejo|z[oó]calo/.test(t)) {
+                addCat('Pisos, Cerámica y Porcelanato');
+            }
+            if ((/tabla roca|tablaroca|gypsum|drywall|cielo falso/.test(t)) && !/tornillo/.test(t)) {
+                addCat('Tabla Roca y Cielo Falso');
+            }
+            if (/bisagra|bisagras|candado|candados|cerradura|cerraduras|chapa\b|pasador|picaporte|aldaba|llav[ií]n|jaladera|polea|garrucha/.test(t)) {
+                addCat('Cerrajería, Bisagras y Herrajes');
             }
             if (/disco|discos|broca|brocas|sierra|segueta|electrodo|soldadura|esmeril|abrasiv/.test(t)) {
-                cats.push('Discos / Corte / Abrasivos');
+                addCat('Discos, Corte y Soldadura');
             }
-            if (/pegamix|repello|repellos|pega piso|pega azulejo|adhesivo|boquilla|fragua|\bcal\b|estuco|sika|silicon|silicón|pegamento|cola blanca/.test(t)) {
-                cats.push('Pegamentos / Repello');
+            if (/pegamix|repello|repellos|pega piso|pega azulejo|adhesivo|boquilla|fragua|\bcal\b|estuco|sika|impermeabil|silicon|silic[oó]n|pegamento|cola blanca|ep[oó]xico|masilla|yeso/.test(t)) {
+                addCat('Pegamentos, Repellos y Químicos');
             }
-            if (/tubo|tubos|pvc|cpvc|codo|codos|\btee\b|reduccion|reducción|valvula|válvula|valvulas|fontaner|drenaje|sifon|sifón|manguera|grifo|chorro|llave de paso/.test(t)) {
-                cats.push('Fontanería / PVC');
+            if (/pvc|cpvc|tubo(?!\s*est)|tubos|codo|codos|\btee\b|reducci[oó]n|v[aá]lvula|valvula|fontaner|drenaje|sif[oó]n|sifon|manguera|grifo|chorro|llave de paso|inodoro|lavamanos|sanitario|tanque|tinaco|cisterna/.test(t)) {
+                addCat('Fontanería, PVC y Sanitarios');
             }
-            if (/pintura|pinturas|esmalte|latex|látex|anticorrosivo|solvente|thinner|brocha|brochas|rodillo|pasta|lija|sellador|barniz|primer/.test(t)) {
-                cats.push('Pinturas / Acabados');
+            if (/pintura|pinturas|esmalte|l[aá]tex|latex|anticorrosivo|solvente|thinner|aguarr[aá]s|brocha|brochas|rodillo|pasta\b|lija|sellador|barniz|primer|spray/.test(t)) {
+                addCat('Pinturas, Solventes y Acabados');
             }
-            if (/cable|cables|alambre elec|breaker|caja termica|caja térmica|tomacorriente|interruptor|lampara|lámpara|foco|led|canaleta elec|enchufe|bombillo/.test(t)) {
-                cats.push('Eléctricos / Iluminación');
+            if (/cable|cables|alambre elec|thhn|poliducto|conduit|breaker|caja t[eé]rmica|caja termica|tomacorriente|interruptor|l[aá]mpara|lampara|foco|led\b|reflector|canaleta elec|enchufe|bombillo|cinta aislante/.test(t)) {
+                addCat('Eléctricos e Iluminación');
             }
-            if (/pala|piocha|carretilla|martillo|cinta metrica|cinta métrica|herramient|pita|lazo|cuerda|mecate|emtop|truper|stanley|alicate|llave inglesa|desarmador|nivel\b/.test(t)) {
-                cats.push('Herramientas / Ferretería');
+            if (/pala\b|palas\b|piocha|carretilla|martillo|cinta m[eé]trica|cinta metrica|flex[oó]metro|herramient|pita\b|lazo|cuerda|mecate|emtop|truper|stanley|ingco|makita|bosch|alicate|llave inglesa|desarmador|nivel\b|taladro|pulidora|escalera/.test(t)) {
+                addCat('Herramientas y Equipo');
+            }
+            if (/guante|casco|bota\b|lente seg|gafa|mascarilla|respirador|chaleco|arn[eé]s|careta|impermeable/.test(t)) {
+                addCat('Seguridad Industrial y EPP');
+            }
+            if (/malla cicl[oó]n|alambre de p[uú]as|alambre puas|machete|cuma|rastrillo|fumigadora|saran|sarán/.test(t)) {
+                addCat('Jardinería, Cercos y Agro');
             }
 
             if (cats.length === 0) {
-                cats.push('Ferretería / Varios');
+                addCat('Ferretería General / Varios');
             }
             return cats;
         }
@@ -19761,17 +20295,29 @@
                 const sucursalesArr = Object.keys(sucursalesMap).sort((a, b) => sucursalesMap[b].count - sucursalesMap[a].count || sucursalesMap[b].monto - sucursalesMap[a].monto);
                 const sucursalPrincipal = sucursalesArr.length > 0 ? sucursalesArr[0] : (c.sucursal ? normalizarSucursalOrigenOficial(c.sucursal, 'Sin compras') : 'Sin compras');
 
-                // Análisis de lo que llevan (Materiales)
+                // Análisis de lo que llevan (Materiales — incluye productos JSON + descripción y agrupa Pétreos)
                 const matsCount = {};
                 viajesCli.forEach(r => {
-                    const combo = `${r.descripcion || ''} ${r.cantidadMercaderia || ''} ${r.tipoViaje || ''}`;
-                    const cats = categorizarMateriales(combo);
-                    cats.forEach(cat => {
+                    const itemsJCli = typeof extraerItemsJsonDeRegistro === 'function' ? extraerItemsJsonDeRegistro(r) : [];
+                    const catsEnViaje = new Set();
+                    if (itemsJCli.length > 0) {
+                        itemsJCli.forEach(it => {
+                            const cPrim = typeof categorizarItemJson === 'function' ? categorizarItemJson(it.descripcion, it.codigo) : (categorizarMateriales(it.descripcion)[0] || 'Ferretería General / Varios');
+                            obtenerGruposYSubcategoriasAsociadas(cPrim).forEach(gc => catsEnViaje.add(gc));
+                        });
+                    } else {
+                        const combo = `${r.categoriaMaterial || ''} ${r.descripcion || ''} ${r.cantidadMercaderia || ''} ${r.tipoViaje || ''}`;
+                        const cats = categorizarMateriales(combo);
+                        cats.forEach(cat => {
+                            obtenerGruposYSubcategoriasAsociadas(cat).forEach(gc => catsEnViaje.add(gc));
+                        });
+                    }
+                    catsEnViaje.forEach(cat => {
                         matsCount[cat] = (matsCount[cat] || 0) + 1;
                     });
                 });
                 const matsArr = Object.keys(matsCount).sort((a, b) => matsCount[b] - matsCount[a]);
-                const materialesHabituales = matsArr.slice(0, 3);
+                const materialesHabituales = matsArr.slice(0, 4);
                 const materialPrincipal = matsArr.length > 0 ? matsArr[0] : 'Materiales variados';
 
                 // Análisis de fechas y días sin comprar
@@ -20089,30 +20635,187 @@
             previewEl.innerHTML = badges;
         }
 
+        let _filtroMatCategoriasSeleccionadas = ['Cemento y Concreto'];
+
+        function obtenerCatalogoCategoriasDisponiblesDemanda() {
+            const baseFija = [
+                'Cemento y Concreto',
+                'Pétreos',
+                ...SUBCATEGORIAS_PETREOS,
+                'Hierro, Varilla y Perfiles',
+                'Bloques, Ladrillos y Adoquines',
+                'Láminas y Techos',
+                'Madera y Costaneras',
+                'Pegamentos, Repellos y Químicos',
+                'Tornillería, Clavos y Fijación',
+                'Cerrajería, Bisagras y Herrajes',
+                'Discos, Corte y Soldadura',
+                'Fontanería, PVC y Sanitarios',
+                'Pinturas, Solventes y Acabados',
+                'Eléctricos e Iluminación',
+                'Pisos, Cerámica y Porcelanato',
+                'Tabla Roca y Cielo Falso',
+                'Herramientas y Equipo',
+                'Seguridad Industrial y EPP',
+                'Jardinería, Cercos y Agro',
+                'Plásticos, Lonas y Cubiertas',
+                'Puertas, Ventanas y Vidrios',
+                'Mallas, Cercos y Alambres',
+                'Ferretería General / Varios'
+            ];
+
+            const conteoMap = {};
+            const productosCountMap = {};
+            baseFija.forEach(c => { conteoMap[c] = 0; productosCountMap[c] = 0; });
+
+            if (_estudioDemandaCache && _estudioDemandaCache.categoriasMap) {
+                Object.values(_estudioDemandaCache.categoriasMap).forEach(catObj => {
+                    const nom = normalizarNombreCategoria(catObj.nombre);
+                    conteoMap[nom] = (conteoMap[nom] || 0) + (catObj.pedidosCount || 0);
+                    productosCountMap[nom] = Math.max(productosCountMap[nom] || 0, catObj.productosSet ? catObj.productosSet.size : 0);
+                });
+            }
+
+            // Mantener solo las categorías base + las que realmente tienen actividad/productos JSON
+            const todas = Object.keys(conteoMap).map(nom => ({
+                nombre: nom,
+                pedidos: conteoMap[nom] || 0,
+                productos: productosCountMap[nom] || 0,
+                esPetreoPadre: nom === GRUPO_PETREOS_NOMBRE,
+                esSubPetreo: esSubcategoriaPetreos(nom)
+            }));
+
+            todas.sort((a, b) => (b.pedidos - a.pedidos) || (b.productos - a.productos) || a.nombre.localeCompare(b.nombre));
+            return todas;
+        }
+
+        function renderSelectorCategoriasDemanda() {
+            const grid = document.getElementById('filtroMatCategoriasChipsGrid');
+            const petreosWrap = document.getElementById('filtroMatPetreosWrap');
+            const badgeActivas = document.getElementById('filtroMatCatsActivasBadge');
+            if (!grid) return;
+
+            // Normalizar selección actual
+            _filtroMatCategoriasSeleccionadas = [...new Set(_filtroMatCategoriasSeleccionadas.map(c => normalizarNombreCategoria(c)).filter(Boolean))];
+
+            const qCat = String(document.getElementById('filtroMatCatsSearchInput')?.value || '').trim().toLowerCase();
+            const catalogo = obtenerCatalogoCategoriasDisponiblesDemanda();
+
+            if (badgeActivas) {
+                if (_filtroMatCategoriasSeleccionadas.length === 0) {
+                    badgeActivas.textContent = 'Todas las categorías';
+                    badgeActivas.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+                } else {
+                    badgeActivas.textContent = `${_filtroMatCategoriasSeleccionadas.length} categoría${_filtroMatCategoriasSeleccionadas.length === 1 ? '' : 's'} seleccionada${_filtroMatCategoriasSeleccionadas.length === 1 ? '' : 's'}`;
+                    badgeActivas.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                }
+            }
+
+            // Bloque especial Grupo Pétreos + sus subcategorías asociadas
+            if (petreosWrap) {
+                const petPadre = catalogo.find(x => x.esPetreoPadre) || { nombre: GRUPO_PETREOS_NOMBRE, pedidos: 0, productos: 0 };
+                const subPetreos = SUBCATEGORIAS_PETREOS.map(sn => catalogo.find(x => x.nombre === sn) || { nombre: sn, pedidos: 0, productos: 0 });
+                const padreActivo = _filtroMatCategoriasSeleccionadas.includes(GRUPO_PETREOS_NOMBRE);
+
+                const btnPadre = `
+                    <button type="button" onclick="toggleCategoriaDemanda('${encodeURIComponent(GRUPO_PETREOS_NOMBRE)}')" class="px-2.5 py-1 rounded-xl text-[11px] font-black transition-all cursor-pointer inline-flex items-center gap-1.5 border ${padreActivo ? 'bg-yellow-500 text-slate-950 border-yellow-300 shadow-md ring-2 ring-yellow-400/50' : 'bg-yellow-500/15 hover:bg-yellow-500/25 text-yellow-200 border-yellow-500/40'}">
+                        <i class="fa-solid ${padreActivo ? 'fa-square-check' : 'fa-mountain'} text-[11px]"></i>
+                        <span>Pétreos (Todos)</span>
+                        ${petPadre.pedidos > 0 ? `<span class="text-[10px] font-mono ${padreActivo ? 'text-slate-900' : 'text-yellow-300/90'}">(${petPadre.pedidos})</span>` : ''}
+                    </button>
+                `;
+
+                const btnsSub = subPetreos.map(sp => {
+                    const activoSub = _filtroMatCategoriasSeleccionadas.includes(sp.nombre) || padreActivo;
+                    const directo = _filtroMatCategoriasSeleccionadas.includes(sp.nombre);
+                    const lblCorto = sp.nombre.replace(/\s*\(Pétreos\)/i, '');
+                    return `
+                        <button type="button" onclick="toggleCategoriaDemanda('${encodeURIComponent(sp.nombre)}')" title="Subcategoría asociada a Pétreos: ${sp.nombre}" class="px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer inline-flex items-center gap-1 border ${directo ? 'bg-amber-500 text-slate-950 border-amber-300 shadow-sm' : (activoSub ? 'bg-yellow-500/25 text-yellow-200 border-yellow-400/50' : 'bg-slate-900/90 hover:bg-slate-800 text-slate-300 border-slate-700/80')}">
+                            <i class="fa-solid ${activoSub ? 'fa-check' : 'fa-plus'} text-[9px]"></i>
+                            <span>${lblCorto}</span>
+                            ${sp.pedidos > 0 ? `<span class="text-[9px] font-mono opacity-80">(${sp.pedidos})</span>` : ''}
+                        </button>
+                    `;
+                }).join('');
+
+                petreosWrap.innerHTML = `
+                    <span class="text-[10px] uppercase font-extrabold tracking-wider text-yellow-400 mr-1 flex items-center gap-1">
+                        <i class="fa-solid fa-layer-group"></i> Grupo Pétreos:
+                    </span>
+                    ${btnPadre}
+                    <span class="text-yellow-500/60 text-xs font-bold">↳</span>
+                    ${btnsSub}
+                `;
+            }
+
+            // Chips de todas las demás categorías (auto-creadas por JSON + catálogo)
+            const otrasCats = catalogo.filter(c => !c.esPetreoPadre && !c.esSubPetreo && (!qCat || c.nombre.toLowerCase().includes(qCat)));
+            if (otrasCats.length === 0) {
+                grid.innerHTML = `<span class="text-[11px] text-slate-500 italic py-1">No hay categorías que coincidan con "${qCat}".</span>`;
+            } else {
+                grid.innerHTML = otrasCats.map(c => {
+                    const activa = _filtroMatCategoriasSeleccionadas.includes(c.nombre);
+                    const icon = obtenerIconoCategoriaMaterial(c.nombre);
+                    const esDinamica = c.nombre.startsWith('Ferretería:');
+                    return `
+                        <button type="button" onclick="toggleCategoriaDemanda('${encodeURIComponent(c.nombre)}')" title="Toque para ${activa ? 'quitar' : 'agregar'} ${c.nombre}${c.productos > 0 ? ' (' + c.productos + ' productos JSON)' : ''}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 border ${activa ? 'bg-amber-500 text-slate-950 border-amber-300 shadow-md ring-1 ring-amber-300/60' : (esDinamica ? 'bg-cyan-950/40 hover:bg-cyan-900/50 text-cyan-200 border-cyan-500/35' : 'bg-slate-900/90 hover:bg-slate-800 text-slate-200 border-slate-700/80')}">
+                            <i class="fa-solid ${activa ? 'fa-square-check' : icon} text-[10px] ${activa ? 'text-slate-950' : (esDinamica ? 'text-cyan-400' : 'text-amber-400')}"></i>
+                            <span>${c.nombre}</span>
+                            ${c.pedidos > 0 ? `<span class="text-[10px] font-mono ${activa ? 'text-slate-900 font-black' : 'text-slate-400'}">(${c.pedidos})</span>` : ''}
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        function toggleCategoriaDemanda(catEncoded) {
+            const cat = normalizarNombreCategoria(decodeURIComponent(catEncoded || ''));
+            if (!cat) return;
+            const idx = _filtroMatCategoriasSeleccionadas.indexOf(cat);
+            if (idx >= 0) {
+                _filtroMatCategoriasSeleccionadas.splice(idx, 1);
+            } else {
+                _filtroMatCategoriasSeleccionadas.push(cat);
+            }
+            renderSelectorCategoriasDemanda();
+            ejecutarFiltroClientesMaterial();
+        }
+
+        function toggleGrupoPetreosDemanda() {
+            const idx = _filtroMatCategoriasSeleccionadas.indexOf(GRUPO_PETREOS_NOMBRE);
+            if (idx >= 0) {
+                _filtroMatCategoriasSeleccionadas.splice(idx, 1);
+            } else {
+                _filtroMatCategoriasSeleccionadas.push(GRUPO_PETREOS_NOMBRE);
+            }
+            renderSelectorCategoriasDemanda();
+            ejecutarFiltroClientesMaterial();
+        }
+
+        function limpiarCategoriasDemanda() {
+            _filtroMatCategoriasSeleccionadas = [];
+            const inp = document.getElementById('filtroMatCatsSearchInput');
+            if (inp) inp.value = '';
+            renderSelectorCategoriasDemanda();
+            ejecutarFiltroClientesMaterial();
+        }
+
+        function sincronizarDesdeSelectLegacyDemanda() {
+            const sel = document.getElementById('filtroMatSelectMaterial');
+            if (!sel) return;
+            const val = sel.value;
+            _filtroMatCategoriasSeleccionadas = (!val || val === 'todos') ? [] : [normalizarNombreCategoria(val)];
+            renderSelectorCategoriasDemanda();
+            ejecutarFiltroClientesMaterial();
+        }
+
         function verClientesDeMaterial(matEncoded) {
-            const mat = decodeURIComponent(matEncoded || '').trim();
+            const mat = normalizarNombreCategoria(decodeURIComponent(matEncoded || '').trim());
             if (!mat) return;
 
-            // Sincronizar el selector del filtro interactivo en pantalla si existe
-            const selMat = document.getElementById('filtroMatSelectMaterial');
-            if (selMat) {
-                let matchFound = false;
-                for (let opt of selMat.options) {
-                    if (opt.value === mat || normalizarTextoClave(opt.value) === normalizarTextoClave(mat)) {
-                        selMat.value = opt.value;
-                        matchFound = true;
-                        break;
-                    }
-                }
-                if (!matchFound) {
-                    const newOpt = document.createElement('option');
-                    newOpt.value = mat;
-                    newOpt.textContent = `📦 ${mat}`;
-                    selMat.appendChild(newOpt);
-                    selMat.value = mat;
-                }
-                ejecutarFiltroClientesMaterial();
-            }
+            _filtroMatCategoriasSeleccionadas = [mat];
+            renderSelectorCategoriasDemanda();
+            ejecutarFiltroClientesMaterial();
 
             // Abrir el modal KPI con el detalle completo de clientes de este material
             if (typeof abrirModalKpiDetalle === 'function') {
@@ -20120,61 +20823,95 @@
             }
         }
 
-        function obtenerClientesFiltradosPorMaterialYTiempo(material, periodo, sucursal, query) {
+        function obtenerCategoriasDeViajeConJson(r) {
+            const itemsJ = typeof extraerItemsJsonDeRegistro === 'function' ? extraerItemsJsonDeRegistro(r) : [];
+            const catsSet = new Set();
+            const prodsEnViaje = [];
+            if (itemsJ.length > 0) {
+                itemsJ.forEach(it => {
+                    const catPrim = typeof categorizarItemJson === 'function'
+                        ? categorizarItemJson(it.descripcion, it.codigo)
+                        : (categorizarMateriales(it.descripcion)[0] || 'Ferretería General / Varios');
+                    obtenerGruposYSubcategoriasAsociadas(catPrim).forEach(gc => catsSet.add(gc));
+                    prodsEnViaje.push({
+                        descripcion: it.descripcion,
+                        cantidad: it.cantidad,
+                        monto: it.monto,
+                        categoria: catPrim,
+                        categoriasAsociadas: obtenerGruposYSubcategoriasAsociadas(catPrim)
+                    });
+                });
+            } else {
+                const combo = `${r.categoriaMaterial || ''} ${r.descripcion || ''} ${r.cantidadMercaderia || ''} ${r.tipoViaje || ''}`;
+                const catsRaw = (r.categorias && r.categorias.length > 0)
+                    ? r.categorias.map(c => normalizarNombreCategoria(c))
+                    : categorizarMateriales(combo);
+                catsRaw.forEach(c => obtenerGruposYSubcategoriasAsociadas(c).forEach(gc => catsSet.add(gc)));
+            }
+            return { catsSet, prodsEnViaje };
+        }
+
+        function categoriaCoincideConObjetivo(catsSet, catObjetivo) {
+            const objCanon = normalizarNombreCategoria(catObjetivo);
+            const normObj = normalizarTextoClave(objCanon);
+            return Array.from(catsSet).some(c => {
+                const cc = normalizarNombreCategoria(c);
+                if (objCanon === GRUPO_PETREOS_NOMBRE && esCategoriaDeGrupoPetreos(cc)) return true;
+                const n = normalizarTextoClave(cc);
+                return n === normObj || n.includes(normObj) || normObj.includes(n);
+            });
+        }
+
+        function obtenerClientesFiltradosPorMaterialYTiempo(materialesParam, periodo, sucursal, query, modoMatch = 'any') {
             const ahora = Date.now();
             const diasFiltro = periodo === 'todos' ? 999999 : (parseInt(periodo, 10) || 14);
             const maxMs = diasFiltro * 24 * 60 * 60 * 1000;
-            const normMat = material !== 'todos' ? normalizarTextoClave(material) : '';
             const searchTerms = (query || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+
+            let categoriasFiltro = [];
+            if (Array.isArray(materialesParam)) {
+                categoriasFiltro = materialesParam.map(m => normalizarNombreCategoria(m)).filter(m => m && m !== 'todos');
+            } else if (materialesParam && materialesParam !== 'todos') {
+                categoriasFiltro = [normalizarNombreCategoria(materialesParam)];
+            }
+            categoriasFiltro = [...new Set(categoriasFiltro)];
 
             const todosClientes = typeof calcularMetricasCompletasClientes === 'function' ? calcularMetricasCompletasClientes() : [];
             const metricasPorCliente = new Map();
             todosClientes.forEach(c => metricasPorCliente.set(c.normNom, c));
 
-            // Filtrar todos los viajes pertinentes
-            const todosViajes = registrosGlobales.filter(r => {
+            // 1. Filtrar viajes por fecha y sucursal primero
+            const viajesBase = registrosGlobales.filter(r => {
                 if (!r.cliente || r.cliente === 'N/A' || r.cliente === 'Uso Interno / Movimiento Logístico' || r.estado === 'Cancelado') return false;
+                if (typeof esRegistroTraslado === 'function' && esRegistroTraslado(r)) return false;
 
-                // Filtro por fecha / antigüedad
                 const fObj = parsearFechaRegistro(r);
                 const ts = fObj ? fObj.getTime() : (r.timestampCreacion || 0);
                 if (diasFiltro < 999999) {
                     if (!ts || (ahora - ts) > maxMs) return false;
                 }
 
-                // Filtro por Sucursal de Origen
                 if (sucursal && sucursal !== 'todos') {
-                    const orig = (r.origen && r.origen !== 'N/A' && r.origen !== 'Sin Asignar') ? String(r.origen).trim() : 'FG MATRIZ';
+                    const orig = typeof normalizarSucursalOrigenOficial === 'function'
+                        ? normalizarSucursalOrigenOficial(r.origen, 'FG MATRIZ')
+                        : ((r.origen && r.origen !== 'N/A' && r.origen !== 'Sin Asignar') ? String(r.origen).trim() : 'FG MATRIZ');
                     if (orig !== sucursal) return false;
-                }
-
-                // Filtro por Material (incluye productos de JSON vinculados + descripción)
-                if (material && material !== 'todos') {
-                    const itemsJ = typeof extraerItemsJsonDeRegistro === 'function' ? extraerItemsJsonDeRegistro(r) : [];
-                    const catsSet = new Set();
-                    if (itemsJ.length > 0) {
-                        itemsJ.forEach(it => {
-                            categorizarMateriales(it.descripcion).forEach(c => catsSet.add(c));
-                            catsSet.add(it.descripcion);
-                        });
-                    } else {
-                        const combo = `${r.categoriaMaterial || ''} ${r.descripcion || ''} ${r.cantidadMercaderia || ''} ${r.tipoViaje || ''}`;
-                        const cats = (r.categorias && r.categorias.length > 0) ? r.categorias : categorizarMateriales(combo);
-                        cats.forEach(c => catsSet.add(c));
-                    }
-                    const coincide = Array.from(catsSet).some(c => {
-                        const n = normalizarTextoClave(c);
-                        return n === normMat || n.includes(normMat) || normMat.includes(n);
-                    });
-                    if (!coincide) return false;
                 }
 
                 return true;
             });
 
-            // Agrupar viajes por cliente
+            // 2. Agrupar viajes por cliente para evaluar multi-categoría (ANY o ALL a nivel cliente)
             const clientesMap = {};
-            todosViajes.forEach(r => {
+            viajesBase.forEach(r => {
+                const { catsSet, prodsEnViaje } = obtenerCategoriasDeViajeConJson(r);
+
+                // En modo 'any' con filtro activo, solo contamos los viajes que contienen al menos una categoría elegida
+                if (categoriasFiltro.length > 0 && modoMatch !== 'all') {
+                    const viajeMatch = categoriasFiltro.some(cf => categoriaCoincideConObjetivo(catsSet, cf));
+                    if (!viajeMatch) return;
+                }
+
                 const normNom = normalizarTextoClave(r.cliente);
                 if (!clientesMap[normNom]) {
                     const mc = metricasPorCliente.get(normNom);
@@ -20187,21 +20924,42 @@
                         diasSinComprar: mc ? mc.diasSinComprar : 0,
                         pedidosPeriodo: 0,
                         montoPeriodo: 0,
+                        viajesPeriodoArr: [],
                         sucursalesSet: new Set(),
                         materialesSet: new Set(),
+                        categoriasCoincidentesSet: new Set(),
+                        productosJsonMap: {},
                         ultimosViajes: []
                     };
                 }
 
                 const cObj = clientesMap[normNom];
+                cObj.viajesPeriodoArr.push(r);
                 cObj.pedidosPeriodo++;
-                cObj.montoPeriodo += (Number(r.monto) || 0);
-                const orig = (r.origen && r.origen !== 'N/A') ? String(r.origen).trim() : 'FG MATRIZ';
+                const orig = typeof normalizarSucursalOrigenOficial === 'function'
+                    ? normalizarSucursalOrigenOficial(r.origen, 'FG MATRIZ')
+                    : ((r.origen && r.origen !== 'N/A') ? String(r.origen).trim() : 'FG MATRIZ');
                 cObj.sucursalesSet.add(orig);
 
-                const combo = `${r.categoriaMaterial || ''} ${r.descripcion || ''} ${r.cantidadMercaderia || ''} ${r.tipoViaje || ''}`;
-                const cats = (r.categorias && r.categorias.length > 0) ? r.categorias : categorizarMateriales(combo);
-                cats.forEach(c => cObj.materialesSet.add(c));
+                catsSet.forEach(c => cObj.materialesSet.add(c));
+                if (categoriasFiltro.length > 0) {
+                    categoriasFiltro.forEach(cf => {
+                        if (categoriaCoincideConObjetivo(catsSet, cf)) {
+                            cObj.categoriasCoincidentesSet.add(cf);
+                        }
+                    });
+                }
+
+                prodsEnViaje.forEach(p => {
+                    const incluyeProd = categoriasFiltro.length === 0 || categoriasFiltro.some(cf => categoriaCoincideConObjetivo(new Set(p.categoriasAsociadas), cf));
+                    if (!incluyeProd) return;
+                    const pk = normalizarTextoClave(p.descripcion);
+                    if (!cObj.productosJsonMap[pk]) {
+                        cObj.productosJsonMap[pk] = { nombre: p.descripcion, cantidad: 0, monto: 0, categoria: p.categoria };
+                    }
+                    cObj.productosJsonMap[pk].cantidad += (Number(p.cantidad) || 0);
+                    cObj.productosJsonMap[pk].monto += (Number(p.monto) || 0);
+                });
 
                 if (cObj.ultimosViajes.length < 4) {
                     cObj.ultimosViajes.push(r);
@@ -20210,10 +20968,24 @@
 
             let listado = Object.values(clientesMap);
 
-            // Filtro por términos de búsqueda
+            // En modo 'all', el cliente debe haber comprado TODAS las categorías elegidas
+            if (categoriasFiltro.length > 0 && modoMatch === 'all') {
+                listado = listado.filter(c => categoriasFiltro.every(cf => c.categoriasCoincidentesSet.has(cf)));
+            }
+
+            // Calcular monto deduplicado real por cliente
+            listado.forEach(c => {
+                c.montoPeriodo = typeof sumarMontoFacturadoUnico === 'function'
+                    ? sumarMontoFacturadoUnico(c.viajesPeriodoArr)
+                    : c.viajesPeriodoArr.reduce((s, r) => s + (Number(r.monto) || 0), 0);
+                c.topProductosJson = Object.values(c.productosJsonMap).sort((a, b) => (b.monto - a.monto) || (b.cantidad - a.cantidad));
+            });
+
+            // Filtro por términos de búsqueda (incluye productos JSON comprados)
             if (searchTerms.length > 0) {
                 listado = listado.filter(item => {
-                    const text = `${item.nombre} ${item.telefono} ${Array.from(item.sucursalesSet).join(' ')} ${Array.from(item.materialesSet).join(' ')}`.toLowerCase();
+                    const prodsTxt = item.topProductosJson.map(p => p.nombre).join(' ');
+                    const text = `${item.nombre} ${item.telefono} ${Array.from(item.sucursalesSet).join(' ')} ${Array.from(item.materialesSet).join(' ')} ${prodsTxt}`.toLowerCase();
                     return searchTerms.every(term => text.includes(term));
                 });
             }
@@ -20229,12 +21001,19 @@
             const badge = document.getElementById('badgeConteoFiltroMateriales');
             if (!container) return;
 
-            const selMaterial = document.getElementById('filtroMatSelectMaterial')?.value || 'todos';
+            const selCategorias = [..._filtroMatCategoriasSeleccionadas];
             const selPeriodo = document.getElementById('filtroMatSelectPeriodo')?.value || '14';
             const selSucursal = document.getElementById('filtroMatSelectSucursal')?.value || 'todos';
+            const modoMatch = document.getElementById('filtroMatModoMatch')?.value || 'any';
             const searchVal = document.getElementById('filtroMatSearchInput')?.value || '';
 
-            const resultados = obtenerClientesFiltradosPorMaterialYTiempo(selMaterial, selPeriodo, selSucursal, searchVal);
+            const resultados = obtenerClientesFiltradosPorMaterialYTiempo(
+                selCategorias.length > 0 ? selCategorias : 'todos',
+                selPeriodo,
+                selSucursal,
+                searchVal,
+                modoMatch
+            );
 
             if (badge) {
                 badge.innerText = `${resultados.length} cliente${resultados.length !== 1 ? 's' : ''}`;
@@ -20245,7 +21024,11 @@
             else if (selPeriodo === '30') periodoTxt = 'el último mes (≤30 días)';
             else if (selPeriodo === 'todos') periodoTxt = 'todo el histórico';
 
-            const matTxt = selMaterial === 'todos' ? 'cualquier material' : `"${selMaterial}"`;
+            const matTxt = selCategorias.length === 0
+                ? 'cualquier categoría'
+                : (selCategorias.length === 1
+                    ? `"${selCategorias[0]}"`
+                    : `${selCategorias.length} categorías (${selCategorias.slice(0, 3).join(', ')}${selCategorias.length > 3 ? ' +' + (selCategorias.length - 3) : ''})`);
 
             if (resultados.length === 0) {
                 container.innerHTML = `
@@ -20255,11 +21038,14 @@
                         </div>
                         <h5 class="text-sm font-bold text-slate-200">No se encontraron clientes para ${matTxt} en ${periodoTxt}</h5>
                         <p class="text-xs text-slate-400 max-w-md mx-auto">
-                            Pruebe ampliando el período a "Último Mes" o "Todo el Histórico", o seleccione "Todas las Sucursales".
+                            Pruebe ampliando el período a "Último Mes" o "Todo el Histórico", cambie a "Cualquiera de las elegidas" o seleccione "Todas las Sucursales".
                         </p>
-                        <div class="pt-2">
+                        <div class="pt-2 flex flex-wrap justify-center gap-2">
                             <button onclick="document.getElementById('filtroMatSelectPeriodo').value='todos'; document.getElementById('filtroMatSelectSucursal').value='todos'; ejecutarFiltroClientesMaterial();" class="px-3.5 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5">
                                 <i class="fa-solid fa-clock-rotate-left"></i> <span>Ver todo el histórico</span>
+                            </button>
+                            <button onclick="limpiarCategoriasDemanda()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i> <span>Mostrar todas las categorías</span>
                             </button>
                         </div>
                     </div>
@@ -20268,16 +21054,32 @@
             }
 
             let cardsHTML = `
-                <div class="flex items-center justify-between text-xs text-slate-400 pb-1">
-                    <span>Mostrando <strong class="text-amber-400 font-bold">${resultados.length}</strong> clientes que compraron <strong class="text-slate-200">${matTxt}</strong> en <strong class="text-cyan-300">${periodoTxt}</strong>:</span>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pb-1">
+                    <span>Mostrando <strong class="text-amber-400 font-bold">${resultados.length}</strong> clientes que compraron <strong class="text-slate-200">${matTxt}</strong> ${selCategorias.length > 1 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 font-bold">${modoMatch === 'all' ? 'Todas' : 'Cualquiera'}</span>` : ''} en <strong class="text-cyan-300">${periodoTxt}</strong>:</span>
                     <span class="text-[11px] text-slate-500 font-mono">Ordenados por volumen de pedidos</span>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[460px] overflow-y-auto pr-1">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[500px] overflow-y-auto pr-1">
             `;
 
             resultados.forEach((c, idx) => {
                 const sucsArray = Array.from(c.sucursalesSet);
-                let sucsBadges = sucsArray.map(s => getBadgeSucursalHTML(s)).join(' ');
+                const sucsBadges = sucsArray.map(s => getBadgeSucursalHTML(s)).join(' ');
+
+                const catsMostrar = c.categoriasCoincidentesSet.size > 0
+                    ? Array.from(c.categoriasCoincidentesSet)
+                    : Array.from(c.materialesSet).slice(0, 4);
+                const catsBadges = catsMostrar.map(cat => {
+                    const esPet = esCategoriaDeGrupoPetreos(cat);
+                    return `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${esPet ? 'bg-yellow-500/15 text-yellow-300 border-yellow-500/35' : 'bg-amber-500/10 text-amber-300 border-amber-500/30'}">${cat}</span>`;
+                }).join(' ');
+
+                const prodsPreview = (c.topProductosJson && c.topProductosJson.length > 0)
+                    ? `<div class="mt-1.5 text-[10px] text-slate-300 bg-slate-900/80 border border-slate-800 rounded-lg px-2 py-1.5 space-y-0.5">
+                        <span class="text-[9px] uppercase font-bold text-cyan-400 block"><i class="fa-solid fa-file-code mr-1"></i>Productos exactos (JSON) llevados:</span>
+                        ${c.topProductosJson.slice(0, 3).map(p => `<div class="flex items-center justify-between gap-2"><span class="truncate text-slate-200">• ${p.nombre}</span><span class="shrink-0 font-mono text-emerald-400 font-bold">x${Number(p.cantidad.toFixed(2))} ($${p.monto.toFixed(2)})</span></div>`).join('')}
+                        ${c.topProductosJson.length > 3 ? `<div class="text-[9px] text-slate-400 italic">+${c.topProductosJson.length - 3} producto(s) más en su Expediente 360°</div>` : ''}
+                       </div>`
+                    : '';
 
                 const cleanTel = c.telefono ? limpiarTelefonoWhatsApp(c.telefono) : '';
                 const btnWhatsApp = cleanTel ? `
@@ -20293,7 +21095,7 @@
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <span class="font-mono text-xs font-bold text-slate-500">#${idx + 1}</span>
-                                        <button onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" title="Ver Ficha y Expediente Completo" class="font-bold text-sm text-slate-100 hover:text-cyan-400 transition-colors cursor-pointer text-left truncate max-w-[210px] sm:max-w-[260px]">
+                                        <button onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" title="Ver Expediente y Radiografía 360° Completa" class="font-bold text-sm text-slate-100 hover:text-cyan-400 transition-colors cursor-pointer text-left truncate max-w-[210px] sm:max-w-[260px]">
                                             ${c.nombre}
                                         </button>
                                         <span class="text-xs text-amber-400 font-bold">${c.estrellasTxt}</span>
@@ -20312,17 +21114,19 @@
                                 </div>
                             </div>
 
-                            <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 flex-wrap text-xs">
+                            <div class="mt-2 pt-2 border-t border-slate-800/80 space-y-1.5 text-xs">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="text-[10px] text-slate-500 uppercase font-semibold">Sucursal:</span>
                                     ${sucsBadges || '<span class="text-slate-500 italic text-[11px]">FG MATRIZ</span>'}
                                 </div>
+                                ${catsBadges ? `<div class="flex items-center gap-1 flex-wrap"><span class="text-[10px] text-slate-500 uppercase font-semibold">Categorías:</span> ${catsBadges}</div>` : ''}
+                                ${prodsPreview}
                             </div>
                         </div>
 
                         <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                            <button onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" title="Ver Ficha y Expediente del Cliente" class="px-2.5 py-1.5 bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 hover:text-cyan-200 border border-cyan-500/30 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer">
-                                <i class="fa-solid fa-folder-open text-xs"></i> <span>Ficha de Cliente</span>
+                            <button onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" title="Abrir Expediente con Información 360° Completa" class="px-2.5 py-1.5 bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 hover:text-cyan-200 border border-cyan-500/30 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-folder-open text-xs"></i> <span>Expediente 360°</span>
                             </button>
                             <div class="flex items-center gap-1.5">
                                 <button onclick="irASeguimientoCliente('${encodeURIComponent(c.nombre)}')" title="Gestionar seguimiento comercial" class="px-2 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1 cursor-pointer">
@@ -20574,7 +21378,9 @@
                     const prodsEnFactura = new Set();
 
                     itemsJson.forEach(it => {
-                        const catItem = (categorizarMateriales(it.descripcion)[0]) || 'Ferretería / Varios';
+                        const catItem = (typeof categorizarItemJson === 'function')
+                            ? categorizarItemJson(it.descripcion, it.codigo)
+                            : ((categorizarMateriales(it.descripcion)[0]) || 'Ferretería General / Varios');
                         const prodKey = normalizarTextoClave(it.descripcion);
                         if (!prodKey) return;
 
@@ -20584,6 +21390,7 @@
                                 nombre: it.descripcion,
                                 codigo: it.codigo || '',
                                 categoria: catItem,
+                                esPetreo: (typeof esCategoriaDeGrupoPetreos === 'function') ? esCategoriaDeGrupoPetreos(catItem) : false,
                                 cantidadTotal: 0,
                                 montoTotal: 0,
                                 pedidosCount: 0,
@@ -20648,12 +21455,20 @@
                             }
                         }
 
-                        const cObj = asegurarCat(catItem);
-                        cObj.unidadesTotal += it.cantidad;
-                        cObj.montoTotal += it.monto;
-                        cObj.productosSet.add(it.descripcion);
-                        if (cliClave) cObj.clientesSet.add(cliClave);
-                        catsEnFactura.add(catItem);
+                        // Registrar en la categoría específica y asociar al grupo padre "Pétreos" si aplica
+                        const catsAsociadas = (typeof obtenerGruposYSubcategoriasAsociadas === 'function')
+                            ? obtenerGruposYSubcategoriasAsociadas(catItem)
+                            : [catItem];
+                        catsAsociadas.forEach(cNom => {
+                            const cObj = asegurarCat(cNom);
+                            if (cNom === GRUPO_PETREOS_NOMBRE) cObj.esGrupoPadre = true;
+                            if (typeof esSubcategoriaPetreos === 'function' && esSubcategoriaPetreos(cNom)) cObj.grupoPadre = GRUPO_PETREOS_NOMBRE;
+                            cObj.unidadesTotal += it.cantidad;
+                            cObj.montoTotal += it.monto;
+                            cObj.productosSet.add(it.descripcion);
+                            if (cliClave) cObj.clientesSet.add(cliClave);
+                            catsEnFactura.add(cNom);
+                        });
                     });
 
                     catsEnFactura.forEach(catNom => {
@@ -20663,13 +21478,18 @@
                     });
                 } else {
                     const combo = `${r.categoriaMaterial || ''} ${r.descripcion || ''} ${r.cantidadMercaderia || ''} ${r.tipoViaje || ''}`;
-                    const cats = (r.categorias && r.categorias.length > 0 && !r.categorias.includes('Carga General'))
-                        ? r.categorias
+                    const catsRaw = (r.categorias && r.categorias.length > 0 && !r.categorias.includes('Carga General'))
+                        ? r.categorias.map(c => normalizarNombreCategoria(c))
                         : categorizarMateriales(combo);
-                    const montoRep = cats.length > 0 ? ((Number(r.monto) || 0) / cats.length) : 0;
+                    const catsSet = new Set();
+                    catsRaw.forEach(cn => obtenerGruposYSubcategoriasAsociadas(cn).forEach(gc => catsSet.add(gc)));
+                    const catsSinGrupoPadre = Array.from(catsSet).filter(c => !(c === GRUPO_PETREOS_NOMBRE && Array.from(catsSet).some(x => esSubcategoriaPetreos(x))));
+                    const montoRep = catsSinGrupoPadre.length > 0 ? ((Number(r.monto) || 0) / catsSinGrupoPadre.length) : 0;
 
-                    cats.forEach(catNom => {
+                    catsSet.forEach(catNom => {
                         const cObj = asegurarCat(catNom);
+                        if (catNom === GRUPO_PETREOS_NOMBRE) cObj.esGrupoPadre = true;
+                        if (esSubcategoriaPetreos(catNom)) cObj.grupoPadre = GRUPO_PETREOS_NOMBRE;
                         cObj.pedidosCount++;
                         cObj.montoTotal += montoRep;
                         if (cliClave) cObj.clientesSet.add(cliClave);
@@ -20721,19 +21541,25 @@
 
         function obtenerIconoCategoriaMaterial(cat) {
             const c = String(cat || '');
+            if (c.includes('Pétreo') || c.includes('Arena') || c.includes('Grava') || c.includes('Polvillo') || c.includes('Piedra')) return 'fa-mountain';
             if (c.includes('Cemento')) return 'fa-trowel';
             if (c.includes('Hierro')) return 'fa-bars';
             if (c.includes('Lámina')) return 'fa-layer-group';
             if (c.includes('Madera')) return 'fa-tree';
-            if (c.includes('Arena') || c.includes('Grava')) return 'fa-mountain';
             if (c.includes('Bloque')) return 'fa-cubes';
             if (c.includes('Tornill') || c.includes('Clavo')) return 'fa-screwdriver';
             if (c.includes('Cerraj') || c.includes('Bisagra')) return 'fa-lock';
-            if (c.includes('Disco') || c.includes('Corte')) return 'fa-compact-disc';
-            if (c.includes('Fontanería')) return 'fa-faucet';
+            if (c.includes('Disco') || c.includes('Corte') || c.includes('Soldadura')) return 'fa-compact-disc';
+            if (c.includes('Fontanería') || c.includes('PVC')) return 'fa-faucet';
             if (c.includes('Pintura')) return 'fa-paint-roller';
             if (c.includes('Eléctric')) return 'fa-bolt';
-            if (c.includes('Pegamento')) return 'fa-fill-drip';
+            if (c.includes('Pegamento') || c.includes('Repello')) return 'fa-fill-drip';
+            if (c.includes('Pisos') || c.includes('Cerámica')) return 'fa-border-all';
+            if (c.includes('Tabla Roca') || c.includes('Drywall')) return 'fa-table-columns';
+            if (c.includes('Seguridad') || c.includes('EPP')) return 'fa-helmet-safety';
+            if (c.includes('Jardinería') || c.includes('Cerco') || c.includes('Malla')) return 'fa-seedling';
+            if (c.includes('Plástico') || c.includes('Lona')) return 'fa-sheet-plastic';
+            if (c.includes('Puerta') || c.includes('Ventana')) return 'fa-door-open';
             if (c.includes('Herramient')) return 'fa-screwdriver-wrench';
             return 'fa-cube';
         }
@@ -20749,7 +21575,7 @@
             if (_estudioDemandaVistaActual === 'productos') {
                 let prods = _estudioDemandaCache.productosSorted || [];
                 if (catFiltro !== 'todas') {
-                    prods = prods.filter(p => p.categoria === catFiltro);
+                    prods = prods.filter(p => p.categoria === catFiltro || (catFiltro === GRUPO_PETREOS_NOMBRE && typeof esCategoriaDeGrupoPetreos === 'function' && esCategoriaDeGrupoPetreos(p.categoria)));
                 }
                 if (q) {
                     prods = prods.filter(p =>
@@ -22005,22 +22831,9 @@
                 }
             }
 
-            // Sincronizar dinámicamente opciones del selector de productos/materiales superior
-            const selFiltroMat = document.getElementById('filtroMatSelectMaterial');
-            if (selFiltroMat) {
-                const currentVal = selFiltroMat.value || 'Cemento';
-                const optsExistentes = Array.from(selFiltroMat.options).map(o => o.value);
-                materialesSorted.forEach(m => {
-                    if (!optsExistentes.includes(m)) {
-                        const opt = document.createElement('option');
-                        opt.value = m;
-                        opt.textContent = `📦 ${m}`;
-                        selFiltroMat.appendChild(opt);
-                    }
-                });
-                if (materialesSorted.includes(currentVal)) {
-                    selFiltroMat.value = currentVal;
-                }
+            // Sincronizar dinámicamente el selector múltiple de categorías (JSON + Pétreos)
+            if (typeof renderSelectorCategoriasDemanda === 'function') {
+                renderSelectorCategoriasDemanda();
             }
 
             // 3. Tasa de Fidelización (Clientes con 2 o más pedidos)
@@ -22511,6 +23324,10 @@
             const mensualMap = {};
             const productosMap = {};
             const categoriasMap = {};
+            const categoriasGastoMap = {};
+            const sinJsonCompras = [];
+            let totalGastadoJson = 0;
+            let totalUnidadesJson = 0;
             const fechasValidas = [];
             const montosDocs = [];
             const historialCompras = [];
@@ -22579,33 +23396,101 @@
                     // Extraer productos exactos de JSON DTE (sin duplicar multiviajes)
                     const itemsJson = (typeof extraerItemsJsonDeRegistro === 'function') ? extraerItemsJsonDeRegistro(r) : [];
                     if (itemsJson.length > 0) {
+                        const catsDocSet = new Set();
                         itemsJson.forEach(it => {
                             const pNom = String(it.descripcion || '').trim();
                             if (!pNom) return;
                             const pKey = normalizarTextoClave(pNom);
+                            const catItem = (typeof categorizarItemJson === 'function')
+                                ? categorizarItemJson(pNom, it.codigo)
+                                : ((categorizarMateriales(pNom)[0]) || 'Ferretería General / Varios');
+                            const cantIt = Number(it.cantidad) || 0;
+                            const montoIt = Number(it.monto) || 0;
+                            const precioIt = Number(it.precioConIva) || (cantIt > 0 ? (montoIt / cantIt) : 0);
+                            const factIt = it.factura || r.factura || 'S/N';
+
                             if (!productosMap[pKey]) {
                                 productosMap[pKey] = {
                                     key: pKey,
                                     codigo: it.codigo || '',
                                     nombre: pNom,
+                                    categoria: catItem,
+                                    esPetreo: typeof esCategoriaDeGrupoPetreos === 'function' ? esCategoriaDeGrupoPetreos(catItem) : false,
                                     cantidadTotal: 0,
                                     montoTotal: 0,
                                     ultimoPrecioConIva: 0,
+                                    precioMinConIva: Infinity,
+                                    precioMaxConIva: 0,
+                                    precioPromConIva: 0,
                                     vecesComprado: 0,
+                                    facturasSet: new Set(),
+                                    facturasDetalle: [],
                                     ultimoTs: 0,
                                     ultimaFechaStr: fechaStr
                                 };
                             }
                             const pm = productosMap[pKey];
-                            pm.cantidadTotal += (Number(it.cantidad) || 0);
-                            pm.montoTotal += (Number(it.monto) || 0);
+                            pm.cantidadTotal += cantIt;
+                            pm.montoTotal += montoIt;
                             pm.vecesComprado++;
-                            if (ts >= pm.ultimoTs) {
-                                pm.ultimoTs = ts;
-                                pm.ultimaFechaStr = fechaStr;
-                                if (Number(it.precioConIva) > 0) pm.ultimoPrecioConIva = Number(it.precioConIva);
+                            pm.facturasSet.add(factIt);
+                            pm.facturasDetalle.push({
+                                fecha: it.fechaStr || fechaStr,
+                                ts: it.timestamp || ts,
+                                factura: factIt,
+                                sucursal: orig,
+                                cantidad: cantIt,
+                                precioConIva: precioIt,
+                                monto: montoIt,
+                                tipoDte: it.tipoDte || (esCcf ? '03' : '01')
+                            });
+                            if (precioIt > 0) {
+                                if (precioIt < pm.precioMinConIva) pm.precioMinConIva = precioIt;
+                                if (precioIt > pm.precioMaxConIva) pm.precioMaxConIva = precioIt;
+                            }
+                            if ((it.timestamp || ts) >= pm.ultimoTs) {
+                                pm.ultimoTs = (it.timestamp || ts);
+                                pm.ultimaFechaStr = it.fechaStr || fechaStr;
+                                if (precioIt > 0) pm.ultimoPrecioConIva = precioIt;
                             }
                             if (!pm.codigo && it.codigo) pm.codigo = it.codigo;
+
+                            totalGastadoJson += montoIt;
+                            totalUnidadesJson += cantIt;
+
+                            // Acumular gasto y unidades por categoría (incluye grupo padre Pétreos)
+                            const catsAsoc = typeof obtenerGruposYSubcategoriasAsociadas === 'function'
+                                ? obtenerGruposYSubcategoriasAsociadas(catItem)
+                                : [catItem];
+                            catsAsoc.forEach(cNom => {
+                                if (!categoriasGastoMap[cNom]) {
+                                    categoriasGastoMap[cNom] = { nombre: cNom, monto: 0, unidades: 0, productosSet: new Set(), count: 0, esGrupoPadre: cNom === GRUPO_PETREOS_NOMBRE, esSubPetreo: typeof esSubcategoriaPetreos === 'function' ? esSubcategoriaPetreos(cNom) : false };
+                                }
+                                categoriasGastoMap[cNom].monto += montoIt;
+                                categoriasGastoMap[cNom].unidades += cantIt;
+                                categoriasGastoMap[cNom].productosSet.add(pNom);
+                                catsDocSet.add(cNom);
+                            });
+                        });
+                        catsDocSet.forEach(cNom => {
+                            if (categoriasGastoMap[cNom]) categoriasGastoMap[cNom].count++;
+                            categoriasMap[cNom] = (categoriasMap[cNom] || 0) + 1;
+                        });
+                    } else {
+                        sinJsonCompras.push({
+                            factura: r.factura || 'S/N',
+                            fechaStr,
+                            ts,
+                            origen: orig,
+                            descripcion: r.descripcion || 'Sin descripción',
+                            cantidadMercaderia: r.cantidadMercaderia || '',
+                            monto: montoRealDoc
+                        });
+                        const comboMatDoc = `${r.categoriaMaterial || ''} ${r.descripcion || ''} ${r.cantidadMercaderia || ''} ${r.tipoViaje || ''}`;
+                        const catsDoc = (typeof categorizarMateriales === 'function') ? categorizarMateriales(comboMatDoc) : [];
+                        catsDoc.forEach(cat => {
+                            const cNorm = typeof normalizarNombreCategoria === 'function' ? normalizarNombreCategoria(cat) : cat;
+                            categoriasMap[cNorm] = (categoriasMap[cNorm] || 0) + 1;
                         });
                     }
                 }
@@ -22614,13 +23499,6 @@
                     const ymKey = `${fObj.getFullYear()}-${String(fObj.getMonth() + 1).padStart(2, '0')}`;
                     if (mensualMap[ymKey]) mensualMap[ymKey].viajes++;
                 }
-
-                // Categorías de material por descripción
-                const comboMat = `${r.descripcion || ''} ${r.cantidadMercaderia || ''} ${r.tipoViaje || ''}`;
-                const cats = (typeof categorizarMateriales === 'function') ? categorizarMateriales(comboMat) : [];
-                cats.forEach(cat => {
-                    categoriasMap[cat] = (categoriasMap[cat] || 0) + 1;
-                });
 
                 historialCompras.push({
                     reg: r,
@@ -22658,8 +23536,32 @@
             const destinosArr = Object.values(destinosMap).sort((a, b) => b.count - a.count).slice(0, 6);
             const conductoresArr = Object.values(conductoresMap).sort((a, b) => b.count - a.count).slice(0, 5);
             const mensualArr = Object.values(mensualMap).sort((a, b) => a.key.localeCompare(b.key)).slice(-12);
-            const productosArr = Object.values(productosMap).sort((a, b) => (b.montoTotal - a.montoTotal) || (b.cantidadTotal - a.cantidadTotal));
+            const totalGastadoJsonFix = +totalGastadoJson.toFixed(2);
+            const totalUnidadesJsonFix = +totalUnidadesJson.toFixed(2);
+            const productosArr = Object.values(productosMap).map(p => {
+                p.montoTotal = +p.montoTotal.toFixed(2);
+                p.cantidadTotal = +p.cantidadTotal.toFixed(2);
+                p.precioPromConIva = p.cantidadTotal > 0 ? +(p.montoTotal / p.cantidadTotal).toFixed(2) : (p.ultimoPrecioConIva || 0);
+                if (p.precioMinConIva === Infinity) p.precioMinConIva = p.ultimoPrecioConIva || p.precioPromConIva || 0;
+                p.pctGastoJson = totalGastadoJsonFix > 0 ? +((p.montoTotal / totalGastadoJsonFix) * 100).toFixed(1) : 0;
+                p.facturasUnicasCount = p.facturasSet ? p.facturasSet.size : p.vecesComprado;
+                p.facturasDetalle.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                return p;
+            }).sort((a, b) => (b.montoTotal - a.montoTotal) || (b.cantidadTotal - a.cantidadTotal));
+
+            const categoriasGastoArr = Object.values(categoriasGastoMap).map(c => ({
+                nombre: c.nombre,
+                monto: +c.monto.toFixed(2),
+                unidades: +c.unidades.toFixed(2),
+                productosCount: c.productosSet ? c.productosSet.size : 0,
+                count: c.count || 0,
+                esGrupoPadre: !!c.esGrupoPadre,
+                esSubPetreo: !!c.esSubPetreo,
+                pct: totalGastadoJsonFix > 0 ? +((c.monto / totalGastadoJsonFix) * 100).toFixed(1) : 0
+            })).sort((a, b) => (b.monto - a.monto) || (b.count - a.count));
+
             const categoriasArr = Object.keys(categoriasMap).map(k => ({ nombre: k, count: categoriasMap[k] })).sort((a, b) => b.count - a.count);
+            sinJsonCompras.sort((a, b) => (b.ts || 0) - (a.ts || 0));
 
             // Frecuencia de compra, antigüedad y predicción de ciclo
             fechasValidas.sort((a, b) => a.ts - b.ts);
@@ -22767,6 +23669,10 @@
                 conductoresArr,
                 mensualArr,
                 productosArr,
+                totalGastadoJson: totalGastadoJsonFix,
+                totalUnidadesJson: totalUnidadesJsonFix,
+                categoriasGastoArr,
+                sinJsonCompras,
                 categoriasArr,
                 historialCompras
             };
@@ -22861,36 +23767,267 @@
             }
         }
 
-        function renderEstadisticaExhaustivaCliente(normNom) {
-            const cont = document.getElementById('estudioCliente360Contenido');
-            if (!cont) return;
+        const _cacheReportes360PorScope = {};
 
-            const clientes = (_estudioClientesCache360 && _estudioClientesCache360.length > 0)
-                ? _estudioClientesCache360
-                : calcularMetricasCompletasClientes();
-            const cliObj = clientes.find(c => c.normNom === normNom);
-            if (!cliObj) {
-                cont.innerHTML = '<div class="py-8 text-center text-slate-500 text-xs italic">Seleccione un cliente para cargar su estadística exhaustiva 360°.</div>';
+        function construirHtmlPanelProductosJson360(rep, scopeId) {
+            _cacheReportes360PorScope[scopeId] = rep;
+            const prods = Array.isArray(rep.productosArr) ? rep.productosArr : [];
+            const catsGasto = Array.isArray(rep.categoriasGastoArr) ? rep.categoriasGastoArr : [];
+            const sinJson = Array.isArray(rep.sinJsonCompras) ? rep.sinJsonCompras : [];
+
+            if (prods.length === 0) {
+                const catsFallback = (rep.categoriasArr && rep.categoriasArr.length > 0)
+                    ? `<div class="flex flex-wrap gap-1.5 mt-2">${rep.categoriasArr.map(cat => `<span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-bold">${cat.nombre} <span class="text-slate-300 font-mono">(${cat.count})</span></span>`).join('')}</div>`
+                    : '';
+                const sinJsonHtml = sinJson.length > 0
+                    ? `<div class="mt-3 pt-2.5 border-t border-slate-800 space-y-1.5">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Facturas/Envíos sin archivo JSON vinculado aún (${sinJson.length}):</span>
+                        <div class="max-h-[160px] overflow-y-auto space-y-1 pr-1">
+                            ${sinJson.slice(0, 15).map(sj => `<div class="flex items-center justify-between gap-2 text-[11px] bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-1.5"><div class="min-w-0"><button type="button" onclick="abrirModalPrevisualizarFactura('${encodeURIComponent(sj.factura)}')" class="font-mono font-bold text-accentBlue hover:underline cursor-pointer">${sj.factura}</button> <span class="text-slate-400">(${sj.fechaStr})</span> <span class="text-slate-300 truncate block">${sj.descripcion}</span></div><span class="font-mono font-bold text-emerald-400 shrink-0">$${(sj.monto || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>`).join('')}
+                        </div>
+                       </div>`
+                    : '';
+                return `
+                    <div class="bg-slate-950/75 border border-amber-500/30 rounded-2xl p-4 space-y-2">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <h6 class="font-bold text-xs uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                                <i class="fa-solid fa-boxes-stacked"></i> Productos Exactos Comprados (JSON) — Detalle de Gasto
+                            </h6>
+                            <span class="text-[10px] font-mono text-slate-400">0 productos JSON</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Aún no hay archivos JSON (DTE) vinculados a las facturas de este cliente. Al vincular el JSON desde Drive o al crear la factura, aquí aparecerá el detalle exacto de cada producto llevado y cuánto gastó en cada uno.</p>
+                        ${catsFallback}
+                        ${sinJsonHtml}
+                    </div>
+                `;
+            }
+
+            const catsUnicasSelect = [...new Set(catsGasto.map(c => c.nombre))];
+            const catsGastoBadgesHtml = catsGasto.length > 0
+                ? `<div class="space-y-1.5">
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block"><i class="fa-solid fa-tags text-amber-400 mr-1"></i>Gasto exacto por Categoría (toque una categoría para filtrar los productos abajo):</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="filtrarCatProdJson360Scope('${scopeId}', 'todas')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer transition-all">
+                            Todas (${prods.length} prod.)
+                        </button>
+                        ${catsGasto.map(cg => {
+                            const esPet = cg.esGrupoPadre || cg.esSubPetreo;
+                            return `
+                                <button type="button" onclick="filtrarCatProdJson360Scope('${scopeId}', '${encodeURIComponent(cg.nombre)}')" title="Filtrar productos de ${cg.nombre}" class="px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer transition-all inline-flex items-center gap-1.5 border ${cg.esGrupoPadre ? 'bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-200 border-yellow-400/50' : (esPet ? 'bg-yellow-950/40 hover:bg-yellow-900/50 text-yellow-300 border-yellow-500/30' : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border-amber-500/30')}">
+                                    <i class="fa-solid ${obtenerIconoCategoriaMaterial(cg.nombre)} text-[10px]"></i>
+                                    <span>${cg.nombre}</span>
+                                    <span class="font-mono text-emerald-300 font-black">$${cg.monto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                    <span class="text-[9px] text-slate-300 font-mono">(${cg.pct}%)</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                   </div>`
+                : '';
+
+            const sinJsonNotice = sinJson.length > 0
+                ? `<details class="pt-2 border-t border-slate-800/80 text-xs">
+                    <summary class="cursor-pointer text-[11px] text-slate-400 hover:text-amber-300 font-semibold select-none">
+                        <i class="fa-solid fa-circle-info text-amber-400 mr-1"></i> ${sinJson.length} documento${sinJson.length === 1 ? '' : 's'} adicional${sinJson.length === 1 ? '' : 'es'} sin archivo JSON vinculado (clic para ver)
+                    </summary>
+                    <div class="mt-2 max-h-[140px] overflow-y-auto space-y-1 pr-1">
+                        ${sinJson.map(sj => `<div class="flex items-center justify-between gap-2 text-[11px] bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-1"><div class="min-w-0"><button type="button" onclick="abrirModalPrevisualizarFactura('${encodeURIComponent(sj.factura)}')" class="font-mono font-bold text-accentBlue hover:underline cursor-pointer">${sj.factura}</button> <span class="text-slate-500">(${sj.fechaStr})</span> — <span class="text-slate-300">${sj.descripcion}</span></div><span class="font-mono font-bold text-slate-300 shrink-0">$${(sj.monto || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>`).join('')}
+                    </div>
+                   </details>`
+                : '';
+
+            return `
+                <div class="bg-slate-950/80 border border-amber-500/35 rounded-2xl p-4 space-y-3 shadow-lg">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                        <div>
+                            <h6 class="font-black text-xs sm:text-sm uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                                <i class="fa-solid fa-boxes-stacked"></i> Productos Exactos Comprados (JSON) — Detalle de lo Llevado y Gastado
+                            </h6>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Listado exacto extraído de los archivos JSON DTE del cliente. Toque <strong class="text-cyan-300">"Ver facturas"</strong> en cualquier producto para ver cada compra individual.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0 text-[11px]">
+                            <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold font-mono">${prods.length} prod. exactos</span>
+                            <span class="px-2.5 py-1 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold font-mono">${Number((rep.totalUnidadesJson || 0).toFixed(2)).toLocaleString('en-US')} uds. llevadas</span>
+                            <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-black font-mono">$${(rep.totalGastadoJson || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} en JSON</span>
+                        </div>
+                    </div>
+
+                    ${catsGastoBadgesHtml}
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div class="relative">
+                            <input type="text" id="${scopeId}_prodJsonSearch" oninput="renderTablaProductosJson360Scope('${scopeId}')" placeholder="Buscar producto exacto o código..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-500"><i class="fa-solid fa-magnifying-glass text-xs"></i></span>
+                        </div>
+                        <select id="${scopeId}_prodJsonCatFilter" onchange="renderTablaProductosJson360Scope('${scopeId}')" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 font-semibold focus:outline-none focus:border-amber-400 cursor-pointer">
+                            <option value="todas">Todas las Categorías (${prods.length})</option>
+                            ${catsUnicasSelect.map(cn => `<option value="${cn}">${cn}</option>`).join('')}
+                        </select>
+                        <select id="${scopeId}_prodJsonSort" onchange="renderTablaProductosJson360Scope('${scopeId}')" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 font-semibold focus:outline-none focus:border-amber-400 cursor-pointer">
+                            <option value="monto_desc">💰 Mayor Gasto Total ($)</option>
+                            <option value="cant_desc">📦 Mayor Cantidad Llevada</option>
+                            <option value="veces_desc">🔁 Más Veces Comprado</option>
+                            <option value="reciente_desc">🕒 Compra Más Reciente</option>
+                        </select>
+                    </div>
+
+                    <div id="${scopeId}_prodJsonTableWrap" class="max-h-[380px] overflow-y-auto overflow-x-auto border border-slate-800 rounded-xl">
+                        <!-- Llenado por renderTablaProductosJson360Scope('${scopeId}') -->
+                    </div>
+
+                    ${sinJsonNotice}
+                </div>
+            `;
+        }
+
+        function filtrarCatProdJson360Scope(scopeId, catEncoded) {
+            const cat = decodeURIComponent(catEncoded || 'todas');
+            const sel = document.getElementById(`${scopeId}_prodJsonCatFilter`);
+            if (sel) sel.value = cat;
+            renderTablaProductosJson360Scope(scopeId);
+        }
+
+        function toggleDetalleFacturasProdJson360(scopeId, rowIdx) {
+            const detRow = document.getElementById(`${scopeId}_prodJsonDetRow_${rowIdx}`);
+            if (detRow) detRow.classList.toggle('hidden');
+        }
+
+        function renderTablaProductosJson360Scope(scopeId) {
+            const wrap = document.getElementById(`${scopeId}_prodJsonTableWrap`);
+            const rep = _cacheReportes360PorScope[scopeId];
+            if (!wrap || !rep) return;
+
+            const q = String(document.getElementById(`${scopeId}_prodJsonSearch`)?.value || '').trim().toLowerCase();
+            const catF = document.getElementById(`${scopeId}_prodJsonCatFilter`)?.value || 'todas';
+            const sortF = document.getElementById(`${scopeId}_prodJsonSort`)?.value || 'monto_desc';
+
+            let lista = [...(rep.productosArr || [])];
+            if (catF && catF !== 'todas') {
+                lista = lista.filter(p => p.categoria === catF || (catF === GRUPO_PETREOS_NOMBRE && esCategoriaDeGrupoPetreos(p.categoria)));
+            }
+            if (q) {
+                lista = lista.filter(p => `${p.nombre} ${p.codigo || ''} ${p.categoria || ''}`.toLowerCase().includes(q));
+            }
+
+            lista.sort((a, b) => {
+                if (sortF === 'cant_desc') return (b.cantidadTotal - a.cantidadTotal) || (b.montoTotal - a.montoTotal);
+                if (sortF === 'veces_desc') return (b.facturasUnicasCount - a.facturasUnicasCount) || (b.montoTotal - a.montoTotal);
+                if (sortF === 'reciente_desc') return (b.ultimoTs - a.ultimoTs) || (b.montoTotal - a.montoTotal);
+                return (b.montoTotal - a.montoTotal) || (b.cantidadTotal - a.cantidadTotal);
+            });
+
+            if (lista.length === 0) {
+                wrap.innerHTML = '<div class="py-6 text-center text-xs text-slate-500 italic">No se encontraron productos JSON con ese filtro.</div>';
                 return;
             }
 
-            _cliente360SeleccionadoNorm = normNom;
-            const totalEmp = _estudioTotalVentasEmpresaCache || sumarMontoFacturadoUnico(registrosGlobales.filter(r => esViajeComercialEstudio(r)));
-            const rep = calcularEstadisticaExhaustivaCliente(cliObj, totalEmp);
-            _cliente360ReporteActual = rep;
+            const totalFiltradoMonto = lista.reduce((s, p) => s + (p.montoTotal || 0), 0);
+            const totalFiltradoUds = lista.reduce((s, p) => s + (p.cantidadTotal || 0), 0);
 
-            const escNom = encodeURIComponent(cliObj.nombre || '');
-            const cleanTel = cliObj.telefono ? limpiarTelefonoWhatsApp(cliObj.telefono) : '';
+            const rowsHtml = lista.map((p, idx) => {
+                const cantFmt = Number.isInteger(p.cantidadTotal) ? p.cantidadTotal.toLocaleString('en-US') : p.cantidadTotal.toLocaleString('en-US', { maximumFractionDigits: 2 });
+                const pctBar = Math.max(3, Math.min(100, Math.round(p.pctGastoJson || 0)));
+                const esPet = p.esPetreo || esCategoriaDeGrupoPetreos(p.categoria);
+                const subRows = (p.facturasDetalle || []).map(fd => `
+                    <tr class="border-t border-slate-800/60 hover:bg-slate-900/80">
+                        <td class="py-1 px-2 font-mono text-[10px] text-slate-300 whitespace-nowrap">${fd.fecha}</td>
+                        <td class="py-1 px-2">
+                            <button type="button" onclick="abrirModalPrevisualizarFactura('${encodeURIComponent(fd.factura)}')" class="font-mono text-[10px] font-bold text-accentBlue hover:text-cyan-300 hover:underline cursor-pointer">${fd.factura}</button>
+                            <span class="ml-1 text-[9px] text-slate-500">${fd.sucursal}</span>
+                        </td>
+                        <td class="py-1 px-2 text-center font-mono text-[10px] text-cyan-300 font-bold">${Number(fd.cantidad.toFixed(2))}</td>
+                        <td class="py-1 px-2 text-right font-mono text-[10px] text-slate-300">$${fd.precioConIva.toFixed(2)}</td>
+                        <td class="py-1 px-2 text-right font-mono text-[10px] text-emerald-400 font-bold">$${fd.monto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    </tr>
+                `).join('');
 
-            // Badge de actividad
-            let actBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">Sin compras</span>';
-            if (cliObj.totalViajes > 0) {
-                if (cliObj.diasSinComprar <= 7) actBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✅ Activo (hace ${cliObj.diasSinComprar}d)</span>`;
-                else if (cliObj.diasSinComprar <= 14) actBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">⏱️ Hace ${cliObj.diasSinComprar} días</span>`;
-                else if (cliObj.diasSinComprar <= 30) actBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">⚠️ En Riesgo (${cliObj.diasSinComprar}d sin comprar)</span>`;
-                else actBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">🚨 Inactivo (${cliObj.diasSinComprar}d sin comprar)</span>`;
-            }
+                return `
+                    <tr class="hover:bg-slate-900/70 transition-colors">
+                        <td class="py-2 px-2 text-center font-mono text-[10px] text-slate-500">${idx + 1}</td>
+                        <td class="py-2 px-2 min-w-[210px]">
+                            <div class="font-bold text-xs text-slate-100 leading-snug">${p.nombre}</div>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${esPet ? 'bg-yellow-500/15 text-yellow-300 border-yellow-500/35' : 'bg-amber-500/10 text-amber-300 border-amber-500/30'}">
+                                    <i class="fa-solid ${obtenerIconoCategoriaMaterial(p.categoria)} mr-0.5"></i> ${p.categoria || 'General'}
+                                </span>
+                                ${p.codigo ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-slate-800 text-slate-400 border border-slate-700">${p.codigo}</span>` : ''}
+                                <span class="text-[10px] text-slate-500">Últ: ${p.ultimaFechaStr}</span>
+                            </div>
+                        </td>
+                        <td class="py-2 px-2 text-center">
+                            <span class="font-mono font-black text-xs text-cyan-300">${cantFmt}</span>
+                            <span class="block text-[9px] text-slate-500">llevadas</span>
+                        </td>
+                        <td class="py-2 px-2 text-right font-mono whitespace-nowrap">
+                            <div class="text-xs text-slate-200 font-bold">$${p.ultimoPrecioConIva.toFixed(2)}</div>
+                            <div class="text-[9px] text-slate-500">Prom: $${p.precioPromConIva.toFixed(2)}</div>
+                        </td>
+                        <td class="py-2 px-2 text-right font-mono min-w-[115px]">
+                            <div class="text-xs font-black text-emerald-400">$${p.montoTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                            <div class="flex items-center justify-end gap-1.5 mt-0.5">
+                                <div class="w-12 h-1 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-400 rounded-full" style="width:${pctBar}%"></div></div>
+                                <span class="text-[9px] text-slate-400">${p.pctGastoJson}%</span>
+                            </div>
+                        </td>
+                        <td class="py-2 px-2 text-center whitespace-nowrap">
+                            <button type="button" onclick="toggleDetalleFacturasProdJson360('${scopeId}', ${idx})" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/35 text-[10px] font-bold cursor-pointer transition-all">
+                                <i class="fa-solid fa-receipt mr-1"></i>Ver (${p.facturasDetalle.length})
+                            </button>
+                        </td>
+                    </tr>
+                    <tr id="${scopeId}_prodJsonDetRow_${idx}" class="hidden bg-slate-950/95">
+                        <td colspan="6" class="px-3 py-2">
+                            <div class="bg-slate-900/90 border border-cyan-500/30 rounded-xl p-2.5 space-y-1.5">
+                                <div class="flex items-center justify-between text-[10px] text-cyan-300 font-bold uppercase">
+                                    <span><i class="fa-solid fa-list-check mr-1"></i>Compras exactas de "${p.nombre}" (${p.facturasDetalle.length} reg.)</span>
+                                    <span class="font-mono text-slate-400">Mín: $${p.precioMinConIva.toFixed(2)} • Máx: $${p.precioMaxConIva.toFixed(2)}</span>
+                                </div>
+                                <table class="w-full text-left">
+                                    <thead class="text-[9px] uppercase text-slate-400 border-b border-slate-800">
+                                        <tr>
+                                            <th class="py-1 px-2">Fecha</th>
+                                            <th class="py-1 px-2">Factura / Sucursal</th>
+                                            <th class="py-1 px-2 text-center">Cant.</th>
+                                            <th class="py-1 px-2 text-right">Precio Unit.</th>
+                                            <th class="py-1 px-2 text-right">Gastado ($)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${subRows}</tbody>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
 
+            wrap.innerHTML = `
+                <table class="w-full text-left text-xs">
+                    <thead class="text-[10px] uppercase text-slate-400 border-b border-slate-800 sticky top-0 bg-slate-950 z-10">
+                        <tr>
+                            <th class="py-2 px-2 text-center w-8">#</th>
+                            <th class="py-2 px-2">Producto Exacto (JSON) &amp; Categoría</th>
+                            <th class="py-2 px-2 text-center">Cant. Llevada</th>
+                            <th class="py-2 px-2 text-right">P. Unit (c/IVA)</th>
+                            <th class="py-2 px-2 text-right">Total Gastado</th>
+                            <th class="py-2 px-2 text-center">Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/60">${rowsHtml}</tbody>
+                    <tfoot class="bg-slate-900/95 border-t border-amber-500/30 text-[11px] font-bold">
+                        <tr>
+                            <td colspan="2" class="py-2 px-2 text-slate-300">Subtotal mostrado (${lista.length} producto${lista.length === 1 ? '' : 's'}):</td>
+                            <td class="py-2 px-2 text-center font-mono text-cyan-300">${Number(totalFiltradoUds.toFixed(2)).toLocaleString('en-US')}</td>
+                            <td class="py-2 px-2"></td>
+                            <td class="py-2 px-2 text-right font-mono text-emerald-400 font-black">$${totalFiltradoMonto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            `;
+        }
+
+        function construirHtmlKpisYPaneles360Cliente(rep, scopeId, incluirHistorialCompacto = true) {
+            const cliObj = rep.cliente || {};
             const tendCls = rep.tendencia.direccion === 'up'
                 ? 'text-emerald-400'
                 : (rep.tendencia.direccion === 'down' ? 'text-rose-400' : 'text-slate-300');
@@ -22898,7 +24035,6 @@
                 ? 'fa-arrow-trend-up'
                 : (rep.tendencia.direccion === 'down' ? 'fa-arrow-trend-down' : 'fa-minus');
 
-            // Panel 1: Evolución Mensual
             const maxMontoMes = rep.mensualArr.length > 0 ? Math.max(...rep.mensualArr.map(m => m.monto), 1) : 1;
             const mensualHtml = rep.mensualArr.length > 0
                 ? rep.mensualArr.map(m => {
@@ -22917,7 +24053,6 @@
                 }).join('')
                 : '<p class="text-xs text-slate-500 italic py-4 text-center">Sin historial mensual registrado aún.</p>';
 
-            // Panel 2: Sucursales, Destinos y Conductores
             const sucHtml = rep.sucursalesArr.length > 0
                 ? rep.sucursalesArr.map(s => `
                     <div class="flex items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-xl px-2.5 py-2 text-xs">
@@ -22941,119 +24076,88 @@
                 ? rep.conductoresArr.map(d => `<span class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-300 inline-flex items-center gap-1"><i class="fa-solid fa-truck text-accentBlue text-[10px]"></i> ${d.conductor} ${d.camion ? `<span class="text-slate-500">(${d.camion})</span>` : ''} <strong class="text-emerald-400">×${d.count}</strong></span>`).join('')
                 : '<span class="text-xs text-slate-500 italic">Sin conductores asignados</span>';
 
-            // Panel 3: Productos Exactos JSON + Categorías
-            let prodsHtml = '';
-            if (rep.productosArr.length > 0) {
-                prodsHtml = `
-                    <div class="max-h-[260px] overflow-y-auto pr-1">
-                        <table class="w-full text-left text-xs">
-                            <thead class="text-[10px] uppercase text-slate-400 border-b border-slate-800 sticky top-0 bg-slate-950">
-                                <tr>
-                                    <th class="py-1.5 px-2">Producto (JSON)</th>
-                                    <th class="py-1.5 px-2 text-center">Cant.</th>
-                                    <th class="py-1.5 px-2 text-right">Últ. Precio</th>
-                                    <th class="py-1.5 px-2 text-right">Total ($)</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-800/60">
-                                ${rep.productosArr.slice(0, 25).map(p => `
-                                    <tr class="hover:bg-slate-900/60">
-                                        <td class="py-1.5 px-2">
-                                            <div class="font-semibold text-slate-200 leading-snug">${p.nombre}</div>
-                                            <div class="text-[10px] text-slate-500">${p.vecesComprado} compra${p.vecesComprado === 1 ? '' : 's'} • Últ: ${p.ultimaFechaStr}</div>
-                                        </td>
-                                        <td class="py-1.5 px-2 text-center font-mono text-cyan-300 font-bold">${Number(p.cantidadTotal.toFixed(2))}</td>
-                                        <td class="py-1.5 px-2 text-right font-mono text-slate-300">$${p.ultimoPrecioConIva.toFixed(2)}</td>
-                                        <td class="py-1.5 px-2 text-right font-mono font-bold text-emerald-400">$${p.montoTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            const prodsPanelHtml = construirHtmlPanelProductosJson360(rep, scopeId);
+
+            let historialPanelHtml = '';
+            if (incluirHistorialCompacto) {
+                const histOrdenado = [...rep.historialCompras].sort((a, b) => {
+                    if (_cliente360HistorialOrden === 'fecha_asc') {
+                        if (a.ts === 0 && b.ts > 0) return 1;
+                        if (b.ts === 0 && a.ts > 0) return -1;
+                        return a.ts - b.ts;
+                    }
+                    if (_cliente360HistorialOrden === 'monto_desc') {
+                        return (b.montoMostrado - a.montoMostrado) || (b.ts - a.ts);
+                    }
+                    return b.ts - a.ts;
+                });
+
+                const histHtml = histOrdenado.length > 0
+                    ? histOrdenado.map(h => {
+                        const escFact = encodeURIComponent(h.factura);
+                        const esCobrar = String(h.estadoFactura || '').toLowerCase().includes('cobrar');
+                        return `
+                            <tr class="hover:bg-slate-900/70">
+                                <td class="py-1.5 px-2 font-mono text-[11px] text-slate-300 whitespace-nowrap">${h.fechaStr}</td>
+                                <td class="py-1.5 px-2">
+                                    <button type="button" onclick="abrirModalPrevisualizarFactura('${escFact}')" class="font-mono font-bold text-accentBlue hover:text-cyan-300 hover:underline cursor-pointer text-left">
+                                        ${h.factura}
+                                    </button>
+                                    ${h.tieneJson ? '<span class="ml-1 text-[9px] px-1 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40 font-bold">JSON</span>' : ''}
+                                    ${h.esSecundario ? '<span class="ml-1 text-[9px] px-1 rounded bg-amber-950 text-amber-300 border border-amber-500/40">Multiviaje</span>' : ''}
+                                    <div class="text-[10px] text-slate-500">${h.origen}</div>
+                                </td>
+                                <td class="py-1.5 px-2 text-right font-mono text-[11px] text-cyan-400">$${h.transporte.toFixed(2)}</td>
+                                <td class="py-1.5 px-2 text-right font-mono font-bold ${h.esSecundario ? 'text-slate-500 line-through' : 'text-emerald-400'}">$${h.montoMostrado.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                                <td class="py-1.5 px-2 text-center whitespace-nowrap">
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${esCobrar ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${esCobrar ? 'Por Cobrar' : 'Cancelada'}</span>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('')
+                    : '<tr><td colspan="5" class="py-6 text-center text-slate-500 italic">Sin compras registradas.</td></tr>';
+
+                const notasCrm = Array.isArray(cliObj.historialNotas) ? cliObj.historialNotas.slice(0, 3) : [];
+                const notasHtml = notasCrm.length > 0
+                    ? `<div class="mt-3 pt-2.5 border-t border-slate-800 space-y-1">
+                        <span class="text-[10px] uppercase font-bold text-amber-400 block"><i class="fa-solid fa-note-sticky mr-1"></i>Notas CRM recientes (${cliObj.historialNotas.length}):</span>
+                        ${notasCrm.map(n => `<div class="text-[11px] text-slate-300 bg-slate-950/70 border border-slate-800 rounded-lg px-2 py-1"><strong class="text-amber-300">${n.tipo || 'Nota'}:</strong> ${n.texto || ''}</div>`).join('')}
+                       </div>`
+                    : '';
+
+                historialPanelHtml = `
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                            <h6 class="font-bold text-xs uppercase tracking-wider text-blue-400 flex items-center gap-2">
+                                <i class="fa-solid fa-file-invoice-dollar"></i> Historial de Compras (${histOrdenado.length})
+                            </h6>
+                            <select onchange="ordenarHistorialCliente360(this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 font-semibold cursor-pointer">
+                                <option value="fecha_desc" ${_cliente360HistorialOrden === 'fecha_desc' ? 'selected' : ''}>📅 Fecha: Mayor a Menor</option>
+                                <option value="fecha_asc" ${_cliente360HistorialOrden === 'fecha_asc' ? 'selected' : ''}>📅 Fecha: Menor a Mayor</option>
+                                <option value="monto_desc" ${_cliente360HistorialOrden === 'monto_desc' ? 'selected' : ''}>💰 Mayor Monto ($)</option>
+                            </select>
+                        </div>
+                        <div class="max-h-[260px] overflow-y-auto pr-1">
+                            <table class="w-full text-left text-xs">
+                                <thead class="text-[10px] uppercase text-slate-400 border-b border-slate-800 sticky top-0 bg-slate-950">
+                                    <tr>
+                                        <th class="py-1.5 px-2">Fecha</th>
+                                        <th class="py-1.5 px-2">Documento</th>
+                                        <th class="py-1.5 px-2 text-right">Flete</th>
+                                        <th class="py-1.5 px-2 text-right">Monto</th>
+                                        <th class="py-1.5 px-2 text-center">Pago</th>
                                     </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800/60">${histHtml}</tbody>
+                            </table>
+                        </div>
+                        ${notasHtml}
                     </div>
                 `;
-            } else if (rep.categoriasArr.length > 0) {
-                prodsHtml = `
-                    <p class="text-[11px] text-slate-400 mb-2">Aún no hay archivos JSON vinculados para este cliente; se muestran las categorías detectadas en sus envíos:</p>
-                    <div class="flex flex-wrap gap-1.5">
-                        ${rep.categoriasArr.map(cat => `<span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-bold">${cat.nombre} <span class="text-slate-300 font-mono">(${cat.count})</span></span>`).join('')}
-                    </div>
-                `;
-            } else {
-                prodsHtml = '<p class="text-xs text-slate-500 italic py-4 text-center">Sin productos ni categorías registradas aún.</p>';
             }
 
-            // Panel 4: Historial Completo Ordenable
-            const histOrdenado = [...rep.historialCompras].sort((a, b) => {
-                if (_cliente360HistorialOrden === 'fecha_asc') {
-                    if (a.ts === 0 && b.ts > 0) return 1;
-                    if (b.ts === 0 && a.ts > 0) return -1;
-                    return a.ts - b.ts;
-                }
-                if (_cliente360HistorialOrden === 'monto_desc') {
-                    return (b.montoMostrado - a.montoMostrado) || (b.ts - a.ts);
-                }
-                return b.ts - a.ts;
-            });
-
-            const histHtml = histOrdenado.length > 0
-                ? histOrdenado.map(h => {
-                    const escFact = encodeURIComponent(h.factura);
-                    const esCobrar = String(h.estadoFactura || '').toLowerCase().includes('cobrar');
-                    return `
-                        <tr class="hover:bg-slate-900/70">
-                            <td class="py-1.5 px-2 font-mono text-[11px] text-slate-300 whitespace-nowrap">${h.fechaStr}</td>
-                            <td class="py-1.5 px-2">
-                                <button type="button" onclick="abrirModalPrevisualizarFactura('${escFact}')" class="font-mono font-bold text-accentBlue hover:text-cyan-300 hover:underline cursor-pointer text-left">
-                                    ${h.factura}
-                                </button>
-                                ${h.tieneJson ? '<span class="ml-1 text-[9px] px-1 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40 font-bold">JSON</span>' : ''}
-                                ${h.esSecundario ? '<span class="ml-1 text-[9px] px-1 rounded bg-amber-950 text-amber-300 border border-amber-500/40">Multiviaje</span>' : ''}
-                                <div class="text-[10px] text-slate-500">${h.origen}</div>
-                            </td>
-                            <td class="py-1.5 px-2 text-right font-mono text-[11px] text-cyan-400">$${h.transporte.toFixed(2)}</td>
-                            <td class="py-1.5 px-2 text-right font-mono font-bold ${h.esSecundario ? 'text-slate-500 line-through' : 'text-emerald-400'}">$${h.montoMostrado.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                            <td class="py-1.5 px-2 text-center whitespace-nowrap">
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${esCobrar ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'}">${esCobrar ? 'Por Cobrar' : 'Cancelada'}</span>
-                            </td>
-                        </tr>
-                    `;
-                }).join('')
-                : '<tr><td colspan="5" class="py-6 text-center text-slate-500 italic">Sin compras registradas.</td></tr>';
-
-            // Notas CRM recientes
-            const notasCrm = Array.isArray(cliObj.historialNotas) ? cliObj.historialNotas.slice(0, 3) : [];
-            const notasHtml = notasCrm.length > 0
-                ? `<div class="mt-3 pt-2.5 border-t border-slate-800 space-y-1">
-                    <span class="text-[10px] uppercase font-bold text-amber-400 block"><i class="fa-solid fa-note-sticky mr-1"></i>Notas CRM recientes (${cliObj.historialNotas.length}):</span>
-                    ${notasCrm.map(n => `<div class="text-[11px] text-slate-300 bg-slate-950/70 border border-slate-800 rounded-lg px-2 py-1"><strong class="text-amber-300">${n.tipo || 'Nota'}:</strong> ${n.texto || ''}</div>`).join('')}
-                   </div>`
-                : '';
-
-            cont.innerHTML = `
-                <!-- CABECERA EJECUTIVA DEL CLIENTE -->
-                <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="space-y-1.5">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h5 class="text-lg font-black text-white">${cliObj.nombre}</h5>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">${cliObj.estrellasTxt || '★'} ${cliObj.rango || 'Normal'}</span>
-                            ${actBadge}
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${rep.estadoCiclo.clase}">${rep.estadoCiclo.texto}</span>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-                            <span><i class="fa-solid fa-phone text-cyan-400 mr-1"></i>${cliObj.telefono || 'Sin teléfono'}</span>
-                            <span><i class="fa-solid fa-location-dot text-rose-400 mr-1"></i>${cliObj.direccion || 'Sin dirección'}</span>
-                            <span><i class="fa-solid fa-calendar-day text-emerald-400 mr-1"></i>1ra compra: <strong class="text-slate-200">${rep.primeraFechaStr}</strong></span>
-                            <span><i class="fa-solid fa-clock-rotate-left text-amber-400 mr-1"></i>Última: <strong class="text-slate-200">${rep.ultimaFechaStr}</strong></span>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2 shrink-0">
-                        ${cleanTel ? `<a href="https://api.whatsapp.com/send?phone=${cleanTel}" target="_blank" class="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
-                        <button type="button" onclick="abrirModalExpedienteCliente('${escNom}')" class="px-3 py-1.5 bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-300 border border-cyan-500/40 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-address-card"></i> Expediente</button>
-                        <button type="button" onclick="irASeguimientoCliente('${escNom}')" class="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-user-tag"></i> CRM</button>
-                    </div>
-                </div>
-
-                <!-- 8 KPIS EXHAUSTIVOS DEL CLIENTE -->
+            return `
+                <!-- 8 KPIS EXHAUSTIVOS 360° DEL CLIENTE -->
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                     <div class="bg-slate-950/75 border border-emerald-500/30 rounded-xl p-3.5">
                         <span class="text-[10px] uppercase font-bold text-emerald-400 block">Facturación Total Real</span>
@@ -23097,9 +24201,11 @@
                     </div>
                 </div>
 
-                <!-- 4 PANELES DETALLADOS 360° -->
+                <!-- PANEL PRINCIPAL ANCHO COMPLETO: PRODUCTOS EXACTOS COMPRADOS (JSON) Y GASTO POR PRODUCTO -->
+                ${prodsPanelHtml}
+
+                <!-- PANELES DE EVOLUCIÓN MENSUAL, SUCURSALES, DESTINOS Y CONDUCTORES -->
                 <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                    <!-- Panel 1: Evolución Mensual -->
                     <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3">
                         <h6 class="font-bold text-xs uppercase tracking-wider text-cyan-300 flex items-center gap-2 border-b border-slate-800 pb-2">
                             <i class="fa-solid fa-chart-column"></i> Evolución Mensual de Compras ($)
@@ -23107,7 +24213,6 @@
                         <div class="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">${mensualHtml}</div>
                     </div>
 
-                    <!-- Panel 2: Sucursales, Destinos y Conductores -->
                     <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3">
                         <h6 class="font-bold text-xs uppercase tracking-wider text-emerald-400 flex items-center gap-2 border-b border-slate-800 pb-2">
                             <i class="fa-solid fa-store"></i> Sucursales de Salida, Destinos y Conductores
@@ -23122,48 +24227,72 @@
                             <div class="flex flex-wrap gap-1.5">${condHtml}</div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Panel 3: Productos Exactos Comprados -->
-                    <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3">
-                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                            <h6 class="font-bold text-xs uppercase tracking-wider text-amber-400 flex items-center gap-2">
-                                <i class="fa-solid fa-boxes-stacked"></i> Productos Exactos Comprados
-                            </h6>
-                            <span class="text-[10px] font-mono text-slate-400">${rep.productosArr.length} producto${rep.productosArr.length === 1 ? '' : 's'} JSON</span>
+                ${historialPanelHtml}
+            `;
+        }
+
+        function renderEstadisticaExhaustivaCliente(normNom) {
+            const cont = document.getElementById('estudioCliente360Contenido');
+            if (!cont) return;
+
+            const clientes = (_estudioClientesCache360 && _estudioClientesCache360.length > 0)
+                ? _estudioClientesCache360
+                : calcularMetricasCompletasClientes();
+            const cliObj = clientes.find(c => c.normNom === normNom);
+            if (!cliObj) {
+                cont.innerHTML = '<div class="py-8 text-center text-slate-500 text-xs italic">Seleccione un cliente para cargar su estadística exhaustiva 360°.</div>';
+                return;
+            }
+
+            _cliente360SeleccionadoNorm = normNom;
+            const totalEmp = _estudioTotalVentasEmpresaCache || sumarMontoFacturadoUnico(registrosGlobales.filter(r => esViajeComercialEstudio(r)));
+            const rep = calcularEstadisticaExhaustivaCliente(cliObj, totalEmp);
+            _cliente360ReporteActual = rep;
+
+            const escNom = encodeURIComponent(cliObj.nombre || '');
+            const cleanTel = cliObj.telefono ? limpiarTelefonoWhatsApp(cliObj.telefono) : '';
+
+            // Badge de actividad
+            let actBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">Sin compras</span>';
+            if (cliObj.totalViajes > 0) {
+                if (cliObj.diasSinComprar <= 7) actBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✅ Activo (hace ${cliObj.diasSinComprar}d)</span>`;
+                else if (cliObj.diasSinComprar <= 14) actBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">⏱️ Hace ${cliObj.diasSinComprar} días</span>`;
+                else if (cliObj.diasSinComprar <= 30) actBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">⚠️ En Riesgo (${cliObj.diasSinComprar}d sin comprar)</span>`;
+                else actBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">🚨 Inactivo (${cliObj.diasSinComprar}d sin comprar)</span>`;
+            }
+
+            cont.innerHTML = `
+                <!-- CABECERA EJECUTIVA DEL CLIENTE -->
+                <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h5 class="text-lg font-black text-white">${cliObj.nombre}</h5>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">${cliObj.estrellasTxt || '★'} ${cliObj.rango || 'Normal'}</span>
+                            ${actBadge}
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${rep.estadoCiclo.clase}">${rep.estadoCiclo.texto}</span>
                         </div>
-                        ${prodsHtml}
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                            <span><i class="fa-solid fa-phone text-cyan-400 mr-1"></i>${cliObj.telefono || 'Sin teléfono'}</span>
+                            <span><i class="fa-solid fa-location-dot text-rose-400 mr-1"></i>${cliObj.direccion || 'Sin dirección'}</span>
+                            <span><i class="fa-solid fa-calendar-day text-emerald-400 mr-1"></i>1ra compra: <strong class="text-slate-200">${rep.primeraFechaStr}</strong></span>
+                            <span><i class="fa-solid fa-clock-rotate-left text-amber-400 mr-1"></i>Última: <strong class="text-slate-200">${rep.ultimaFechaStr}</strong></span>
+                        </div>
                     </div>
-
-                    <!-- Panel 4: Historial de Facturas / CCF Ordenable + Notas CRM -->
-                    <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-                            <h6 class="font-bold text-xs uppercase tracking-wider text-blue-400 flex items-center gap-2">
-                                <i class="fa-solid fa-file-invoice-dollar"></i> Historial de Compras (${histOrdenado.length})
-                            </h6>
-                            <select onchange="ordenarHistorialCliente360(this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 font-semibold cursor-pointer">
-                                <option value="fecha_desc" ${_cliente360HistorialOrden === 'fecha_desc' ? 'selected' : ''}>📅 Fecha: Mayor a Menor</option>
-                                <option value="fecha_asc" ${_cliente360HistorialOrden === 'fecha_asc' ? 'selected' : ''}>📅 Fecha: Menor a Mayor</option>
-                                <option value="monto_desc" ${_cliente360HistorialOrden === 'monto_desc' ? 'selected' : ''}>💰 Mayor Monto ($)</option>
-                            </select>
-                        </div>
-                        <div class="max-h-[240px] overflow-y-auto pr-1">
-                            <table class="w-full text-left text-xs">
-                                <thead class="text-[10px] uppercase text-slate-400 border-b border-slate-800 sticky top-0 bg-slate-950">
-                                    <tr>
-                                        <th class="py-1.5 px-2">Fecha</th>
-                                        <th class="py-1.5 px-2">Documento</th>
-                                        <th class="py-1.5 px-2 text-right">Flete</th>
-                                        <th class="py-1.5 px-2 text-right">Monto</th>
-                                        <th class="py-1.5 px-2 text-center">Pago</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-800/60">${histHtml}</tbody>
-                            </table>
-                        </div>
-                        ${notasHtml}
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        ${cleanTel ? `<a href="https://api.whatsapp.com/send?phone=${cleanTel}" target="_blank" class="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
+                        <button type="button" onclick="abrirModalExpedienteCliente('${escNom}')" class="px-3 py-1.5 bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-300 border border-cyan-500/40 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-address-card"></i> Expediente</button>
+                        <button type="button" onclick="irASeguimientoCliente('${escNom}')" class="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-user-tag"></i> CRM</button>
                     </div>
                 </div>
+
+                ${construirHtmlKpisYPaneles360Cliente(rep, 'rad360', true)}
             `;
+
+            if (rep.productosArr && rep.productosArr.length > 0) {
+                renderTablaProductosJson360Scope('rad360');
+            }
         }
 
         function renderTablaMatrizExhaustivaClientes(clientesParam = null, totalEmpParam = null) {
@@ -23429,12 +24558,15 @@
                 filtrados = filtrados.filter(c => (c.estadoSeguimiento || 'pendiente') === filtroEstado);
             }
 
-            // Filtrado por Material / Producto Habitual
+            // Filtrado por Material / Producto Habitual (incluye grupo Pétreos y subcategorías)
             if (filtroMaterial !== 'todos') {
-                const normMat = normalizarTextoClave(filtroMaterial);
+                const catCanon = typeof normalizarNombreCategoria === 'function' ? normalizarNombreCategoria(filtroMaterial) : filtroMaterial;
+                const normMat = normalizarTextoClave(catCanon);
                 filtrados = filtrados.filter(c => {
                     return (c.materialesHabituales || []).some(m => {
-                        const nm = normalizarTextoClave(m);
+                        const mc = typeof normalizarNombreCategoria === 'function' ? normalizarNombreCategoria(m) : m;
+                        if (catCanon === GRUPO_PETREOS_NOMBRE && typeof esCategoriaDeGrupoPetreos === 'function' && esCategoriaDeGrupoPetreos(mc)) return true;
+                        const nm = normalizarTextoClave(mc);
                         return nm === normMat || nm.includes(normMat) || normMat.includes(nm);
                     });
                 });
@@ -24199,12 +25331,76 @@
             const btnExpNotas = document.getElementById('expedienteBtnNotasText');
             if (btnExpNotas) btnExpNotas.innerText = `Notas Comerciales (${histNotasExp.length})`;
 
+            // Renderizar el Análisis Exhaustivo 360° + Productos Exactos JSON dentro del Expediente
+            renderSeccion360EnExpedienteCliente(cliente.nombre);
+
             filtrarHistorialExpedienteCliente();
 
             const modal = document.getElementById('modalExpedienteCliente');
             if (modal) {
                 elevarModalAlFrente(modal);
                 modal.classList.remove('hidden');
+            }
+        }
+
+        function renderSeccion360EnExpedienteCliente(nombreCliente) {
+            const cont = document.getElementById('expedienteAnalisis360Container');
+            const badgesHeader = document.getElementById('expedienteClienteEstado360Badges');
+            if (!cont) return;
+
+            const normTarget = normalizarTextoClave(nombreCliente || (clienteExpedienteActual && clienteExpedienteActual.nombre) || '');
+            if (!normTarget) return;
+
+            const todosClientes = (typeof calcularMetricasCompletasClientes === 'function') ? calcularMetricasCompletasClientes() : [];
+            let cliObj = todosClientes.find(c => c.normNom === normTarget);
+            if (!cliObj) {
+                cliObj = {
+                    nombre: nombreCliente || (clienteExpedienteActual && clienteExpedienteActual.nombre) || 'Cliente',
+                    normNom: normTarget,
+                    telefono: (clienteExpedienteActual && clienteExpedienteActual.telefono) || '',
+                    direccion: (clienteExpedienteActual && clienteExpedienteActual.direccion) || '',
+                    totalViajes: 0,
+                    diasSinComprar: 9999,
+                    rango: 'Normal',
+                    estrellasTxt: '★',
+                    historialNotas: (typeof obtenerHistorialNotasCliente === 'function') ? obtenerHistorialNotasCliente(normTarget) : []
+                };
+            }
+
+            const totalEmp = (typeof sumarMontoFacturadoUnico === 'function' && typeof esViajeComercialEstudio === 'function')
+                ? sumarMontoFacturadoUnico((Array.isArray(registrosGlobales) ? registrosGlobales : []).filter(r => esViajeComercialEstudio(r)))
+                : 0;
+            const rep = (typeof calcularEstadisticaExhaustivaCliente === 'function')
+                ? calcularEstadisticaExhaustivaCliente(cliObj, totalEmp)
+                : null;
+
+            if (!rep) {
+                cont.innerHTML = '<div class="py-4 text-center text-xs text-slate-500 italic">No fue posible calcular el análisis 360° de este cliente.</div>';
+                return;
+            }
+
+            if (badgesHeader) {
+                let actBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">Sin compras</span>';
+                if (cliObj.totalViajes > 0) {
+                    if (cliObj.diasSinComprar <= 7) actBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✅ Activo (hace ${cliObj.diasSinComprar}d)</span>`;
+                    else if (cliObj.diasSinComprar <= 14) actBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">⏱️ Hace ${cliObj.diasSinComprar}d</span>`;
+                    else if (cliObj.diasSinComprar <= 30) actBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">⚠️ En Riesgo (${cliObj.diasSinComprar}d)</span>`;
+                    else actBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">🚨 Inactivo (${cliObj.diasSinComprar}d)</span>`;
+                }
+                badgesHeader.innerHTML = `${actBadge} <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${rep.estadoCiclo.clase}">${rep.estadoCiclo.texto}</span>`;
+            }
+
+            cont.innerHTML = construirHtmlKpisYPaneles360Cliente(rep, 'exp360', false);
+            if (rep.productosArr && rep.productosArr.length > 0) {
+                renderTablaProductosJson360Scope('exp360');
+            }
+        }
+
+        function abrirClienteExpedienteEnPestana360() {
+            const nom = (clienteExpedienteActual && clienteExpedienteActual.nombre) ? clienteExpedienteActual.nombre : '';
+            cerrarModalExpedienteCliente();
+            if (nom && typeof verEstadistica360Cliente === 'function') {
+                verEstadistica360Cliente(encodeURIComponent(nom));
             }
         }
 
@@ -24234,6 +25430,10 @@
             if (kpiTot) kpiTot.innerText = `$${totalCompras.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             if (kpiPed) kpiPed.innerText = `${totalPedidos} pedido${totalPedidos === 1 ? '' : 's'}`;
             if (kpiProm) kpiProm.innerText = `$${ticketPromedio.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            if (typeof renderSeccion360EnExpedienteCliente === 'function') {
+                renderSeccion360EnExpedienteCliente(clienteExpedienteActual.nombre);
+            }
 
             if (typeof filtrarHistorialExpedienteCliente === 'function') {
                 filtrarHistorialExpedienteCliente();
