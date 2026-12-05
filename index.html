@@ -5339,19 +5339,19 @@
             </div>
         </div>
 
-        <!-- ================= MODAL: NOTAS COMERCIALES & BITÁCORA DEL CLIENTE ================= -->
-        <div id="modalNotasComercialesCliente" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[70] hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-            <div class="bg-darkCard border border-amber-500/40 rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl relative max-h-[92vh] flex flex-col space-y-4">
+        <!-- ================= MODAL: NOTAS COMERCIALES & BITÁCORA CONVERSACIONAL DEL CLIENTE ================= -->
+        <div id="modalNotasComercialesCliente" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[120] hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+            <div class="bg-darkCard border border-amber-500/40 rounded-3xl max-w-3xl w-full shadow-2xl relative max-h-[94vh] flex flex-col overflow-hidden">
                 
-                <!-- Encabezado del Modal -->
-                <div class="flex items-start justify-between border-b border-slate-800 pb-3 gap-3 shrink-0">
-                    <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl shadow-md shrink-0 border border-amber-500/30">
-                            <i class="fa-solid fa-note-sticky"></i>
+                <!-- Encabezado Fijo del Modal -->
+                <div class="flex items-start justify-between border-b border-slate-800 px-5 py-3.5 gap-3 shrink-0 bg-slate-900/95">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg shadow-md shrink-0 border border-amber-500/30">
+                            <i class="fa-solid fa-comments"></i>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
-                                <h3 id="modalNotasClienteNombre" class="font-bold text-base text-slate-100 leading-tight">Cliente</h3>
+                                <h3 id="modalNotasClienteNombre" class="font-bold text-base text-slate-100 leading-tight truncate">Cliente</h3>
                                 <span id="modalNotasClienteBadgeRango"></span>
                             </div>
                             <div id="modalNotasClienteSubinfo" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 mt-0.5">
@@ -5360,83 +5360,110 @@
                             </div>
                         </div>
                     </div>
-                    <button type="button" onclick="cerrarModalNotasComerciales()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors">
-                        <i class="fa-solid fa-xmark text-sm"></i>
-                    </button>
-                </div>
-
-                <!-- Tarjeta para Agregar Nueva Nota / Registro de Contacto -->
-                <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 space-y-3 shrink-0 shadow-inner">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <label class="block text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                            <i class="fa-solid fa-pen-to-square"></i> Nueva Nota Comercial / Notificación de Seguimiento:
-                        </label>
-                        <span class="text-[11px] text-slate-400">Genera notificación visible en Clientes</span>
-                    </div>
-
-                    <!-- Plantillas rápidas de 1 clic -->
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-[10px] uppercase font-bold text-slate-400 mr-0.5">Rápido:</span>
-                        <button type="button" onclick="aplicarPlantillaRapidaNota('whatsapp')" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-[10px] font-bold cursor-pointer transition-all">💬 Ya le escribí por WhatsApp</button>
-                        <button type="button" onclick="aplicarPlantillaRapidaNota('llamada')" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-[10px] font-bold cursor-pointer transition-all">📞 Ya se le llamó hoy</button>
-                        <button type="button" onclick="aplicarPlantillaRapidaNota('cotizacion')" class="px-2 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/35 text-[10px] font-bold cursor-pointer transition-all">📋 Se envió cotización</button>
-                        <button type="button" onclick="aplicarPlantillaRapidaNota('seguimiento')" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[10px] font-bold cursor-pointer transition-all">🔔 Dar seguimiento luego</button>
-                    </div>
-
-                    <textarea id="inputNuevaNotaComercial" rows="2" placeholder="Ej. Se le escribió por WhatsApp consultando por cemento y hierro. Quedó de confirmar pedido el viernes..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400 transition-colors"></textarea>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <div>
-                            <label class="block text-[10px] font-bold text-slate-400 mb-1">Tipo de Notificación / Nota:</label>
-                            <select id="selectTipoNotaComercial" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
-                                <option value="💬 Ya se le escribió">💬 Ya se le escribió (WhatsApp / Msj)</option>
-                                <option value="📞 Llamada / Contacto">📞 Llamada / Contacto Realizado</option>
-                                <option value="🔔 Recordatorio Seguimiento">🔔 Recordatorio de Seguimiento</option>
-                                <option value="📋 Cotización / Precios">📋 Cotización / Precios</option>
-                                <option value="🚚 Pedido / Despacho">🚚 Pedido / Despacho</option>
-                                <option value="📌 General">📌 Nota General</option>
-                                <option value="⚠️ Inconformidad / Reclamo">⚠️ Inconformidad / Reclamo</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-emerald-400 mb-1">Fecha en que se le escribió / contactó:</label>
-                            <input type="date" id="inputFechaContactoNota" class="w-full bg-slate-950 border border-emerald-500/35 rounded-xl px-2.5 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-400">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-cyan-400 mb-1">Próximo seguimiento (opcional):</label>
-                            <input type="date" id="inputFechaProximoSeguimientoNota" class="w-full bg-slate-950 border border-cyan-500/35 rounded-xl px-2.5 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-400">
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
-                        <label class="inline-flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer select-none">
-                            <input type="checkbox" id="checkMarcarContactadoNota" checked class="rounded border-slate-600 bg-slate-950 text-emerald-500 focus:ring-0">
-                            <span>Marcar estado CRM como <strong class="text-cyan-300">💬 Contactado</strong></span>
-                        </label>
-                        <button type="button" onclick="guardarNuevaNotaComercial()" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 cursor-pointer transition-all">
-                            <i class="fa-solid fa-bell"></i>
-                            <span>Guardar Nota y Notificación</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" id="btnToggleFormNuevaNota" onclick="toggleFormularioNuevaNotaComercial()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[11px] font-bold cursor-pointer transition-colors">
+                            <i class="fa-solid fa-pen-to-square mr-1"></i><span>Nueva Nota</span>
+                        </button>
+                        <button type="button" onclick="cerrarModalNotasComerciales()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors">
+                            <i class="fa-solid fa-xmark text-sm"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- Historial de Notas -->
-                <div class="flex-1 flex flex-col min-h-0 space-y-2">
-                    <div class="flex items-center justify-between shrink-0">
-                        <h4 class="font-bold text-xs text-slate-300 flex items-center gap-1.5">
-                            <i class="fa-solid fa-clock-rotate-left text-amber-400"></i> Bitácora Histórica (<span id="contadorTotalNotasCliente" class="text-amber-400 font-bold">0</span> notas)
-                        </h4>
-                        <span class="text-[10px] text-slate-500">Más recientes arriba</span>
+                <!-- Cuerpo Único Scrollable (Permite leer TODAS las notas completas y sus conversaciones sin recortes) -->
+                <div id="modalNotasScrollBody" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+
+                    <!-- Vista Ampliada al Tocar una Nota (Muestra toda la nota completa + hilo de conversación) -->
+                    <div id="visorNotaCompletaSeleccionada" class="hidden bg-slate-950/95 border-2 border-cyan-500/50 rounded-2xl p-4 space-y-3 shadow-xl">
+                        <!-- Llenado dinámicamente por verNotaComercialCompleta(notaId) -->
                     </div>
 
-                    <div id="contenedorHistorialNotasComerciales" class="flex-1 overflow-y-auto space-y-2.5 pr-1 max-h-[38vh]">
-                        <!-- Renderizado dinámico de tarjetas de notas -->
+                    <!-- Tarjeta para Agregar Nueva Nota / Registro de Contacto -->
+                    <div id="boxFormularioNuevaNotaComercial" class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 space-y-3 shadow-inner">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="block text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-pen-to-square"></i> Registrar Nueva Nota / Seguimiento Comercial:
+                            </label>
+                            <span class="text-[11px] text-slate-400">Toque cualquier nota abajo para verla completa o agregar respuesta del cliente</span>
+                        </div>
+
+                        <!-- Plantillas rápidas de 1 clic -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[10px] uppercase font-bold text-slate-400 mr-0.5">Rápido:</span>
+                            <button type="button" onclick="aplicarPlantillaRapidaNota('whatsapp')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold cursor-pointer transition-all">💬 Ya le escribí por WhatsApp</button>
+                            <button type="button" onclick="aplicarPlantillaRapidaNota('respuesta_cliente')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] font-bold cursor-pointer transition-all">📥 Contestó el cliente</button>
+                            <button type="button" onclick="aplicarPlantillaRapidaNota('llamada')" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-[10px] font-bold cursor-pointer transition-all">📞 Ya se le llamó</button>
+                            <button type="button" onclick="aplicarPlantillaRapidaNota('cotizacion')" class="px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/35 text-[10px] font-bold cursor-pointer transition-all">📋 Cotización enviada</button>
+                            <button type="button" onclick="aplicarPlantillaRapidaNota('seguimiento')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 text-[10px] font-bold cursor-pointer transition-all">🔔 Recordatorio</button>
+                        </div>
+
+                        <!-- Selector / Campo de Número al que se le escribió al cliente -->
+                        <div class="bg-slate-950/80 border border-emerald-500/25 rounded-xl p-2.5 space-y-1.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                                    <i class="fa-brands fa-whatsapp text-xs"></i> Número al que se le escribió / contactó al cliente:
+                                </label>
+                                <div id="chipsTelefonosClienteNota" class="flex flex-wrap items-center gap-1"></div>
+                            </div>
+                            <input type="text" id="inputTelefonoNotaComercial" placeholder="Ej. 7890-1234 (seleccione arriba o escriba el número usado)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-emerald-300 placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+                        </div>
+
+                        <textarea id="inputNuevaNotaComercial" rows="3" placeholder="Toque 'Ya le escribí por WhatsApp' arriba o escriba aquí el detalle completo de la nota..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-amber-400 transition-colors"></textarea>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 mb-1">Tipo de Notificación / Nota:</label>
+                                <select id="selectTipoNotaComercial" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
+                                    <option value="💬 Ya se le escribió">💬 Ya se le escribió (WhatsApp / Msj)</option>
+                                    <option value="📥 Respuesta del Cliente">📥 Respuesta del Cliente</option>
+                                    <option value="📞 Llamada / Contacto">📞 Llamada / Contacto Realizado</option>
+                                    <option value="🔔 Recordatorio Seguimiento">🔔 Recordatorio de Seguimiento</option>
+                                    <option value="📋 Cotización / Precios">📋 Cotización / Precios</option>
+                                    <option value="🚚 Pedido / Despacho">🚚 Pedido / Despacho</option>
+                                    <option value="📌 General">📌 Nota General</option>
+                                    <option value="⚠️ Inconformidad / Reclamo">⚠️ Inconformidad / Reclamo</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-emerald-400 mb-1">Fecha en que se le escribió / creó:</label>
+                                <input type="date" id="inputFechaContactoNota" onchange="actualizarFechaEnTextoPlantillaNota()" class="w-full bg-slate-950 border border-emerald-500/35 rounded-xl px-2.5 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-400">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-cyan-400 mb-1">Próximo seguimiento (opcional):</label>
+                                <input type="date" id="inputFechaProximoSeguimientoNota" class="w-full bg-slate-950 border border-cyan-500/35 rounded-xl px-2.5 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-400">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+                            <label class="inline-flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer select-none">
+                                <input type="checkbox" id="checkMarcarContactadoNota" checked class="rounded border-slate-600 bg-slate-950 text-emerald-500 focus:ring-0">
+                                <span>Marcar estado CRM como <strong class="text-cyan-300">💬 Contactado</strong></span>
+                            </label>
+                            <button type="button" onclick="guardarNuevaNotaComercial()" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 cursor-pointer transition-all">
+                                <i class="fa-solid fa-bell"></i>
+                                <span>Guardar Nota y Notificación</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Historial Completo de Notas y Conversaciones -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-xs text-slate-200 flex items-center gap-1.5">
+                                <i class="fa-solid fa-clock-rotate-left text-amber-400"></i> Notas Creadas y Conversación con el Cliente (<span id="contadorTotalNotasCliente" class="text-amber-400 font-bold">0</span>)
+                            </h4>
+                            <span class="text-[10px] text-cyan-300 font-semibold">Toque una nota para verla ampliada o responder</span>
+                        </div>
+
+                        <div id="contenedorHistorialNotasComerciales" class="space-y-3">
+                            <!-- Renderizado dinámico de tarjetas de notas completas + hilo de respuestas -->
+                        </div>
                     </div>
                 </div>
 
-                <!-- Pie del Modal -->
-                <div class="flex justify-between items-center pt-2 border-t border-slate-800 shrink-0 text-xs">
-                    <span class="text-slate-500 text-[11px]"><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>Bitácora protegida y respaldada</span>
+                    <!-- Pie Fijo del Modal -->
+                <div class="flex justify-between items-center px-5 py-3 border-t border-slate-800 shrink-0 text-xs bg-slate-900/90">
+                    <span id="modalNotasEstadoSyncTxt" class="text-slate-400 text-[11px]"><i class="fa-solid fa-cloud-arrow-up text-emerald-400 mr-1"></i>Guardado automático en Google Sheets (<strong class="text-cyan-300">NOTAS_CLIENTES</strong>)</span>
                     <button type="button" onclick="cerrarModalNotasComerciales()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl transition-all cursor-pointer">Cerrar</button>
                 </div>
             </div>
@@ -7187,6 +7214,11 @@
                     // Cargar costos y fichas de productos sincronizados desde la hoja "PRODUCTOS_COSTOS"
                     if (Array.isArray(data.productosCostos) && data.productosCostos.length > 0 && typeof importarCostosProductosDesdeSheets === 'function') {
                         importarCostosProductosDesdeSheets(data.productosCostos);
+                    }
+
+                    // Cargar notas comerciales, teléfonos contactados y conversaciones desde la hoja "NOTAS_CLIENTES"
+                    if (typeof importarNotasClientesDesdeSheets === 'function') {
+                        importarNotasClientesDesdeSheets(Array.isArray(data.notasClientes) ? data.notasClientes : []);
                     }
 
                     // Cargar cotizaciones provenientes de la hoja "COTIZACIONES" de Google Sheets
@@ -13003,7 +13035,14 @@
                             segData[claveNuevo].historialNotas = [...hNew, ...hAnt];
                         }
                         delete segData[claveAnt];
-                        localStorage.setItem('logiflow_seguimiento_clientes_v1', JSON.stringify(segData));
+                        if (typeof guardarSeguimientoClientesData === 'function') {
+                            guardarSeguimientoClientesData(segData);
+                        } else {
+                            localStorage.setItem('logiflow_seguimiento_clientes_v1', JSON.stringify(segData));
+                        }
+                        if (typeof sincronizarNotaClienteConSheets === 'function') {
+                            sincronizarNotaClienteConSheets(claveNuevo, nomNuevo);
+                        }
                     }
                 } catch(eSeg) {}
             }
@@ -18415,14 +18454,22 @@
                     const extraProx = (seg.estadoRecordatorio === 'programado')
                         ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">📅 Próx: ${seg.fechaRecordatorioCorta}</span>`
                         : '';
+                    const extraTel = seg.telefonoUltimoContacto
+                        ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-slate-950 text-emerald-300 border border-emerald-500/30">📱 ${seg.telefonoUltimoContacto}</span>`
+                        : '';
+                    const extraRespCli = seg.tieneRespuestaCliente
+                        ? `<div class="text-[10px] text-sky-300 font-semibold truncate">📥 Contestó: "${seg.ultimaRespuestaClienteTxt}"</div>`
+                        : '';
 
                     bloqueNotifNotaHTML = `
-                        <div onclick="abrirModalNotasComerciales('${normKey}', '${escNom}')" title="Clic para abrir bitácora completa (${seg.cantidadNotas} nota(s))" class="cursor-pointer bg-slate-900/95 hover:bg-slate-800/90 border border-emerald-500/30 rounded-xl p-2 space-y-1 transition-colors">
+                        <div onclick="abrirModalNotasComerciales('${normKey}', '${escNom}', '${seg.ultimaNotaId || ''}')" title="Toque para abrir y leer TODA la nota completa y su conversación (${seg.cantidadNotas} nota(s))" class="cursor-pointer bg-slate-900/95 hover:bg-slate-800/90 border border-emerald-500/30 hover:border-amber-400/60 rounded-xl p-2 space-y-1 transition-colors">
                             <div class="flex flex-wrap items-center gap-1">
                                 ${pillTop}
+                                ${extraTel}
                                 ${extraProx}
                             </div>
-                            <p class="text-[10px] text-slate-300 leading-snug break-words">"${resumenTxt}"</p>
+                            <p class="text-[10px] text-slate-300 leading-snug break-words">"${resumenTxt}" <span class="text-amber-300 font-bold underline ml-0.5">Ver toda</span></p>
+                            ${extraRespCli}
                         </div>
                     `;
                 } else {
@@ -19651,8 +19698,13 @@
                     }
                 });
             }
+            if (typeof empujarTodasNotasClientesASheets === 'function') {
+                empujarTodasNotasClientesASheets();
+            }
             renderClientesTable();
-            showToast('Sincronización Completa', 'Base de datos de clientes actualizada con Google Sheets.', 'success');
+            if (typeof renderSeguimientoClientes === 'function') renderSeguimientoClientes();
+            if (typeof actualizarNotificacionesClientesRiesgo === 'function') actualizarNotificacionesClientesRiesgo(false);
+            showToast('Sincronización Completa', 'Clientes y notas comerciales sincronizados con Google Sheets.', 'success');
         }
 
         // ==========================================
@@ -20093,18 +20145,249 @@
             return cats;
         }
 
+        // ==========================================
+        // PERSISTENCIA HÍBRIDA (MEMORIA + LOCALSTORAGE + GOOGLE SHEETS "NOTAS_CLIENTES")
+        // ==========================================
+        let _seguimientoClientesMemoria = null;
+        let _notasEliminadasIdsMemoria = null;
+
+        function obtenerSetIdsNotasEliminadas() {
+            if (_notasEliminadasIdsMemoria instanceof Set) return _notasEliminadasIdsMemoria;
+            _notasEliminadasIdsMemoria = new Set();
+            try {
+                const raw = localStorage.getItem('logiflow_notas_eliminadas_ids_v1');
+                if (raw) {
+                    const arr = JSON.parse(raw);
+                    if (Array.isArray(arr)) arr.forEach(id => _notasEliminadasIdsMemoria.add(String(id)));
+                }
+            } catch (e) {}
+            return _notasEliminadasIdsMemoria;
+        }
+
+        function registrarIdNotaEliminada(idStr) {
+            if (!idStr) return;
+            const setIds = obtenerSetIdsNotasEliminadas();
+            setIds.add(String(idStr));
+            try {
+                localStorage.setItem('logiflow_notas_eliminadas_ids_v1', JSON.stringify(Array.from(setIds).slice(-500)));
+            } catch (e) {}
+        }
+
         function cargarSeguimientoClientesData() {
+            if (_seguimientoClientesMemoria && typeof _seguimientoClientesMemoria === 'object') {
+                return _seguimientoClientesMemoria;
+            }
             try {
                 const raw = localStorage.getItem('logiflow_seguimiento_clientes_v1');
-                if (raw) return JSON.parse(raw);
-            } catch(e) {}
-            return {};
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        _seguimientoClientesMemoria = parsed;
+                        return _seguimientoClientesMemoria;
+                    }
+                }
+            } catch (e) {}
+            _seguimientoClientesMemoria = {};
+            return _seguimientoClientesMemoria;
         }
 
         function guardarSeguimientoClientesData(data) {
+            if (data && typeof data === 'object') {
+                _seguimientoClientesMemoria = data;
+            }
             try {
-                localStorage.setItem('logiflow_seguimiento_clientes_v1', JSON.stringify(data));
-            } catch(e) {}
+                localStorage.setItem('logiflow_seguimiento_clientes_v1', JSON.stringify(_seguimientoClientesMemoria || {}));
+            } catch (e) {}
+        }
+
+        function resolverNombreRealClientePorClave(normNom, fallbackNombre = '') {
+            if (fallbackNombre && String(fallbackNombre).trim()) return String(fallbackNombre).trim();
+            if (clienteNotasActual && clienteNotasActual.normNom === normNom && clienteNotasActual.nombre) {
+                return clienteNotasActual.nombre;
+            }
+            if (Array.isArray(catalogoClientes)) {
+                const found = catalogoClientes.find(c => c.nombre && normalizarTextoClave(c.nombre) === normNom);
+                if (found && found.nombre) return found.nombre;
+            }
+            return normNom;
+        }
+
+        function construirPayloadNotaClienteSheets(normNom, info, nombreOpt = '') {
+            const hist = Array.isArray(info?.historialNotas) ? info.historialNotas : [];
+            const ult = hist.length > 0 ? hist[0] : null;
+            let proxSeg = '';
+            for (let i = 0; i < hist.length; i++) {
+                if (hist[i] && hist[i].fechaSeguimiento) {
+                    proxSeg = String(hist[i].fechaSeguimiento).trim();
+                    break;
+                }
+            }
+            return {
+                clave: normNom,
+                nombre: resolverNombreRealClientePorClave(normNom, info?.nombre || nombreOpt),
+                telefonoContacto: String((ult && ult.telefonoContacto) || info?.telefonoContacto || '').trim(),
+                estado: String(info?.estado || 'pendiente').trim(),
+                ultimoContacto: String(info?.ultimoContacto || '').trim(),
+                proximoSeguimiento: proxSeg,
+                notas: String(info?.notas || (ult && ult.texto) || '').trim(),
+                historialNotas: hist,
+                ultimoCambio: String(info?.ultimoCambio || new Date().toISOString())
+            };
+        }
+
+        function sincronizarNotaClienteConSheets(normNom, nombreOpt = '') {
+            if (!normNom || typeof scriptEndpoint === 'undefined' || !scriptEndpoint) return;
+            const data = cargarSeguimientoClientesData();
+            const info = data[normNom] || {};
+            if (nombreOpt) info.nombre = nombreOpt;
+            const payload = construirPayloadNotaClienteSheets(normNom, info, nombreOpt);
+
+            const statusEl = document.getElementById('modalNotasEstadoSyncTxt');
+            if (statusEl) {
+                statusEl.innerHTML = `<i class="fa-solid fa-rotate fa-spin text-amber-400 mr-1"></i>Guardando en Google Sheets (NOTAS_CLIENTES)...`;
+            }
+
+            fetch(scriptEndpoint, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain' },
+                body: JSON.stringify({
+                    action: 'saveClientNotes',
+                    clientNotes: payload
+                })
+            }).then(() => {
+                if (statusEl) {
+                    statusEl.innerHTML = `<i class="fa-solid fa-cloud-check fa-circle-check text-emerald-400 mr-1"></i>Guardado en Google Sheets (<strong class="text-cyan-300">NOTAS_CLIENTES</strong>)`;
+                }
+            }).catch(() => {
+                if (statusEl) {
+                    statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i>Guardado localmente (se sincronizará con Sheets al reconectar)`;
+                }
+            });
+        }
+
+        function empujarTodasNotasClientesASheets() {
+            if (typeof scriptEndpoint === 'undefined' || !scriptEndpoint) return;
+            const data = cargarSeguimientoClientesData();
+            const claves = Object.keys(data);
+            const items = [];
+            claves.forEach(k => {
+                const inf = data[k];
+                if (!inf) return;
+                const tieneAlgo = (Array.isArray(inf.historialNotas) && inf.historialNotas.length > 0) ||
+                    (inf.notas && String(inf.notas).trim() !== '') ||
+                    (inf.estado && inf.estado !== 'pendiente') ||
+                    Boolean(inf.ultimoContacto);
+                if (tieneAlgo) {
+                    items.push(construirPayloadNotaClienteSheets(k, inf));
+                }
+            });
+            if (items.length === 0) return;
+
+            fetch(scriptEndpoint, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain' },
+                body: JSON.stringify({
+                    action: 'syncAllClientNotes',
+                    items: items
+                })
+            }).catch(() => {});
+        }
+
+        function importarNotasClientesDesdeSheets(listaRemota) {
+            const localData = cargarSeguimientoClientesData();
+            const eliminadasSet = obtenerSetIdsNotasEliminadas();
+            const clavesRemotas = new Set();
+
+            if (Array.isArray(listaRemota) && listaRemota.length > 0) {
+                listaRemota.forEach(rem => {
+                    if (!rem) return;
+                    const nomR = resolverNombreClienteRenombrado(String(rem.nombre || '').trim());
+                    const clave = normalizarTextoClave(nomR || rem.clave || '');
+                    if (!clave) return;
+                    clavesRemotas.add(clave);
+
+                    const loc = localData[clave] || {};
+                    const histLoc = Array.isArray(loc.historialNotas) ? loc.historialNotas : [];
+                    const histRem = Array.isArray(rem.historialNotas) ? rem.historialNotas : [];
+
+                    // Fusionar notas locales + remotas por ID (sin perder conversaciones ni resucitar eliminadas)
+                    const mapaNotas = new Map();
+                    const fusionarNota = (n) => {
+                        if (!n || !n.id || eliminadasSet.has(String(n.id))) return;
+                        const convLimpia = Array.isArray(n.conversacion)
+                            ? n.conversacion.filter(m => m && m.id && !eliminadasSet.has(String(m.id)))
+                            : [];
+                        if (!mapaNotas.has(n.id)) {
+                            mapaNotas.set(n.id, { ...n, conversacion: convLimpia });
+                        } else {
+                            const prev = mapaNotas.get(n.id);
+                            const mapConv = new Map();
+                            (Array.isArray(prev.conversacion) ? prev.conversacion : []).forEach(m => {
+                                if (m && m.id && !eliminadasSet.has(String(m.id))) mapConv.set(m.id, m);
+                            });
+                            convLimpia.forEach(m => {
+                                if (m && m.id && !eliminadasSet.has(String(m.id))) mapConv.set(m.id, m);
+                            });
+                            const convUnida = Array.from(mapConv.values()).sort((a, b) => (new Date(a.fecha || 0).getTime() || 0) - (new Date(b.fecha || 0).getTime() || 0));
+                            mapaNotas.set(n.id, { ...rem, ...prev, ...n, conversacion: convUnida });
+                        }
+                    };
+
+                    histRem.forEach(fusionarNota);
+                    histLoc.forEach(fusionarNota);
+
+                    const histFusionado = Array.from(mapaNotas.values()).sort((a, b) => {
+                        const ta = new Date(a.fecha || 0).getTime() || 0;
+                        const tb = new Date(b.fecha || 0).getTime() || 0;
+                        return tb - ta;
+                    });
+
+                    const tsLoc = loc.ultimoCambio ? (new Date(loc.ultimoCambio).getTime() || 0) : 0;
+                    const tsRem = rem.ultimoCambio ? (new Date(rem.ultimoCambio).getTime() || 0) : 0;
+                    const ganaRem = tsRem >= tsLoc;
+
+                    localData[clave] = {
+                        nombre: nomR || loc.nombre || clave,
+                        estado: (ganaRem ? (rem.estado || loc.estado) : (loc.estado || rem.estado)) || 'pendiente',
+                        ultimoContacto: (ganaRem ? (rem.ultimoContacto || loc.ultimoContacto) : (loc.ultimoContacto || rem.ultimoContacto)) || null,
+                        telefonoContacto: (ganaRem ? (rem.telefonoContacto || loc.telefonoContacto) : (loc.telefonoContacto || rem.telefonoContacto)) || '',
+                        notas: histFusionado.length > 0 ? (histFusionado[0].texto || '') : ((ganaRem ? rem.notas : loc.notas) || ''),
+                        historialNotas: histFusionado,
+                        ultimoCambio: (tsRem >= tsLoc ? rem.ultimoCambio : loc.ultimoCambio) || new Date().toISOString()
+                    };
+                });
+
+                guardarSeguimientoClientesData(localData);
+            }
+
+            // Si hay notas creadas localmente que aún no existen en Google Sheets, subirlas automáticamente
+            const pendientesSubir = [];
+            Object.keys(localData).forEach(k => {
+                if (clavesRemotas.has(k)) return;
+                const inf = localData[k];
+                if (inf && ((Array.isArray(inf.historialNotas) && inf.historialNotas.length > 0) || (inf.estado && inf.estado !== 'pendiente'))) {
+                    pendientesSubir.push(construirPayloadNotaClienteSheets(k, inf));
+                }
+            });
+            if (pendientesSubir.length > 0 && typeof scriptEndpoint !== 'undefined' && scriptEndpoint) {
+                fetch(scriptEndpoint, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify({ action: 'syncAllClientNotes', items: pendientesSubir })
+                }).catch(() => {});
+            }
+
+            if (typeof actualizarContadorSeguimientoBadge === 'function') actualizarContadorSeguimientoBadge();
+            if (typeof actualizarNotificacionesClientesRiesgo === 'function') actualizarNotificacionesClientesRiesgo(false);
+            if (clienteNotasActual && clienteNotasActual.normNom) {
+                const modalN = document.getElementById('modalNotasComercialesCliente');
+                if (modalN && !modalN.classList.contains('hidden')) {
+                    renderHistorialNotasComerciales();
+                }
+            }
         }
 
         function cambiarEstadoSeguimiento(normNom, nuevoEstado) {
@@ -20113,8 +20396,10 @@
             data[normNom].estado = nuevoEstado;
             data[normNom].ultimoCambio = new Date().toISOString();
             guardarSeguimientoClientesData(data);
+            sincronizarNotaClienteConSheets(normNom);
             actualizarContadorSeguimientoBadge();
             renderSeguimientoClientes();
+            if (typeof actualizarNotificacionesClientesRiesgo === 'function') actualizarNotificacionesClientesRiesgo(false);
         }
 
         function actualizarNotasSeguimiento(normNom, notas) {
@@ -20123,12 +20408,14 @@
             data[normNom].notas = notas;
             data[normNom].ultimoCambio = new Date().toISOString();
             guardarSeguimientoClientesData(data);
+            sincronizarNotaClienteConSheets(normNom);
         }
 
         // ==========================================
         // GESTIÓN DE NOTAS COMERCIALES & BITÁCORA MULTI-NOTA
         // ==========================================
         let clienteNotasActual = null;
+        let _notaComercialActivaVistaId = '';
 
         function obtenerHistorialNotasCliente(normNom) {
             const data = cargarSeguimientoClientesData();
@@ -20142,7 +20429,8 @@
                     fecha: info.ultimoCambio || new Date().toISOString(),
                     tipo: '📌 General',
                     texto: info.notas.trim(),
-                    usuario: 'Administración'
+                    usuario: 'Administración',
+                    conversacion: []
                 };
                 info.historialNotas = [legacyNota];
                 data[normNom] = info;
@@ -20152,8 +20440,48 @@
             return [];
         }
 
-        function abrirModalNotasComerciales(normNom, nombreEncoded) {
-            const nombre = decodeURIComponent(nombreEncoded);
+        function toggleFormularioNuevaNotaComercial(forzarMostrar = null) {
+            const box = document.getElementById('boxFormularioNuevaNotaComercial');
+            if (!box) return;
+            if (forzarMostrar === true) box.classList.remove('hidden');
+            else if (forzarMostrar === false) box.classList.add('hidden');
+            else box.classList.toggle('hidden');
+        }
+
+        function seleccionarTelefonoEnNotaComercial(telStr) {
+            const inp = document.getElementById('inputTelefonoNotaComercial');
+            if (inp) inp.value = String(telStr || '').trim();
+            poblarChipsTelefonosNotaCliente();
+        }
+
+        function poblarChipsTelefonosNotaCliente() {
+            const chipsWrap = document.getElementById('chipsTelefonosClienteNota');
+            const inpTel = document.getElementById('inputTelefonoNotaComercial');
+            if (!chipsWrap || !clienteNotasActual) return;
+
+            const listaTels = (typeof parsearListaTelefonos === 'function')
+                ? parsearListaTelefonos(clienteNotasActual.telefono || '')
+                : (clienteNotasActual.telefono ? [clienteNotasActual.telefono] : []);
+
+            if (listaTels.length === 0) {
+                chipsWrap.innerHTML = '<span class="text-[10px] text-slate-500 italic">Sin teléfonos registrados (puede escribirlo abajo)</span>';
+                return;
+            }
+
+            const valorActual = inpTel ? inpTel.value.trim() : '';
+            chipsWrap.innerHTML = listaTels.map((t, idx) => {
+                const activo = (valorActual === t);
+                const tEsc = String(t).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `
+                    <button type="button" onclick="seleccionarTelefonoEnNotaComercial('${tEsc}')" class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer border ${activo ? 'bg-emerald-500 text-slate-950 border-emerald-300 shadow-sm' : 'bg-slate-900 hover:bg-emerald-500/20 text-emerald-300 border-emerald-500/35'}">
+                        Tel ${idx + 1}: ${t}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function abrirModalNotasComerciales(normNom, nombreEncoded, notaIdParaVer = '') {
+            const nombre = decodeURIComponent(nombreEncoded || '');
             const todos = (typeof calcularMetricasCompletasClientes === 'function') ? calcularMetricasCompletasClientes() : [];
             const cliente = todos.find(c => c.normNom === normNom) || {
                 nombre: nombre,
@@ -20178,6 +20506,7 @@
             const telEl = document.getElementById('modalNotasClienteTel');
             const sucEl = document.getElementById('modalNotasClienteSucursal');
             const inputNota = document.getElementById('inputNuevaNotaComercial');
+            const inpTelNota = document.getElementById('inputTelefonoNotaComercial');
 
             if (nombreEl) nombreEl.innerText = clienteNotasActual.nombre;
             if (badgeRango) badgeRango.innerHTML = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">${clienteNotasActual.estrellasTxt} ${clienteNotasActual.rango}</span>`;
@@ -20192,6 +20521,16 @@
             if (inputNota) {
                 inputNota.value = '';
             }
+
+            // Pre-cargar el primer número registrado del cliente en el campo de número contactado
+            const listaTels = (typeof parsearListaTelefonos === 'function')
+                ? parsearListaTelefonos(clienteNotasActual.telefono || '')
+                : (clienteNotasActual.telefono ? [clienteNotasActual.telefono] : []);
+            if (inpTelNota) {
+                inpTelNota.value = listaTels.length > 0 ? listaTels[0] : '';
+            }
+            poblarChipsTelefonosNotaCliente();
+
             const hoyIso = new Date();
             const hoyYmd = `${hoyIso.getFullYear()}-${String(hoyIso.getMonth() + 1).padStart(2, '0')}-${String(hoyIso.getDate()).padStart(2, '0')}`;
             const inpFecCont = document.getElementById('inputFechaContactoNota');
@@ -20201,12 +20540,49 @@
             if (inpFecSeg) inpFecSeg.value = '';
             if (chkCont) chkCont.checked = true;
 
+            const historial = obtenerHistorialNotasCliente(normNom);
+            if (notaIdParaVer) {
+                _notaComercialActivaVistaId = notaIdParaVer;
+                toggleFormularioNuevaNotaComercial(false);
+            } else if (historial.length > 0) {
+                _notaComercialActivaVistaId = '';
+                toggleFormularioNuevaNotaComercial(true);
+            } else {
+                _notaComercialActivaVistaId = '';
+                toggleFormularioNuevaNotaComercial(true);
+            }
+
             renderHistorialNotasComerciales();
+            if (_notaComercialActivaVistaId) {
+                verNotaComercialCompleta(_notaComercialActivaVistaId, false);
+            } else {
+                cerrarVisorNotaCompleta();
+            }
 
             const modal = document.getElementById('modalNotasComercialesCliente');
             if (modal) {
                 elevarModalAlFrente(modal);
                 modal.classList.remove('hidden');
+                const scrollBody = document.getElementById('modalNotasScrollBody');
+                if (scrollBody && _notaComercialActivaVistaId) {
+                    scrollBody.scrollTop = 0;
+                }
+            }
+        }
+
+        function obtenerFechaCreacionNotaFormateada() {
+            const inpFec = document.getElementById('inputFechaContactoNota')?.value || '';
+            if (inpFec) return formatearYmdACorta(inpFec);
+            const hoy = new Date();
+            return `${String(hoy.getDate()).padStart(2, '0')}/${String(hoy.getMonth() + 1).padStart(2, '0')}/${hoy.getFullYear()}`;
+        }
+
+        function actualizarFechaEnTextoPlantillaNota() {
+            const input = document.getElementById('inputNuevaNotaComercial');
+            if (!input || !input.value) return;
+            const fTxt = obtenerFechaCreacionNotaFormateada();
+            if (/^Se le escribi[oó] por WhatsApp el d[ií]a\s+\d{1,2}\/\d{1,2}\/\d{4}/i.test(input.value.trim())) {
+                input.value = input.value.trim().replace(/^Se le escribi[oó] por WhatsApp el d[ií]a\s+\d{1,2}\/\d{1,2}\/\d{4}/i, `Se le escribió por WhatsApp el día ${fTxt}`);
             }
         }
 
@@ -20215,28 +20591,36 @@
             const selTipo = document.getElementById('selectTipoNotaComercial');
             const inpSeg = document.getElementById('inputFechaProximoSeguimientoNota');
             const chkCont = document.getElementById('checkMarcarContactadoNota');
-            const hoy = new Date();
-            const fTxt = `${String(hoy.getDate()).padStart(2, '0')}/${String(hoy.getMonth() + 1).padStart(2, '0')}/${hoy.getFullYear()}`;
+            const fTxt = obtenerFechaCreacionNotaFormateada();
 
             if (modo === 'whatsapp') {
                 if (selTipo) selTipo.value = '💬 Ya se le escribió';
-                if (input && !input.value.trim()) input.value = `Se le escribió por WhatsApp el ${fTxt} dando seguimiento comercial y consultando requerimientos de material.`;
+                if (input) {
+                    input.value = `Se le escribió por WhatsApp el día ${fTxt} dando seguimiento comercial y consultando si necesita algo y poniéndonos a su entera disposición.`;
+                }
+                if (chkCont) chkCont.checked = true;
+            } else if (modo === 'respuesta_cliente') {
+                if (selTipo) selTipo.value = '📥 Respuesta del Cliente';
+                if (input && !input.value.trim()) {
+                    input.value = `El cliente nos escribió / contestó el día ${fTxt}: `;
+                }
                 if (chkCont) chkCont.checked = true;
             } else if (modo === 'llamada') {
                 if (selTipo) selTipo.value = '📞 Llamada / Contacto';
-                if (input && !input.value.trim()) input.value = `Se realizó llamada telefónica de seguimiento el ${fTxt}.`;
+                if (input) input.value = `Se realizó llamada telefónica el día ${fTxt} dando seguimiento comercial y poniéndonos a su entera disposición.`;
                 if (chkCont) chkCont.checked = true;
             } else if (modo === 'cotizacion') {
                 if (selTipo) selTipo.value = '📋 Cotización / Precios';
-                if (input && !input.value.trim()) input.value = `Se envió cotización de materiales el ${fTxt}. Pendiente confirmación.`;
+                if (input) input.value = `Se envió cotización de materiales el día ${fTxt}. Pendiente confirmación del cliente.`;
                 if (chkCont) chkCont.checked = true;
             } else if (modo === 'seguimiento') {
                 if (selTipo) selTipo.value = '🔔 Recordatorio Seguimiento';
+                const hoy = new Date();
                 const prox = new Date(hoy.getTime() + (3 * 24 * 60 * 60 * 1000));
                 if (inpSeg && !inpSeg.value) {
                     inpSeg.value = `${prox.getFullYear()}-${String(prox.getMonth() + 1).padStart(2, '0')}-${String(prox.getDate()).padStart(2, '0')}`;
                 }
-                if (input && !input.value.trim()) input.value = `Volver a contactar al cliente para confirmar próximo pedido.`;
+                if (input && !input.value.trim()) input.value = `Volver a contactar al cliente para confirmar si requiere materiales.`;
             }
             if (input) input.focus();
         }
@@ -20298,12 +20682,40 @@
                 else estadoRecordatorio = 'programado';
             }
 
+            // Revisar teléfono usado y última respuesta del cliente en el hilo de conversación
+            const telefonoUltimoContacto = ultNota && ultNota.telefonoContacto ? String(ultNota.telefonoContacto).trim() : '';
+            let tieneRespuestaCliente = false;
+            let ultimaRespuestaClienteTxt = '';
+            if (ultNota) {
+                if (String(ultNota.tipo || '').includes('Respuesta del Cliente')) {
+                    tieneRespuestaCliente = true;
+                    ultimaRespuestaClienteTxt = String(ultNota.texto || '').trim();
+                }
+                const conv = Array.isArray(ultNota.conversacion) ? ultNota.conversacion : [];
+                const respsCli = conv.filter(m => m.emisor === 'cliente');
+                if (respsCli.length > 0) {
+                    tieneRespuestaCliente = true;
+                    ultimaRespuestaClienteTxt = String(respsCli[respsCli.length - 1].texto || '').trim();
+                }
+                if (conv.length > 0) {
+                    const ultMsg = conv[conv.length - 1];
+                    const dm = new Date(ultMsg.fecha || '');
+                    if (!isNaN(dm.getTime()) && dm.getTime() > ultimoContactoTs) {
+                        ultimoContactoTs = dm.getTime();
+                    }
+                }
+            }
+
             return {
                 tieneNotas,
                 cantidadNotas: hist.length,
                 ultimaNota: ultNota,
+                ultimaNotaId: ultNota ? (ultNota.id || '') : '',
                 yaSeLeEscribio,
                 fechaAccionCorta,
+                telefonoUltimoContacto,
+                tieneRespuestaCliente,
+                ultimaRespuestaClienteTxt,
                 textoResumen: ultNota ? String(ultNota.texto || '').trim() : (c?.ultimoContacto ? 'Contacto iniciado por WhatsApp' : ''),
                 tipoUltima: ultNota ? (ultNota.tipo || '📌 Nota') : (yaSeLeEscribio ? '💬 Contactado' : ''),
                 fechaRecordatorioYmd,
@@ -20357,6 +20769,7 @@
             const tipo = selectTipo ? selectTipo.value : '💬 Ya se le escribió';
             const fechaContactoVal = document.getElementById('inputFechaContactoNota')?.value || '';
             const fechaSeguimientoVal = document.getElementById('inputFechaProximoSeguimientoNota')?.value || '';
+            const telefonoContactoVal = (document.getElementById('inputTelefonoNotaComercial')?.value || '').trim();
             const marcarContactado = Boolean(document.getElementById('checkMarcarContactadoNota')?.checked);
 
             const usuario = (typeof currentRole !== 'undefined' && currentRole === 'admin') 
@@ -20368,9 +20781,11 @@
                 fecha: new Date().toISOString(),
                 fechaContacto: fechaContactoVal,
                 fechaSeguimiento: fechaSeguimientoVal,
+                telefonoContacto: telefonoContactoVal,
                 tipo: tipo,
                 texto: texto,
-                usuario: usuario
+                usuario: usuario,
+                conversacion: []
             };
 
             const normNom = clienteNotasActual.normNom;
@@ -20389,6 +20804,8 @@
                 }
             }
 
+            data[normNom].nombre = clienteNotasActual.nombre;
+            data[normNom].telefonoContacto = telefonoContactoVal || data[normNom].telefonoContacto || '';
             data[normNom].historialNotas.unshift(nuevaNota);
             data[normNom].notas = nuevaNota.texto; // Mantener texto más reciente
             data[normNom].ultimoCambio = new Date().toISOString();
@@ -20399,6 +20816,7 @@
                 data[normNom].ultimoContacto = fechaContactoVal ? `${fechaContactoVal}T12:00:00` : new Date().toISOString();
             }
             guardarSeguimientoClientesData(data);
+            sincronizarNotaClienteConSheets(normNom, clienteNotasActual.nombre);
 
             if (input) input.value = '';
             const inpSeg = document.getElementById('inputFechaProximoSeguimientoNota');
@@ -20424,6 +20842,7 @@
         function eliminarNotaComercial(normNom, notaId) {
             if (!confirm('¿Está seguro de eliminar esta nota comercial?')) return;
 
+            registrarIdNotaEliminada(notaId);
             const data = cargarSeguimientoClientesData();
             if (!data[normNom] || !Array.isArray(data[normNom].historialNotas)) return;
 
@@ -20431,6 +20850,7 @@
             data[normNom].notas = data[normNom].historialNotas.length > 0 ? data[normNom].historialNotas[0].texto : '';
             data[normNom].ultimoCambio = new Date().toISOString();
             guardarSeguimientoClientesData(data);
+            sincronizarNotaClienteConSheets(normNom);
 
             renderHistorialNotasComerciales();
             renderSeguimientoClientes();
@@ -20443,6 +20863,207 @@
             }
 
             showToast('Nota Eliminada', 'La nota comercial ha sido removida.', 'info');
+        }
+
+        function cerrarVisorNotaCompleta() {
+            _notaComercialActivaVistaId = '';
+            const visor = document.getElementById('visorNotaCompletaSeleccionada');
+            if (visor) {
+                visor.classList.add('hidden');
+                visor.innerHTML = '';
+            }
+        }
+
+        function construirHtmlHiloConversacionNota(normNom, nota, sufijoId = 'list') {
+            const conv = Array.isArray(nota.conversacion) ? nota.conversacion : [];
+            const telDef = nota.telefonoContacto || (clienteNotasActual ? clienteNotasActual.telefono : '') || '';
+            const mensajesHtml = conv.length > 0
+                ? `<div class="space-y-2 pt-2 border-t border-slate-800/90">
+                    <span class="text-[10px] uppercase font-bold text-cyan-400 block"><i class="fa-solid fa-comments mr-1"></i>Seguimiento de Conversación (${conv.length}):</span>
+                    ${conv.map(msg => {
+                        const esCli = msg.emisor === 'cliente';
+                        const fMsg = formatearFechaHoraNota(msg.fecha);
+                        return `
+                            <div class="rounded-xl p-2.5 text-xs border ${esCli ? 'bg-sky-950/45 border-sky-500/40 mr-4' : 'bg-emerald-950/35 border-emerald-500/35 ml-4'}">
+                                <div class="flex items-center justify-between gap-2 text-[10px] mb-1">
+                                    <span class="font-black ${esCli ? 'text-sky-300' : 'text-emerald-300'} flex items-center gap-1.5 flex-wrap">
+                                        <span>${esCli ? '📥 Cliente contestó' : '📤 Nosotros dijimos'}</span>
+                                        ${msg.telefono ? `<span class="px-1.5 py-0.2 rounded bg-slate-900/90 text-slate-300 border border-slate-700 font-mono">📱 ${msg.telefono}</span>` : ''}
+                                        <span class="text-slate-400 font-normal">• ${fMsg}</span>
+                                    </span>
+                                    <button type="button" onclick="event.stopPropagation(); eliminarMensajeConversacionNota('${normNom}', '${nota.id}', '${msg.id}')" title="Eliminar este mensaje" class="text-slate-500 hover:text-rose-400 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                                </div>
+                                <p class="text-slate-100 whitespace-pre-wrap break-words leading-relaxed">${msg.texto}</p>
+                            </div>
+                        `;
+                    }).join('')}
+                   </div>`
+                : '';
+
+            return `
+                ${mensajesHtml}
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" onclick="event.stopPropagation(); toggleCajaRespuestaNota('${nota.id}_${sufijoId}')" class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-500/40 text-[11px] font-bold cursor-pointer transition-all inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-reply text-sky-400"></i>
+                        <span>+ Agregar lo que contestó el cliente / Seguir conversación</span>
+                    </button>
+                    ${sufijoId === 'list' ? `<button type="button" onclick="event.stopPropagation(); verNotaComercialCompleta('${nota.id}', true)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-[10px] font-bold cursor-pointer transition-all"><i class="fa-solid fa-expand mr-1"></i>Ver nota ampliada</button>` : ''}
+                </div>
+                <div id="boxRespNota_${nota.id}_${sufijoId}" onclick="event.stopPropagation()" class="hidden mt-2.5 bg-slate-950/95 border border-sky-500/40 rounded-xl p-3 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <select id="selEmisorResp_${nota.id}_${sufijoId}" class="bg-slate-900 border border-sky-500/40 rounded-lg px-2 py-1 text-[11px] font-bold text-sky-200 focus:outline-none cursor-pointer">
+                                <option value="cliente" selected>📥 Contestó el Cliente</option>
+                                <option value="nosotros">📤 Respondimos Nosotros</option>
+                            </select>
+                            <input type="text" id="inpTelResp_${nota.id}_${sufijoId}" value="${telDef.replace(/"/g, '&quot;')}" placeholder="Número (ej. 7890-1234)" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-mono text-emerald-300 w-36 focus:outline-none focus:border-emerald-400">
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1">
+                            <button type="button" onclick="rellenarChipRespuestaCliente('${nota.id}_${sufijoId}', 'Solicitó cotización de materiales.')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] cursor-pointer">Pidió cotización</button>
+                            <button type="button" onclick="rellenarChipRespuestaCliente('${nota.id}_${sufijoId}', 'Confirmó que sí realizará pedido próximamente.')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] cursor-pointer">Confirmó pedido</button>
+                            <button type="button" onclick="rellenarChipRespuestaCliente('${nota.id}_${sufijoId}', 'Indicó que por el momento no necesita material, contactar más adelante.')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] cursor-pointer">Por ahora no necesita</button>
+                        </div>
+                    </div>
+                    <textarea id="txtRespNota_${nota.id}_${sufijoId}" rows="2" placeholder="Escriba aquí lo que nos contestó el cliente o lo que se habló..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-400"></textarea>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="toggleCajaRespuestaNota('${nota.id}_${sufijoId}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white text-[11px] cursor-pointer">Cancelar</button>
+                        <button type="button" onclick="guardarMensajeConversacionNota('${normNom}', '${nota.id}', '${sufijoId}')" class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-[11px] cursor-pointer flex items-center gap-1">
+                            <i class="fa-solid fa-paper-plane text-[10px]"></i> Guardar en Conversación
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleCajaRespuestaNota(claveDom) {
+            const box = document.getElementById(`boxRespNota_${claveDom}`);
+            if (!box) return;
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                const txt = document.getElementById(`txtRespNota_${claveDom}`);
+                if (txt) txt.focus();
+            }
+        }
+
+        function rellenarChipRespuestaCliente(claveDom, textoSugerido) {
+            const txt = document.getElementById(`txtRespNota_${claveDom}`);
+            const sel = document.getElementById(`selEmisorResp_${claveDom}`);
+            if (sel) sel.value = 'cliente';
+            if (txt) {
+                txt.value = textoSugerido;
+                txt.focus();
+            }
+        }
+
+        function guardarMensajeConversacionNota(normNom, notaId, sufijoId) {
+            const txtEl = document.getElementById(`txtRespNota_${notaId}_${sufijoId}`);
+            const selEl = document.getElementById(`selEmisorResp_${notaId}_${sufijoId}`);
+            const telEl = document.getElementById(`inpTelResp_${notaId}_${sufijoId}`);
+            const texto = txtEl ? txtEl.value.trim() : '';
+            if (!texto) {
+                showToast('Aviso', 'Escriba la respuesta o comentario para agregarlo a la conversación.', 'info');
+                if (txtEl) txtEl.focus();
+                return;
+            }
+            const emisor = selEl ? selEl.value : 'cliente';
+            const telefono = telEl ? telEl.value.trim() : '';
+            const usuario = (typeof currentRole !== 'undefined' && currentRole === 'admin')
+                ? (typeof currentAdminUser !== 'undefined' && currentAdminUser ? currentAdminUser : 'Administración')
+                : 'Usuario';
+
+            const data = cargarSeguimientoClientesData();
+            if (!data[normNom] || !Array.isArray(data[normNom].historialNotas)) return;
+            const nota = data[normNom].historialNotas.find(n => n.id === notaId);
+            if (!nota) return;
+            if (!Array.isArray(nota.conversacion)) nota.conversacion = [];
+            if (telefono && !nota.telefonoContacto) nota.telefonoContacto = telefono;
+
+            nota.conversacion.push({
+                id: 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+                emisor,
+                texto,
+                telefono,
+                fecha: new Date().toISOString(),
+                usuario
+            });
+            data[normNom].ultimoCambio = new Date().toISOString();
+            guardarSeguimientoClientesData(data);
+            sincronizarNotaClienteConSheets(normNom, clienteNotasActual ? clienteNotasActual.nombre : '');
+
+            renderHistorialNotasComerciales();
+            if (_notaComercialActivaVistaId === notaId) {
+                verNotaComercialCompleta(notaId, false);
+            }
+            if (typeof renderSeguimientoClientes === 'function') renderSeguimientoClientes();
+            if (typeof actualizarNotificacionesClientesRiesgo === 'function') actualizarNotificacionesClientesRiesgo(false);
+            if (typeof refrescarKpiModalClientesEnVivoManteniendoScroll === 'function') refrescarKpiModalClientesEnVivoManteniendoScroll();
+
+            showToast('Conversación Actualizada', emisor === 'cliente' ? 'Se guardó lo que contestó el cliente.' : 'Se agregó el seguimiento a la conversación.', 'success');
+        }
+
+        function eliminarMensajeConversacionNota(normNom, notaId, msgId) {
+            if (!confirm('¿Eliminar este mensaje de la conversación?')) return;
+            registrarIdNotaEliminada(msgId);
+            const data = cargarSeguimientoClientesData();
+            if (!data[normNom] || !Array.isArray(data[normNom].historialNotas)) return;
+            const nota = data[normNom].historialNotas.find(n => n.id === notaId);
+            if (!nota || !Array.isArray(nota.conversacion)) return;
+            nota.conversacion = nota.conversacion.filter(m => m.id !== msgId);
+            data[normNom].ultimoCambio = new Date().toISOString();
+            guardarSeguimientoClientesData(data);
+            sincronizarNotaClienteConSheets(normNom);
+
+            renderHistorialNotasComerciales();
+            if (_notaComercialActivaVistaId === notaId) {
+                verNotaComercialCompleta(notaId, false);
+            }
+            if (typeof renderSeguimientoClientes === 'function') renderSeguimientoClientes();
+            if (typeof actualizarNotificacionesClientesRiesgo === 'function') actualizarNotificacionesClientesRiesgo(false);
+            if (typeof refrescarKpiModalClientesEnVivoManteniendoScroll === 'function') refrescarKpiModalClientesEnVivoManteniendoScroll();
+        }
+
+        function verNotaComercialCompleta(notaId, hacerScrollArriba = true) {
+            if (!clienteNotasActual) return;
+            const normNom = clienteNotasActual.normNom;
+            const historial = obtenerHistorialNotasCliente(normNom);
+            const nota = historial.find(n => n.id === notaId);
+            const visor = document.getElementById('visorNotaCompletaSeleccionada');
+            if (!nota || !visor) return;
+
+            _notaComercialActivaVistaId = notaId;
+            const fechaTxt = formatearFechaHoraNota(nota.fecha);
+            const telClean = nota.telefonoContacto && typeof limpiarTelefonoWhatsApp === 'function' ? limpiarTelefonoWhatsApp(nota.telefonoContacto) : '';
+            const telBadge = nota.telefonoContacto
+                ? `<a href="${telClean ? ('https://api.whatsapp.com/send?phone=' + telClean) : '#'}" ${telClean ? 'target="_blank"' : ''} class="px-2 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-mono font-bold inline-flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Número: ${nota.telefonoContacto}</a>`
+                : '';
+            const fContBadge = nota.fechaContacto ? `<span class="px-2 py-0.5 rounded-lg bg-slate-900 text-emerald-300 border border-emerald-500/30 text-[11px] font-mono">📅 Día: ${formatearYmdACorta(nota.fechaContacto)}</span>` : '';
+            const fSegBadge = nota.fechaSeguimiento ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-950 text-cyan-300 border border-cyan-500/40 text-[11px] font-mono font-bold">🔔 Próximo seguimiento: ${formatearYmdACorta(nota.fechaSeguimiento)}</span>` : '';
+
+            visor.innerHTML = `
+                <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-2.5">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black">${nota.tipo || '📌 Nota Comercial'}</span>
+                            ${telBadge}
+                            ${fContBadge}
+                            ${fSegBadge}
+                        </div>
+                        <span class="text-[11px] text-slate-400 block"><i class="fa-regular fa-clock mr-1"></i>Creada: ${fechaTxt}${nota.usuario ? ' • Por: ' + nota.usuario : ''}</span>
+                    </div>
+                    <button type="button" onclick="cerrarVisorNotaCompleta()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold cursor-pointer shrink-0">Cerrar vista</button>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+                    <span class="text-[10px] uppercase font-bold text-emerald-400 block mb-1">📤 Nota Completa / Mensaje Inicial:</span>
+                    <p class="text-sm text-white whitespace-pre-wrap break-words leading-relaxed">${nota.texto}</p>
+                </div>
+                ${construirHtmlHiloConversacionNota(normNom, nota, 'visor')}
+            `;
+            visor.classList.remove('hidden');
+
+            if (hacerScrollArriba) {
+                const scrollBody = document.getElementById('modalNotasScrollBody');
+                if (scrollBody) scrollBody.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         }
 
         function renderHistorialNotasComerciales() {
@@ -20472,24 +21093,27 @@
                 let badgeClass = 'bg-slate-800 text-slate-300 border-slate-700';
                 const t = nota.tipo || '📌 General';
                 if (t.includes('escribió') || t.includes('WhatsApp')) badgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+                else if (t.includes('Respuesta del Cliente')) badgeClass = 'bg-sky-500/20 text-sky-300 border-sky-500/40';
                 else if (t.includes('Llamada')) badgeClass = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
                 else if (t.includes('Recordatorio') || t.includes('Seguimiento')) badgeClass = 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
                 else if (t.includes('Cotización')) badgeClass = 'bg-purple-500/20 text-purple-300 border-purple-500/40';
                 else if (t.includes('Pedido') || t.includes('Despacho')) badgeClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40';
-                else if (t.includes('Preferencia')) badgeClass = 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
                 else if (t.includes('Reclamo') || t.includes('Inconformidad')) badgeClass = 'bg-rose-500/20 text-rose-400 border-rose-500/40';
 
                 const fechaTxt = formatearFechaHoraNota(nota.fecha);
-                const fContExtra = nota.fechaContacto ? `<span class="px-1.5 py-0.5 rounded bg-emerald-950/70 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono">Contactado: ${formatearYmdACorta(nota.fechaContacto)}</span>` : '';
-                const fSegExtra = nota.fechaSeguimiento ? `<span class="px-1.5 py-0.5 rounded bg-cyan-950/70 text-cyan-300 border border-cyan-500/35 text-[10px] font-mono font-bold"><i class="fa-solid fa-bell mr-1"></i>Seguimiento: ${formatearYmdACorta(nota.fechaSeguimiento)}</span>` : '';
+                const fContExtra = nota.fechaContacto ? `<span class="px-1.5 py-0.5 rounded bg-emerald-950/70 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono">📅 ${formatearYmdACorta(nota.fechaContacto)}</span>` : '';
+                const telExtra = nota.telefonoContacto ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[10px] font-mono font-bold"><i class="fa-brands fa-whatsapp mr-1"></i>${nota.telefonoContacto}</span>` : '';
+                const fSegExtra = nota.fechaSeguimiento ? `<span class="px-1.5 py-0.5 rounded bg-cyan-950/70 text-cyan-300 border border-cyan-500/35 text-[10px] font-mono font-bold"><i class="fa-solid fa-bell mr-1"></i>Seg: ${formatearYmdACorta(nota.fechaSeguimiento)}</span>` : '';
+                const activa = (_notaComercialActivaVistaId === nota.id);
 
                 html += `
-                    <div class="bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-2xl p-3.5 shadow-sm transition-all">
-                        <div class="flex items-center justify-between text-[11px] mb-2 pb-1.5 border-b border-slate-800/80">
+                    <div id="cardNotaComercial_${nota.id}" onclick="verNotaComercialCompleta('${nota.id}', true)" title="Toque para abrir y leer esta nota ampliada arriba" class="cursor-pointer bg-slate-900/90 hover:bg-slate-900 border ${activa ? 'border-cyan-400 ring-1 ring-cyan-400/40' : 'border-slate-800 hover:border-amber-500/40'} rounded-2xl p-3.5 shadow-sm transition-all space-y-2">
+                        <div class="flex items-center justify-between text-[11px] pb-1.5 border-b border-slate-800/80 gap-2">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${badgeClass}">
                                     ${t}
                                 </span>
+                                ${telExtra}
                                 ${fContExtra}
                                 ${fSegExtra}
                                 <span class="text-slate-400 flex items-center gap-1 text-[10px]">
@@ -20497,11 +21121,12 @@
                                 </span>
                                 ${nota.usuario ? `<span class="text-slate-500 text-[10px] font-medium"><i class="fa-solid fa-user-tie text-[9px] mr-1"></i>${nota.usuario}</span>` : ''}
                             </div>
-                            <button type="button" onclick="eliminarNotaComercial('${normNom}', '${nota.id}')" title="Eliminar nota" class="text-slate-500 hover:text-rose-400 text-xs p-1 cursor-pointer transition-colors">
+                            <button type="button" onclick="event.stopPropagation(); eliminarNotaComercial('${normNom}', '${nota.id}')" title="Eliminar nota" class="text-slate-500 hover:text-rose-400 text-xs p-1 cursor-pointer transition-colors shrink-0">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
-                        <p class="text-xs text-slate-200 whitespace-pre-wrap leading-relaxed">${nota.texto}</p>
+                        <p class="text-xs sm:text-[13px] text-slate-100 whitespace-pre-wrap break-words leading-relaxed">${nota.texto}</p>
+                        ${construirHtmlHiloConversacionNota(normNom, nota, 'list')}
                     </div>
                 `;
             });
@@ -20575,9 +21200,12 @@
             if (cliente.estadoSeguimiento === 'pendiente' || cliente.estadoSeguimiento === 'llamar_hoy') {
                 const data = cargarSeguimientoClientesData();
                 if (!data[normNom]) data[normNom] = {};
+                data[normNom].nombre = cliente.nombre;
                 data[normNom].estado = 'contactado';
                 data[normNom].ultimoContacto = new Date().toISOString();
+                data[normNom].ultimoCambio = new Date().toISOString();
                 guardarSeguimientoClientesData(data);
+                sincronizarNotaClienteConSheets(normNom, cliente.nombre);
                 actualizarContadorSeguimientoBadge();
             }
 
@@ -23498,11 +24126,11 @@
 
                 let avisoContactoHtml = '';
                 if (seg.estadoRecordatorio === 'hoy' || seg.estadoRecordatorio === 'vencido') {
-                    avisoContactoHtml = `<span class="px-1.5 py-0.2 rounded bg-amber-500/25 text-amber-200 border border-amber-400/50 font-bold">🔔 Seg: ${seg.fechaRecordatorioCorta}</span>`;
+                    avisoContactoHtml = `<button type="button" onclick="abrirModalNotasComerciales('${normKey}', '${enc}', '${seg.ultimaNotaId || ''}')" class="px-1.5 py-0.2 rounded bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/50 font-bold cursor-pointer">🔔 Seg: ${seg.fechaRecordatorioCorta}</button>`;
                 } else if (seg.yaSeLeEscribio) {
-                    avisoContactoHtml = `<span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold" title="${(seg.textoResumen || '').replace(/"/g, '&quot;')}">✅ Ya se le escribió${seg.fechaAccionCorta ? ' (' + seg.fechaAccionCorta + ')' : ''}</span>`;
+                    avisoContactoHtml = `<button type="button" onclick="abrirModalNotasComerciales('${normKey}', '${enc}', '${seg.ultimaNotaId || ''}')" class="px-1.5 py-0.2 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 font-bold cursor-pointer" title="Tocar para ver la nota completa">✅ Ya se le escribió${seg.fechaAccionCorta ? ' (' + seg.fechaAccionCorta + ')' : ''}${seg.tieneRespuestaCliente ? ' • 📥 Contestó' : ''}</button>`;
                 } else if (seg.tieneNotas) {
-                    avisoContactoHtml = `<span class="px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold">📝 ${seg.cantidadNotas} nota${seg.cantidadNotas === 1 ? '' : 's'}</span>`;
+                    avisoContactoHtml = `<button type="button" onclick="abrirModalNotasComerciales('${normKey}', '${enc}', '${seg.ultimaNotaId || ''}')" class="px-1.5 py-0.2 rounded bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-300 border border-cyan-500/40 font-bold cursor-pointer" title="Tocar para ver las notas completas">📝 ${seg.cantidadNotas} nota${seg.cantidadNotas === 1 ? '' : 's'}</button>`;
                 }
 
                 return `
@@ -23557,11 +24185,13 @@
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         <button type="button" onclick="abrirModalExpedienteCliente('${enc}')" class="font-bold text-slate-100 hover:text-cyan-300 text-left truncate cursor-pointer">${cli.nombre}</button>
                                         ${estadoPill}
+                                        ${seg.telefonoUltimoContacto ? `<span class="text-[9px] font-mono text-emerald-300">📱 ${seg.telefonoUltimoContacto}</span>` : ''}
                                     </div>
-                                    <div class="text-[10px] text-slate-300 truncate mt-0.5" title="${seg.textoResumen.replace(/"/g, '&quot;')}">"${txtCorto}"</div>
+                                    <button type="button" onclick="abrirModalNotasComerciales('${normKey}', '${enc}', '${seg.ultimaNotaId || ''}')" class="text-[10px] text-slate-300 hover:text-amber-300 text-left truncate block w-full mt-0.5 cursor-pointer" title="Tocar para leer toda la nota completa y su conversación">"${txtCorto}" <span class="text-amber-300 font-bold underline">Ver nota</span></button>
+                                    ${seg.tieneRespuestaCliente ? `<div onclick="abrirModalNotasComerciales('${normKey}', '${enc}', '${seg.ultimaNotaId || ''}')" class="text-[10px] text-sky-300 font-semibold truncate cursor-pointer">📥 Cliente contestó: "${seg.ultimaRespuestaClienteTxt}"</div>` : ''}
                                 </div>
                                 <div class="flex items-center gap-1 shrink-0 pt-0.5">
-                                    <button type="button" onclick="abrirModalNotasComerciales('${normKey}', '${enc}')" title="Abrir bitácora de notas (${seg.cantidadNotas})" class="p-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 cursor-pointer"><i class="fa-solid fa-note-sticky text-[10px]"></i></button>
+                                    <button type="button" onclick="abrirModalNotasComerciales('${normKey}', '${enc}', '${seg.ultimaNotaId || ''}')" title="Ver toda la nota y conversación (${seg.cantidadNotas})" class="p-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 cursor-pointer"><i class="fa-solid fa-note-sticky text-[10px]"></i></button>
                                     <button type="button" onclick="contactarClienteSeguimientoWhatsApp('${enc}')" title="Escribir por WhatsApp" class="p-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-400 cursor-pointer"><i class="fa-brands fa-whatsapp text-[11px]"></i></button>
                                 </div>
                             </div>
@@ -24534,11 +25164,15 @@
                     }).join('')
                     : '<tr><td colspan="5" class="py-6 text-center text-slate-500 italic">Sin compras registradas.</td></tr>';
 
-                const notasCrm = Array.isArray(cliObj.historialNotas) ? cliObj.historialNotas.slice(0, 3) : [];
+                const notasCrm = Array.isArray(cliObj.historialNotas) ? cliObj.historialNotas.slice(0, 4) : [];
+                const encCliNotas = encodeURIComponent(cliObj.nombre || '');
                 const notasHtml = notasCrm.length > 0
-                    ? `<div class="mt-3 pt-2.5 border-t border-slate-800 space-y-1">
-                        <span class="text-[10px] uppercase font-bold text-amber-400 block"><i class="fa-solid fa-note-sticky mr-1"></i>Notas CRM recientes (${cliObj.historialNotas.length}):</span>
-                        ${notasCrm.map(n => `<div class="text-[11px] text-slate-300 bg-slate-950/70 border border-slate-800 rounded-lg px-2 py-1"><strong class="text-amber-300">${n.tipo || 'Nota'}:</strong> ${n.texto || ''}</div>`).join('')}
+                    ? `<div class="mt-3 pt-2.5 border-t border-slate-800 space-y-1.5">
+                        <span class="text-[10px] uppercase font-bold text-amber-400 block"><i class="fa-solid fa-note-sticky mr-1"></i>Notas CRM recientes (${cliObj.historialNotas.length} — toque para leer completa o agregar respuesta):</span>
+                        ${notasCrm.map(n => {
+                            const convCnt = Array.isArray(n.conversacion) ? n.conversacion.length : 0;
+                            return `<div onclick="abrirModalNotasComerciales('${rep.normNom}', '${encCliNotas}', '${n.id || ''}')" class="cursor-pointer text-[11px] text-slate-200 bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-lg px-2.5 py-1.5 transition-colors"><div class="flex flex-wrap items-center justify-between gap-1"><strong class="text-amber-300">${n.tipo || 'Nota'}${n.telefonoContacto ? ' • 📱 ' + n.telefonoContacto : ''}:</strong><span class="text-[10px] text-cyan-300 font-bold">${convCnt > 0 ? ('💬 ' + convCnt + ' resp. • ') : ''}Ver completa →</span></div><div class="mt-0.5 whitespace-pre-wrap break-words">${n.texto || ''}</div></div>`;
+                        }).join('')}
                        </div>`
                     : '';
 
@@ -25213,16 +25847,23 @@
                                 } else {
                                     const ult = hist[0];
                                     const rawTxt = (ult.texto || '').replace(/"/g, '&quot;');
-                                    const corto = rawTxt.length > 26 ? rawTxt.substring(0, 26) + '...' : rawTxt;
+                                    const corto = rawTxt.length > 28 ? rawTxt.substring(0, 28) + '...' : rawTxt;
+                                    const convLen = Array.isArray(ult.conversacion) ? ult.conversacion.length : 0;
                                     return `
-                                        <button type="button" onclick="abrirModalNotasComerciales('${normKey}', '${encodeURIComponent(c.nombre)}')" title="${rawTxt} (Tocar para ver las ${cant} notas)" class="text-left px-2.5 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:border-amber-500/60 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center justify-between gap-2 min-w-[170px] max-w-[240px] shadow-sm">
-                                            <div class="truncate flex items-center gap-1.5 min-w-0">
-                                                <i class="fa-solid fa-note-sticky text-amber-400 shrink-0 text-xs"></i>
-                                                <span class="truncate text-slate-200 text-[11px]">${corto}</span>
+                                        <button type="button" onclick="abrirModalNotasComerciales('${normKey}', '${encodeURIComponent(c.nombre)}', '${ult.id || ''}')" title="Tocar para ver TODA la nota completa y su conversación (${cant} notas)" class="text-left px-2.5 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:border-amber-500/60 rounded-xl text-xs font-medium transition-all cursor-pointer flex flex-col gap-0.5 min-w-[180px] max-w-[250px] shadow-sm">
+                                            <div class="w-full flex items-center justify-between gap-2">
+                                                <div class="truncate flex items-center gap-1.5 min-w-0">
+                                                    <i class="fa-solid fa-note-sticky text-amber-400 shrink-0 text-xs"></i>
+                                                    <span class="truncate text-slate-200 text-[11px]">${corto}</span>
+                                                </div>
+                                                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500/30 text-amber-300 shrink-0">
+                                                    ${cant}
+                                                </span>
                                             </div>
-                                            <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500/30 text-amber-300 shrink-0">
-                                                ${cant}
-                                            </span>
+                                            <div class="flex items-center gap-2 text-[9px] text-cyan-300 font-semibold">
+                                                ${ult.telefonoContacto ? `<span class="text-emerald-300 font-mono">📱 ${ult.telefonoContacto}</span>` : ''}
+                                                ${convLen > 0 ? `<span class="text-sky-300">💬 ${convLen} resp.</span>` : '<span>Ver completa →</span>'}
+                                            </div>
                                         </button>
                                     `;
                                 }
