@@ -21162,6 +21162,34 @@
             badge.innerText = inactivosOPendientes;
         }
 
+        function capitalizarPalabraNombre(w) {
+            if (!w) return '';
+            const lower = String(w).toLowerCase();
+            return lower.charAt(0).toUpperCase() + lower.slice(1);
+        }
+
+        function obtenerPrimerNombreSaludoCliente(nombreCompleto) {
+            let limpio = String(nombreCompleto || '').trim();
+            if (!limpio) return '';
+            // Limpiar sufijos societarios como ", S.A. DE C.V."
+            limpio = limpio.replace(/[,.\s]*\bS\.?\s*A\.?\s*(?:DE\s*C\.?\s*V\.?)?\b.*$/i, '').trim();
+
+            const conectoresMin = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'e']);
+            const esEmpresa = /\b(inmobiliaria|constructora|corporaci[oó]n|asociaci[oó]n|alcald[ií]a|ministerio|fundaci[oó]n|inversiones|distribuidora|ferreter[ií]a|iglesia|colegio|hospital|empresa|grupo|taller|residencial|condominio|comercial|servicios|proyectos)\b/i.test(limpio);
+
+            if (esEmpresa) {
+                return limpio.split(/\s+/).map((p, i) => {
+                    const lw = p.toLowerCase();
+                    return (i > 0 && conectoresMin.has(lw)) ? lw : capitalizarPalabraNombre(p);
+                }).join(' ');
+            }
+
+            // Para personas naturales: quitar títulos de cortesía iniciales y tomar únicamente el primer nombre
+            limpio = limpio.replace(/^(?:ing|arq|lic|licda|dr|dra|sr|sra|srta|don|doña|prof|maestro)\.?\s+/i, '').trim();
+            const primerToken = limpio.split(/\s+/)[0] || limpio;
+            return capitalizarPalabraNombre(primerToken);
+        }
+
         function contactarClienteSeguimientoWhatsApp(nombreEncoded) {
             const nom = decodeURIComponent(nombreEncoded);
             const normNom = normalizarTextoClave(nom);
@@ -21174,45 +21202,105 @@
                 return;
             }
 
-            const cleanTel = limpiarTelefonoWhatsApp(cliente.telefono);
-            const sucursalNom = (cliente.sucursalPrincipal && cliente.sucursalPrincipal !== 'Sin compras') ? cliente.sucursalPrincipal : 'nuestras sucursales';
-            const materialesTxt = (cliente.materialesHabituales && cliente.materialesHabituales.length > 0) 
-                ? cliente.materialesHabituales.join(', ')
-                : 'materiales de construcción y ferretería';
+            const listaTelsCli = (typeof parsearListaTelefonos === 'function')
+                ? parsearListaTelefonos(cliente.telefono)
+                : [];
+            const telPrincipalUsado = listaTelsCli.length > 0 ? listaTelsCli[0] : String(cliente.telefono).trim();
+            const cleanTel = limpiarTelefonoWhatsApp(telPrincipalUsado);
+            const primerNombre = obtenerPrimerNombreSaludoCliente(cliente.nombre);
 
-            let intro = `¡Hola *${cliente.nombre}*! Un gusto saludarle.`;
-            let cuerpo = '';
+            const mensajeCompleto =
+`¡Hola ${primerNombre}!  
+Le saludamos de Ferretería Ferrogar 👋
 
-            if (cliente.diasSinComprar > 30) {
-                cuerpo = `Le escribimos de *${sucursalNom}* / LogiFlow. Queríamos consultar cómo marchan sus proyectos de construcción y ponernos a su completa disposición con excelentes precios y disponibilidad inmediata en *${materialesTxt}*.`;
-            } else if (cliente.diasSinComprar > 15) {
-                cuerpo = `Le escribimos cordialmente de *${sucursalNom}*. Nos gustaría saber si tiene proyectos activos o requiere cotización de *${materialesTxt}* para coordinarle despacho prioritario.`;
-            } else {
-                cuerpo = `Le saludamos de *${sucursalNom}*. Queremos darle seguimiento a sus compras recientes de *${materialesTxt}* y consultar si necesita programación de nuevos envíos o pedidos esta semana.`;
-            }
+Estábamos revisando nuestros registros de entregas y nos dio gusto recordar cuando te apoyamos con material para tu proyecto. Queríamos saludarte y ponernos nuevamente a tus órdenes.
 
-            const cierre = `¿Le gustaría que le preparemos alguna cotización sin compromiso? ¡Quedamos atentos para atenderle con gusto!`;
-            const mensajeCompleto = `${intro}\n\n${cuerpo}\n\n${cierre}`;
+Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hierro, cemento, lámina o acabados, mándame tu lista por aquí y con gusto te armamos una cotización rápida con precios especiales y entrega directa hasta donde estés.
+
+¿Tienes algún proyecto en puerta o en marcha en este momento que podamos ayudarle?`;
 
             const url = `https://api.whatsapp.com/send?phone=${cleanTel}&text=${encodeURIComponent(mensajeCompleto)}`;
             
-            // Marcar como contactado automáticamente si estaba pendiente
-            if (cliente.estadoSeguimiento === 'pendiente' || cliente.estadoSeguimiento === 'llamar_hoy') {
-                const data = cargarSeguimientoClientesData();
-                if (!data[normNom]) data[normNom] = {};
-                data[normNom].nombre = cliente.nombre;
+            // Crear automáticamente la Nota Comercial con el mensaje enviado y el número usado
+            const ahora = new Date();
+            const hoyYmd = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
+            const fechaDiaTxt = `${String(ahora.getDate()).padStart(2, '0')}/${String(ahora.getMonth() + 1).padStart(2, '0')}/${ahora.getFullYear()}`;
+            const usuarioAuto = (typeof currentRole !== 'undefined' && currentRole === 'admin')
+                ? (typeof currentAdminUser !== 'undefined' && currentAdminUser ? currentAdminUser : 'Administración')
+                : 'Usuario';
+
+            const data = cargarSeguimientoClientesData();
+            if (!data[normNom]) data[normNom] = {};
+            if (!Array.isArray(data[normNom].historialNotas)) {
+                data[normNom].historialNotas = [];
+                if (data[normNom].notas && typeof data[normNom].notas === 'string' && data[normNom].notas.trim()) {
+                    data[normNom].historialNotas.push({
+                        id: 'nota_legacy_' + Date.now(),
+                        fecha: data[normNom].ultimoCambio || ahora.toISOString(),
+                        tipo: '📌 General',
+                        texto: data[normNom].notas.trim(),
+                        usuario: 'Administración',
+                        conversacion: []
+                    });
+                }
+            }
+
+            // Evitar duplicado si se presionó dos veces seguidas en menos de 60 segundos
+            const ultNotaExistente = data[normNom].historialNotas[0];
+            const tsUltimaNota = ultNotaExistente && ultNotaExistente.fecha ? (new Date(ultNotaExistente.fecha).getTime() || 0) : 0;
+            const esDuplicadoInmediato = Boolean(
+                ultNotaExistente &&
+                ultNotaExistente.origenAutoWhatsApp === true &&
+                (ahora.getTime() - tsUltimaNota) < 60000
+            );
+
+            if (!esDuplicadoInmediato) {
+                const textoNotaAuto = `Se le escribió por WhatsApp el día ${fechaDiaTxt} al número ${telPrincipalUsado}.\n\nMensaje enviado a ${cliente.nombre}:\n"${mensajeCompleto}"`;
+                const notaAutoWhatsApp = {
+                    id: 'nota_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+                    fecha: ahora.toISOString(),
+                    fechaContacto: hoyYmd,
+                    fechaSeguimiento: '',
+                    telefonoContacto: telPrincipalUsado,
+                    tipo: '💬 Ya se le escribió',
+                    texto: textoNotaAuto,
+                    usuario: usuarioAuto,
+                    origenAutoWhatsApp: true,
+                    conversacion: []
+                };
+                data[normNom].historialNotas.unshift(notaAutoWhatsApp);
+                data[normNom].notas = textoNotaAuto;
+            }
+
+            data[normNom].nombre = cliente.nombre;
+            data[normNom].telefonoContacto = telPrincipalUsado;
+            if (!data[normNom].estado || data[normNom].estado === 'pendiente' || data[normNom].estado === 'llamar_hoy') {
                 data[normNom].estado = 'contactado';
-                data[normNom].ultimoContacto = new Date().toISOString();
-                data[normNom].ultimoCambio = new Date().toISOString();
-                guardarSeguimientoClientesData(data);
-                sincronizarNotaClienteConSheets(normNom, cliente.nombre);
-                actualizarContadorSeguimientoBadge();
+            }
+            data[normNom].ultimoContacto = ahora.toISOString();
+            data[normNom].ultimoCambio = ahora.toISOString();
+            guardarSeguimientoClientesData(data);
+            sincronizarNotaClienteConSheets(normNom, cliente.nombre);
+            if (typeof actualizarContadorSeguimientoBadge === 'function') actualizarContadorSeguimientoBadge();
+
+            if (clienteExpedienteActual && normalizarTextoClave(clienteExpedienteActual.nombre) === normNom) {
+                const btnExp = document.getElementById('expedienteBtnNotasText');
+                if (btnExp) btnExp.innerText = `Notas Comerciales (${data[normNom].historialNotas.length})`;
+                if (typeof renderSeccion360EnExpedienteCliente === 'function') {
+                    renderSeccion360EnExpedienteCliente(clienteExpedienteActual.nombre);
+                }
+            }
+            if (clienteNotasActual && clienteNotasActual.normNom === normNom) {
+                renderHistorialNotasComerciales();
             }
 
             window.open(url, '_blank');
             renderSeguimientoClientes();
             if (typeof actualizarNotificacionesClientesRiesgo === 'function') actualizarNotificacionesClientesRiesgo(false);
             if (typeof refrescarKpiModalClientesEnVivoManteniendoScroll === 'function') refrescarKpiModalClientesEnVivoManteniendoScroll();
+            if (!esDuplicadoInmediato) {
+                showToast('Nota Comercial Creada', `Se guardó automáticamente la nota con el WhatsApp enviado a ${cliente.nombre}.`, 'success');
+            }
         }
 
         function irASeguimientoCliente(nombreEncoded) {
