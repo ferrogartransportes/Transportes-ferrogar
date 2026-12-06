@@ -671,12 +671,12 @@
                                         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Monto Mercancía Total ($)</label>
                                         <input type="text" id="manInputMonto" autocomplete="off" placeholder="Ej. $1,150.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-accentBlue">
                                     </div>
-                                    <!-- OPCIÓN RÁPIDA: BUSCAR Y VINCULAR 2DO JSON EN DRIVE (IDEAL PARA MULTIVIAJE CON 2 FACTURAS / CCF) -->
-                                    <div class="md:col-span-3 pt-0.5">
+                                    <!-- DETECCIÓN AUTOMÁTICA DE 2DO JSON EN MULTIVIAJE (OCULTO EN 1 VIAJE NORMAL, SE MUESTRA AUTOMÁTICO EN 2+ VIAJES O 2 NÚMEROS) -->
+                                    <div id="wrapAutoSegundoJsonMultiViaje" class="hidden md:col-span-3 pt-0.5">
                                         <div class="flex flex-wrap items-center justify-between gap-2">
                                             <button type="button" id="btnToggleSegundoJsonAsignacion" onclick="togglePanelSegundoJsonAsignacion()" class="px-3 py-1.5 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/40 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-xs">
-                                                <i class="fa-solid fa-layer-group text-amber-400"></i>
-                                                <span id="lblBtnToggleSegundoJsonAsig">+ Buscar / Agregar 2do JSON en Drive (2da Factura o CCF en Multiviaje)</span>
+                                                <i class="fa-brands fa-google-drive text-amber-400"></i>
+                                                <span id="lblBtnToggleSegundoJsonAsig">Multiviaje detectado: ¿Lleva 2da Factura / CCF? Buscar 2do JSON en Drive</span>
                                             </button>
                                             <span id="resumenConsolidadoDosJsonAsignacion" class="hidden text-[11px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-lg font-mono"></span>
                                         </div>
@@ -755,7 +755,10 @@
                                             </span>
                                             <span id="badgeConteoDocsMultiples" class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-semibold">1 documento</span>
                                         </div>
-                                        <div class="flex items-center gap-2">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <button type="button" onclick="buscarTodasFilasFacturasEnDrive()" class="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer" title="Buscar en Google Drive todos los JSON de las facturas/CCF ingresadas">
+                                                <i class="fa-brands fa-google-drive text-amber-400"></i> <span>Buscar Todas en Drive</span>
+                                            </button>
                                             <button type="button" onclick="document.getElementById('inputCargarMultiplesJsonDocs').click()" class="px-2.5 py-1.5 bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/30 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer" title="Cargar varios archivos .json para agregar múltiples facturas de una vez">
                                                 <i class="fa-solid fa-file-circle-plus text-cyan-400"></i> <span>Cargar Archivos JSON</span>
                                             </button>
@@ -3892,9 +3895,6 @@
                         </a>
                         <button id="btnBuscarDriveEnSheet" type="button" onclick="iniciarBusquedaDriveDesdeSheet()" class="px-3.5 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer min-h-[38px] shadow-sm" title="Buscar factura o CCF en Google Drive">
                             <i class="fa-brands fa-google-drive text-amber-400"></i> <span id="labelBtnBuscarDriveSheet">Buscar en Drive</span>
-                        </button>
-                        <button id="btnBuscarSegundoJsonDriveSheet" type="button" onclick="abrirBuscadorSegundoJsonEnSheet()" class="px-3 py-2 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer min-h-[38px] shadow-sm" title="Buscar y agregar un 2do JSON de Google Drive a esta factura o multiviaje">
-                            <i class="fa-solid fa-layer-group text-amber-300"></i> <span>+ 2do JSON Drive</span>
                         </button>
                         <button onclick="imprimirHojaFactura()" class="flex-1 sm:flex-none justify-center px-3.5 py-2 bg-accentBlue hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-md cursor-pointer min-h-[38px]">
                             <i class="fa-solid fa-print"></i> <span>Imprimir</span>
@@ -11370,8 +11370,91 @@
         function dividirNumerosMultiDocumentoTexto(textoFactura) {
             const limpio = limpiarSufijoViajeFactura(String(textoFactura || '').trim());
             if (!limpio) return [];
-            if (!/(\+|\s\/\s|&|,|\s+y\s+)/i.test(limpio)) return [limpio];
-            return limpio.split(/\s*(?:\+|\/|&|,|\by\b)\s*/i).map(s => s.trim()).filter(Boolean);
+            // Detectar separadores explícitos entre 2 o más documentos: +, /, &, coma, punto y coma, " y ", o guion con espacios entre dos correlativos (ej. "815 - 816")
+            if (/(\+|\/|&|,|;|\s+y\s+)/i.test(limpio)) {
+                return limpio.split(/\s*(?:\+|\/|&|,|;|\by\b)\s*/i).map(s => s.trim()).filter(Boolean);
+            }
+            const mGuionDosNums = limpio.match(/^((?:FACTURA|FACT|FAC|FCF|CCF|CREDITO\s*FISCAL|CREDITO)?[-_\s]*\d+)\s+[-–]\s+((?:FACTURA|FACT|FAC|FCF|CCF|CREDITO\s*FISCAL|CREDITO)?[-_\s]*\d+)$/i);
+            if (mGuionDosNums) {
+                return [mGuionDosNums[1].trim(), mGuionDosNums[2].trim()];
+            }
+            return [limpio];
+        }
+
+        /**
+         * Detecta automáticamente si un registro tiene 2 o más documentos (Facturas / CCF) para buscarlos por Google Drive:
+         * - Desde r.subFacturas (cuando se crearon varias facturas agrupadas)
+         * - Desde r.factura con 2 números (ej. "CCF-815 + CCF-816", "815 / 816", "CCF 815 y 816")
+         * - Desde r.descripcion "[Facturas/CCF agrupadas: ...]"
+         */
+        function detectarDocumentosDeFacturaParaDrive(r) {
+            if (!r) return [];
+            const docs = [];
+            const vistos = new Set();
+            const tipoDefault = String(r.tipoDocumento || detectarTipoPrefijoFactura(r.factura || '') || 'CCF').toUpperCase().includes('CCF') ? 'CCF' : 'FACTURA';
+
+            const registrarDocDet = (rawNum, rawTipo, tieneJsonDirecto) => {
+                const nLimp = limpiarSufijoViajeFactura(String(rawNum || '').trim());
+                if (!nLimp) return;
+                const dig = (typeof extraerNumeroLimpioFactura === 'function') ? extraerNumeroLimpioFactura(nLimp) : nLimp.replace(/\D/g, '');
+                const tDet = rawTipo || detectarTipoPrefijoFactura(nLimp) || tipoDefault;
+                const tNorm = String(tDet).toUpperCase().includes('CCF') ? 'CCF' : 'FACTURA';
+                const clave = `${tNorm}:${dig || nLimp.toLowerCase()}`;
+                if (vistos.has(clave)) return;
+                vistos.add(clave);
+
+                const pref = tNorm === 'CCF'
+                    ? (nLimp.toUpperCase().startsWith('CCF') ? '' : 'CCF-')
+                    : (nLimp.toUpperCase().startsWith('FAC') ? '' : 'FAC-');
+                const label = /^(CCF|FAC|FACT|DTE)/i.test(nLimp) ? nLimp : `${pref}${nLimp}`;
+                const locJ = (typeof obtenerJsonFacturaLocal === 'function') ? (obtenerJsonFacturaLocal(label, tNorm) || obtenerJsonFacturaLocal(nLimp, tNorm)) : null;
+                docs.push({
+                    numero: nLimp,
+                    digitos: dig,
+                    label: label,
+                    tipo: tNorm,
+                    tieneJson: Boolean(tieneJsonDirecto || (locJ && (locJ.parsed || locJ.raw)))
+                });
+            };
+
+            if (Array.isArray(r.subFacturas) && r.subFacturas.length >= 2) {
+                r.subFacturas.forEach(sf => {
+                    if (!sf) return;
+                    registrarDocDet(sf.factura || sf.docCompleto || sf.numero, sf.tipo || '', Boolean(sf.jsonData || sf.jsonRaw));
+                });
+            }
+
+            if (docs.length < 2) {
+                const partesFact = dividirNumerosMultiDocumentoTexto(r.factura || '');
+                if (partesFact.length >= 2) {
+                    const tipoPrimero = detectarTipoPrefijoFactura(partesFact[0]) || tipoDefault;
+                    partesFact.forEach((p, idx) => {
+                        const tP = detectarTipoPrefijoFactura(p) || tipoPrimero;
+                        const subMatch = Array.isArray(r.subFacturas) ? r.subFacturas[idx] : null;
+                        const yaTiene = subMatch ? Boolean(subMatch.jsonData || subMatch.jsonRaw) : (idx === 0 ? Boolean(r.jsonData || r.jsonRaw) : false);
+                        registrarDocDet(p, tP, yaTiene);
+                    });
+                }
+            }
+
+            if (docs.length < 2 && r.descripcion) {
+                const mAgrup = String(r.descripcion).match(/\[(?:Facturas\/CCF agrupadas|2 Documentos vinculados):\s*([^\]]+)\]/i);
+                if (mAgrup && mAgrup[1]) {
+                    const tokens = mAgrup[1].split(',').map(t => t.replace(/\(.*?\)/g, '').trim()).filter(Boolean);
+                    if (tokens.length >= 2) {
+                        tokens.forEach((tk, idx) => {
+                            const subMatch = Array.isArray(r.subFacturas) ? r.subFacturas[idx] : null;
+                            registrarDocDet(tk, detectarTipoPrefijoFactura(tk) || tipoDefault, Boolean(subMatch && (subMatch.jsonData || subMatch.jsonRaw)));
+                        });
+                    }
+                }
+            }
+
+            if (docs.length === 0 && r.factura) {
+                registrarDocDet(r.factura, tipoDefault, Boolean(r.jsonData || r.jsonRaw));
+            }
+
+            return docs;
         }
 
         async function buscarDocumentoEnGoogleDrive(optNumero, forzarSinCache = false, sinFecha = false) {
@@ -11383,16 +11466,18 @@
                 return;
             }
 
-            // Si el usuario escribió dos números juntos (ej. "815 + 816" o "CCF-815, CCF-816"), separar automáticamente el 2do número al panel de 2do JSON
+            // Si el usuario escribió dos números juntos (ej. "815 + 816" o "CCF-815, CCF-816"), detectarlo automáticamente y buscar ambos en Drive!
             if (!optNumero) {
                 const partesNum = dividirNumerosMultiDocumentoTexto(num);
                 if (partesNum.length >= 2) {
                     num = partesNum[0];
                     if (inpFactura) inpFactura.value = partesNum[0];
+                    const wrapAuto2 = document.getElementById('wrapAutoSegundoJsonMultiViaje');
                     const panel2 = document.getElementById('panelSegundoJsonAsignacion');
                     const inpFact2 = document.getElementById('manInputFactura2');
                     const selTipo1 = document.getElementById('manInputTipoDocumento');
                     const selTipo2 = document.getElementById('manInputTipoDocumento2');
+                    if (wrapAuto2) wrapAuto2.classList.remove('hidden');
                     if (panel2) panel2.classList.remove('hidden');
                     if (inpFact2 && !inpFact2.value.trim()) {
                         inpFact2.value = partesNum.slice(1).join(' + ');
@@ -11402,6 +11487,8 @@
                         selTipo2.value = (t2Hint === 'CCF' || t2Hint === 'FACTURA') ? t2Hint : selTipo1.value;
                     }
                     actualizarUiBotonSegundoJsonAsignacion();
+                    await buscarAmbosDocumentosDriveAsignacion();
+                    return;
                 }
             }
 
@@ -11802,16 +11889,27 @@
         window.segundoJsonImportadoAsignacion = null;
 
         function actualizarUiBotonSegundoJsonAsignacion() {
+            const wrapAuto = document.getElementById('wrapAutoSegundoJsonMultiViaje');
             const panel = document.getElementById('panelSegundoJsonAsignacion');
             const lbl = document.getElementById('lblBtnToggleSegundoJsonAsig');
+            const cantViajes = parseInt(document.getElementById('manInputCantidadViajes')?.value || '1', 10) || 1;
+            const tieneSegActivo = Boolean(window.segundoJsonImportadoAsignacion || (document.getElementById('manInputFactura2')?.value || '').trim());
+
+            if (wrapAuto) {
+                if (cantViajes >= 2 || tieneSegActivo) {
+                    wrapAuto.classList.remove('hidden');
+                } else {
+                    wrapAuto.classList.add('hidden');
+                }
+            }
             if (!panel || !lbl) return;
             const abierto = !panel.classList.contains('hidden');
             if (window.segundoJsonImportadoAsignacion) {
                 lbl.textContent = `2do JSON Activo (#${window.segundoJsonImportadoAsignacion.numeroCorto || window.segundoJsonImportadoAsignacion.numero || '2'}) — Ver / Editar`;
             } else {
                 lbl.textContent = abierto
-                    ? 'Ocultar panel de 2do JSON en Drive'
-                    : '+ Buscar / Agregar 2do JSON en Drive (2da Factura o CCF en Multiviaje)';
+                    ? 'Ocultar buscador de 2do JSON en Drive'
+                    : 'Multiviaje detectado: ¿Lleva 2da Factura / CCF? Buscar 2do JSON en Drive';
             }
         }
 
@@ -12287,22 +12385,130 @@
             return { porcentaje: 85, etiqueta: '85% Coincidencia Parcial', nivel: 'moderada' };
         }
 
+        async function buscarTodasFilasFacturasEnDrive() {
+            if (!Array.isArray(filasFacturasAgrupadas) || filasFacturasAgrupadas.length === 0) return;
+            const conNumero = filasFacturasAgrupadas.filter(f => String(f.numero || '').trim() !== '');
+            if (conNumero.length === 0) {
+                showToast('Números Requeridos', 'Ingrese primero los números de Factura o CCF en las filas para buscarlos en Google Drive.', 'warning');
+                return;
+            }
+            for (const fila of conNumero) {
+                await buscarFilaFacturaEnGoogleDrive(fila.id);
+            }
+        }
+
+        window._colaMultiJsonDriveSheet = [];
+
+        function procesarSiguienteEnColaMultiJsonDriveSheet() {
+            if (!Array.isArray(window._colaMultiJsonDriveSheet) || window._colaMultiJsonDriveSheet.length === 0) {
+                return false;
+            }
+            const siguiente = window._colaMultiJsonDriveSheet.shift();
+            if (!siguiente || !siguiente.data) return false;
+            setTimeout(() => {
+                abrirModalConfirmarVinculacionDrive(siguiente.numero, siguiente.data, 'sheet_segundo_json', siguiente.facturaPadre);
+                const subModal = document.getElementById('driveConfirmarSubtituloModal');
+                if (subModal && siguiente.progresoTexto) {
+                    subModal.textContent = `${siguiente.progresoTexto} — Confirme la vinculación del documento detectado en Google Drive.`;
+                }
+            }, 140);
+            return true;
+        }
+
+        async function buscarSubFacturaIndividualEnDriveDesdeSheet(numeroCodificado, tipoHint = '') {
+            if (!facturaActualPrevisualizada) return;
+            const numBusq = decodeURIComponent(numeroCodificado || '').trim();
+            if (!numBusq) return;
+            if (!scriptEndpoint) {
+                showToast('Configuración Requerida', 'Google Apps Script no está configurado.', 'error');
+                return;
+            }
+            const fechaRef = normalizarFechaIsoCliente((facturaActualPrevisualizada.datosDte && facturaActualPrevisualizada.datosDte.fecEmi) || facturaActualPrevisualizada.fechaProgramada || facturaActualPrevisualizada.fecha || '');
+            const tEsp = tipoHint || detectarTipoPrefijoFactura(numBusq) || facturaActualPrevisualizada.tipoDocumento || '';
+            showToast('Buscando en Drive', `Buscando JSON de #${numBusq} en Google Drive...`, 'info');
+            try {
+                const data = await consultarDriveFacturaRapido(numBusq, tEsp, fechaRef, false);
+                if (data && data.encontrado) {
+                    abrirModalConfirmarVinculacionDrive(numBusq, data, 'sheet_segundo_json', facturaActualPrevisualizada.factura);
+                } else {
+                    showToast('No Encontrado en Drive', `No se encontró #${numBusq} en Google Drive.`, 'warning');
+                }
+            } catch (err) {
+                showToast('Error Drive', 'Error al consultar Drive: ' + err.message, 'error');
+            }
+        }
+
         async function iniciarBusquedaDriveDesdeSheet() {
             if (!facturaActualPrevisualizada || !facturaActualPrevisualizada.factura) {
                 showToast('Error', 'No se ha detectado el número de factura para buscar.', 'error');
                 return;
             }
-            const rawFact = String(facturaActualPrevisualizada.factura).trim();
-            const partes = dividirNumerosMultiDocumentoTexto(rawFact);
-            // Si la factura es combinada (ej. "CCF-815 + CCF-816"), abrir también el panel del 2do JSON con el segundo número listo
-            if (partes.length >= 2) {
-                abrirBuscadorSegundoJsonEnSheet(partes[1]);
-            }
-            const numDoc = partes.length >= 2 ? partes[0] : rawFact;
-            const fechaEmSheet = (facturaActualPrevisualizada.datosDte && facturaActualPrevisualizada.datosDte.fecEmi)
+            window._colaMultiJsonDriveSheet = [];
+            const docsDetectados = detectarDocumentosDeFacturaParaDrive(facturaActualPrevisualizada);
+            const fechaEmSheet = normalizarFechaIsoCliente(
+                (facturaActualPrevisualizada.datosDte && facturaActualPrevisualizada.datosDte.fecEmi)
                 || facturaActualPrevisualizada.fechaProgramada
                 || facturaActualPrevisualizada.fecha
-                || '';
+                || ''
+            );
+
+            // DETECCIÓN AUTOMÁTICA DE MULTIVIAJE CON 2 O MÁS FACTURAS / CCF:
+            // Si detecta 2+ documentos en el envío, busca TODOS sus JSONs en Google Drive automáticamente!
+            if (docsDetectados.length >= 2) {
+                if (!scriptEndpoint) {
+                    showToast('Configuración Requerida', 'El enlace de Google Apps Script no está configurado.', 'error');
+                    return;
+                }
+                const faltantes = docsDetectados.filter(d => !d.tieneJson);
+                const listaABuscar = faltantes.length > 0 ? faltantes : docsDetectados;
+
+                const btnTop = document.getElementById('btnBuscarDriveEnSheet');
+                const labelTop = document.getElementById('labelBtnBuscarDriveSheet');
+                const origLabel = labelTop ? labelTop.innerHTML : '';
+                if (labelTop) labelTop.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Buscando ${listaABuscar.length} JSONs...`;
+                if (btnTop) btnTop.disabled = true;
+
+                showToast('Multiviaje Detectado', `Buscando automáticamente ${listaABuscar.length} documentos (${listaABuscar.map(d => d.label).join(' y ')}) en Google Drive...`, 'info');
+
+                try {
+                    const consultas = await Promise.all(listaABuscar.map(async (docItem) => {
+                        try {
+                            const res = await consultarDriveFacturaRapido(docItem.numero, docItem.tipo, fechaEmSheet, false);
+                            return { docItem, res };
+                        } catch (eInd) {
+                            return { docItem, res: null };
+                        }
+                    }));
+
+                    const encontrados = consultas.filter(c => c.res && c.res.encontrado);
+                    const noEncontrados = consultas.filter(c => !c.res || !c.res.encontrado);
+
+                    if (encontrados.length === 0) {
+                        showToast('No Encontrados en Drive', `No se encontraron archivos JSON ni PDF en Drive para ${listaABuscar.map(d => d.label).join(', ')}.`, 'warning');
+                        abrirBuscadorSegundoJsonEnSheet(listaABuscar[0]?.numero || '');
+                        return;
+                    }
+
+                    if (noEncontrados.length > 0) {
+                        showToast('Búsqueda Parcial', `Se encontró ${encontrados.map(e => e.docItem.label).join(', ')}; no apareció ${noEncontrados.map(n => n.docItem.label).join(', ')}.`, 'warning');
+                    }
+
+                    window._colaMultiJsonDriveSheet = encontrados.map((item, idx) => ({
+                        numero: item.docItem.label || item.docItem.numero,
+                        data: item.res,
+                        facturaPadre: facturaActualPrevisualizada.factura,
+                        progresoTexto: `Documento ${idx + 1} de ${encontrados.length} (${item.docItem.label})`
+                    }));
+
+                    procesarSiguienteEnColaMultiJsonDriveSheet();
+                } finally {
+                    if (labelTop) labelTop.innerHTML = origLabel || 'Buscar en Drive';
+                    if (btnTop) btnTop.disabled = false;
+                }
+                return;
+            }
+
+            const numDoc = docsDetectados[0]?.numero || String(facturaActualPrevisualizada.factura).trim();
             await buscarDocumentoDriveParaFacturaExistente(numDoc, facturaActualPrevisualizada.tipoDocumento || '', fechaEmSheet, false);
         }
 
@@ -13500,6 +13706,7 @@
             if (origen === 'sheet_segundo_json') {
                 cerrarModalConfirmarVinculacionDrive();
                 vincularSegundoJsonEnFacturaExistente(decId, data);
+                procesarSiguienteEnColaMultiJsonDriveSheet();
                 return;
             }
             if (origen === 'fila') {
@@ -15492,6 +15699,9 @@
             const cardsContainer = document.getElementById('cardsViajesMultiples');
 
             if (!containerSimple || !containerMulti || !cardsContainer) return;
+            if (typeof actualizarUiBotonSegundoJsonAsignacion === 'function') {
+                actualizarUiBotonSegundoJsonAsignacion();
+            }
 
             if (cant === 1) {
                 containerSimple.classList.remove('hidden');
@@ -31005,19 +31215,18 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 }
             }
             const btnBuscarDriveSheet = document.getElementById('btnBuscarDriveEnSheet');
+            const labelBtnDriveTop = document.getElementById('labelBtnBuscarDriveSheet');
+            const docsDetParaDrive = detectarDocumentosDeFacturaParaDrive(r);
             if (btnBuscarDriveSheet) {
                 if (esConductor) {
                     btnBuscarDriveSheet.classList.add('hidden');
                 } else {
                     btnBuscarDriveSheet.classList.remove('hidden');
-                }
-            }
-            const btnBuscarSegJsonSheet = document.getElementById('btnBuscarSegundoJsonDriveSheet');
-            if (btnBuscarSegJsonSheet) {
-                if (esConductor) {
-                    btnBuscarSegJsonSheet.classList.add('hidden');
-                } else {
-                    btnBuscarSegJsonSheet.classList.remove('hidden');
+                    if (labelBtnDriveTop) {
+                        labelBtnDriveTop.textContent = docsDetParaDrive.length >= 2
+                            ? `Buscar ${docsDetParaDrive.length} JSON en Drive`
+                            : 'Buscar en Drive';
+                    }
                 }
             }
             document.getElementById('prevDocBuscadorSegundoJsonWrap')?.classList.add('hidden');
@@ -31158,30 +31367,42 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
 
             // Banner de Aviso Multi-Viaje (cuando la MISMA Factura / CCF sale en 2 o más viajes)
             const bannerMultiEl = document.getElementById('prevDocBannerMultiViaje');
+            const totViajesM = r._totalViajesFactura || extraerInfoViajeDeTexto(r.factura).viajeTotal || 1;
+            const numViajeM = r._viajeNumero || extraerInfoViajeDeTexto(r.factura).viajeNum || 1;
+            const esAdicM = !!(r._esViajeAdicionalMismaFactura || esViajeSecundarioPorNombre(r.factura));
+            const esEnvioMultiViajeReal = (totViajesM > 1 || esAdicM);
             if (bannerMultiEl) {
-                const totViajesM = r._totalViajesFactura || extraerInfoViajeDeTexto(r.factura).viajeTotal || 1;
-                const numViajeM = r._viajeNumero || extraerInfoViajeDeTexto(r.factura).viajeNum || 1;
-                const esAdicM = !!(r._esViajeAdicionalMismaFactura || esViajeSecundarioPorNombre(r.factura));
-                if (totViajesM > 1 || esAdicM) {
+                if (esEnvioMultiViajeReal) {
                     bannerMultiEl.classList.remove('hidden');
+                    const btnExtraMultiJson = !esConductor ? `
+                        <button type="button" onclick="abrirBuscadorSegundoJsonEnSheet()" class="print:hidden ml-auto px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 shadow-xs" title="Si este multiviaje lleva 2 facturas o 2 CCF, busque aquí el 2do JSON en Drive">
+                            <i class="fa-brands fa-google-drive text-amber-300"></i> <span>Buscar 2do JSON en Drive</span>
+                        </button>
+                    ` : '';
                     if (esAdicM) {
                         bannerMultiEl.innerHTML = `
-                            <div class="p-3 bg-indigo-50 border border-indigo-300 rounded-xl flex items-center gap-2.5 text-xs text-indigo-950 shadow-xs">
-                                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-truck-fast"></i></span>
-                                <div>
-                                    <strong class="font-bold text-indigo-900">Envío Multi-Viaje: Viaje ${numViajeM}${totViajesM > 1 ? ' de ' + totViajesM : ''} (Misma Factura / CCF)</strong>
-                                    <span class="block text-[11px] text-indigo-800">El monto facturado ya fue contabilizado en el <strong>Viaje 1</strong>; este viaje comparte el mismo JSON/PDF y <strong>no vuelve a sumar al Total Facturado</strong> (únicamente suma su flete).</span>
+                            <div class="p-3 bg-indigo-50 border border-indigo-300 rounded-xl flex flex-wrap items-center justify-between gap-2.5 text-xs text-indigo-950 shadow-xs">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-truck-fast"></i></span>
+                                    <div>
+                                        <strong class="font-bold text-indigo-900">Envío Multi-Viaje: Viaje ${numViajeM}${totViajesM > 1 ? ' de ' + totViajesM : ''} (Misma Factura / CCF)</strong>
+                                        <span class="block text-[11px] text-indigo-800">El monto facturado ya fue contabilizado en el <strong>Viaje 1</strong>; este viaje comparte el mismo JSON/PDF y <strong>no vuelve a sumar al Total Facturado</strong>.</span>
+                                    </div>
                                 </div>
+                                ${btnExtraMultiJson}
                             </div>
                         `;
                     } else {
                         bannerMultiEl.innerHTML = `
-                            <div class="p-3 bg-blue-50 border border-blue-300 rounded-xl flex items-center gap-2.5 text-xs text-blue-950 shadow-xs">
-                                <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-layer-group"></i></span>
-                                <div>
-                                    <strong class="font-bold text-blue-900">Envío Multi-Viaje: Viaje 1 de ${totViajesM} (Viaje Principal Facturado)</strong>
-                                    <span class="block text-[11px] text-blue-800">Esta factura/CCF se despacha en <strong>${totViajesM} viajes</strong>. Solo este Viaje 1 suma al Total Facturado; los archivos JSON y PDF se comparten automáticamente con los ${totViajesM} viajes.</span>
+                            <div class="p-3 bg-blue-50 border border-blue-300 rounded-xl flex flex-wrap items-center justify-between gap-2.5 text-xs text-blue-950 shadow-xs">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-layer-group"></i></span>
+                                    <div>
+                                        <strong class="font-bold text-blue-900">Envío Multi-Viaje: Viaje 1 de ${totViajesM} (Viaje Principal Facturado)</strong>
+                                        <span class="block text-[11px] text-blue-800">Esta carga se despacha en <strong>${totViajesM} viajes</strong>. Solo este Viaje 1 suma al Total Facturado; los JSON y PDF se comparten con los ${totViajesM} viajes.</span>
+                                    </div>
                                 </div>
+                                ${btnExtraMultiJson}
                             </div>
                         `;
                     }
@@ -31281,54 +31502,83 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                         `;
                     } else if (tieneJsonVinculado) {
                         const cantProds = (itemsArray && itemsArray.length > 0) ? itemsArray.length : (r.subFacturas ? r.subFacturas.length : 0);
+                        const docsPendientesMulti = docsDetParaDrive.length >= 2
+                            ? docsDetParaDrive.filter(d => !docsJsonVinculados.some(jv => sonFacturasCoincidentesGlobal(jv.label, d.label)))
+                            : [];
+                        const alertaFaltanteMultiHtml = docsPendientesMulti.length > 0 ? `
+                            <div class="mt-2 p-2.5 bg-amber-50 border border-amber-300 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-exclamation text-amber-600"></i>
+                                    <span><strong>Documento pendiente de JSON detectado:</strong> ${docsPendientesMulti.map(d => escTxtDrive(d.label)).join(', ')}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    ${docsPendientesMulti.map(d => `<button type="button" onclick="buscarSubFacturaIndividualEnDriveDesdeSheet('${encodeURIComponent(d.numero)}', '${d.tipo}')" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer shadow-2xs"><i class="fa-brands fa-google-drive"></i> Buscar ${escTxtDrive(d.label)} en Drive</button>`).join('')}
+                                </div>
+                            </div>
+                        ` : '';
                         bannerJson.innerHTML = `
-                            <div class="mb-4 p-3 bg-cyan-50 border border-cyan-300 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-cyan-900 shadow-sm">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="w-7 h-7 rounded-lg bg-cyan-600 text-white flex items-center justify-center text-xs shrink-0 shadow-sm"><i class="fa-solid fa-file-check"></i></span>
-                                    <div>
-                                        <div class="font-bold text-cyan-950 flex items-center gap-1.5">
-                                            <span>Documento Electrónico (JSON / DTE) Vinculado</span>
-                                            <span class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold px-1.5 py-0.5 rounded">Activo</span>
+                            <div class="mb-4">
+                                <div class="p-3 bg-cyan-50 border border-cyan-300 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-cyan-900 shadow-sm">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-7 h-7 rounded-lg bg-cyan-600 text-white flex items-center justify-center text-xs shrink-0 shadow-sm"><i class="fa-solid fa-file-check"></i></span>
+                                        <div>
+                                            <div class="font-bold text-cyan-950 flex items-center gap-1.5">
+                                                <span>Documento Electrónico (JSON / DTE) Vinculado</span>
+                                                <span class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold px-1.5 py-0.5 rounded">Activo</span>
+                                            </div>
+                                            <span class="text-[11px] text-cyan-800">${cantProds > 0 ? `${cantProds} producto${cantProds !== 1 ? 's' : ''} cargado${cantProds !== 1 ? 's' : ''} en el detalle` : 'Estructura electrónica registrada'}</span>
                                         </div>
-                                        <span class="text-[11px] text-cyan-800">${cantProds > 0 ? `${cantProds} producto${cantProds !== 1 ? 's' : ''} cargado${cantProds !== 1 ? 's' : ''} en el detalle` : 'Estructura electrónica registrada'}</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 ml-auto flex-wrap">
+                                        <button type="button" onclick="abrirModalCompararClienteDte('sheet')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-sm" title="Comparar y actualizar datos del cliente con este DTE">
+                                            <i class="fa-solid fa-user-check"></i> <span>Datos Cliente</span>
+                                        </button>
+                                        ${drivePdfUrl ? `
+                                        <a href="${drivePdfUrl}" target="_blank" class="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-sm" title="Ver archivo PDF en Google Drive">
+                                            <i class="fa-solid fa-file-pdf"></i> <span>PDF Drive</span>
+                                        </a>
+                                        ` : `
+                                        <button type="button" onclick="buscarDrivePdfParaFacturaExistente('${escapedFactura}')" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-sm" title="Buscar PDF en Google Drive">
+                                            <i class="fa-brands fa-google-drive text-amber-500"></i> <span>Buscar PDF Drive</span>
+                                        </button>
+                                        `}
+                                        <button type="button" onclick="abrirModalVerJsonFacturaActual()" class="px-2.5 py-1.5 bg-cyan-700 hover:bg-cyan-800 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-sm">
+                                            <i class="fa-solid fa-code"></i> <span>Ver JSON</span>
+                                        </button>
+                                        <button type="button" onclick="abrirModalAdjuntarJsonFacturaExistenteActual()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-cyan-900 border border-cyan-300 rounded-lg text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-sm">
+                                            <i class="fa-solid fa-pen-to-square"></i> <span>Cambiar</span>
+                                        </button>
+                                        <button type="button" onclick="quitarJsonFacturaExistenteActual()" class="px-2 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-lg text-[11px] font-bold cursor-pointer transition-colors" title="Desvincular archivo JSON">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-1.5 ml-auto flex-wrap">
-                                    <button type="button" onclick="abrirBuscadorSegundoJsonEnSheet()" class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-sm" title="Buscar y sumar un 2do JSON de Drive a esta factura o multiviaje">
-                                        <i class="fa-solid fa-plus"></i> <span>2do JSON Drive</span>
-                                    </button>
-                                    <button type="button" onclick="abrirModalCompararClienteDte('sheet')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-sm" title="Comparar y actualizar datos del cliente con este DTE">
-                                        <i class="fa-solid fa-user-check"></i> <span>Datos Cliente</span>
-                                    </button>
-                                    ${drivePdfUrl ? `
-                                    <a href="${drivePdfUrl}" target="_blank" class="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-sm" title="Ver archivo PDF en Google Drive">
-                                        <i class="fa-solid fa-file-pdf"></i> <span>PDF Drive</span>
-                                    </a>
-                                    ` : `
-                                    <button type="button" onclick="buscarDrivePdfParaFacturaExistente('${escapedFactura}')" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-sm" title="Buscar PDF en Google Drive">
-                                        <i class="fa-brands fa-google-drive text-amber-500"></i> <span>Buscar PDF Drive</span>
-                                    </button>
-                                    `}
-                                    <button type="button" onclick="abrirModalVerJsonFacturaActual()" class="px-2.5 py-1.5 bg-cyan-700 hover:bg-cyan-800 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-sm">
-                                        <i class="fa-solid fa-code"></i> <span>Ver JSON</span>
-                                    </button>
-                                    <button type="button" onclick="abrirModalAdjuntarJsonFacturaExistenteActual()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-cyan-900 border border-cyan-300 rounded-lg text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-sm">
-                                        <i class="fa-solid fa-pen-to-square"></i> <span>Cambiar</span>
-                                    </button>
-                                    <button type="button" onclick="quitarJsonFacturaExistenteActual()" class="px-2 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-lg text-[11px] font-bold cursor-pointer transition-colors" title="Desvincular archivo JSON">
-                                        <i class="fa-solid fa-trash-can"></i>
-                                    </button>
-                                </div>
+                                ${alertaFaltanteMultiHtml}
                             </div>
                         `;
                     } else {
+                        const esDosDocsSinJson = docsDetParaDrive.length >= 2;
+                        const tituloSinJson = esDosDocsSinJson
+                            ? `Envío con ${docsDetParaDrive.length} documentos detectados (${docsDetParaDrive.map(d => escTxtDrive(d.label)).join(' y ')}) sin JSON adjunto`
+                            : 'Esta factura aún no tiene archivo JSON (DTE) adjunto';
+                        const subSinJson = esDosDocsSinJson
+                            ? 'Pulse "Buscar ambos en Drive" para localizar y vincular automáticamente los JSON oficiales en Google Drive.'
+                            : 'Vincule el JSON oficial para extraer sus artículos, cliente y montos oficiales.';
+                        const botonesIndividualesMulti = esDosDocsSinJson
+                            ? docsDetParaDrive.map(d => `
+                                <button type="button" onclick="buscarSubFacturaIndividualEnDriveDesdeSheet('${encodeURIComponent(d.numero)}', '${d.tipo}')" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors">
+                                    <i class="fa-brands fa-google-drive text-amber-500"></i> <span>Drive ${escTxtDrive(d.label)}</span>
+                                </button>
+                            `).join('')
+                            : '';
+
                         bannerJson.innerHTML = `
                             <div class="mb-4 p-3 bg-slate-50 border border-dashed border-slate-300 hover:border-cyan-400 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs transition-colors shadow-sm">
                                 <div class="flex items-center gap-2 text-slate-700">
                                     <span class="w-7 h-7 rounded-lg bg-slate-200 text-slate-600 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-file-code"></i></span>
                                     <div>
-                                        <strong class="font-bold text-slate-900 block">Esta factura aún no tiene archivo JSON (DTE) adjunto</strong>
-                                        <span class="text-[11px] text-slate-500">Vincule 1 o 2 JSONs oficiales desde Google Drive o desde su PC.</span>
+                                        <strong class="font-bold text-slate-900 block">${tituloSinJson}</strong>
+                                        <span class="text-[11px] text-slate-500">${subSinJson}</span>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-1.5 ml-auto flex-wrap">
@@ -31336,20 +31586,19 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                                     <a href="${drivePdfUrl}" target="_blank" class="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-sm" title="Ver archivo PDF en Google Drive">
                                         <i class="fa-solid fa-file-pdf"></i> <span>PDF Drive</span>
                                     </a>
-                                    <button type="button" onclick="quitarJsonFacturaExistenteActual()" class="px-2 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-lg text-[11px] font-bold cursor-pointer transition-colors" title="Desvincular archivo de Google Drive">
-                                        <i class="fa-solid fa-trash-can"></i>
+                                    ` : ''}
+                                    <button type="button" onclick="iniciarBusquedaDriveDesdeSheet()" class="px-2.5 py-1.5 bg-white hover:bg-amber-50 text-slate-800 border border-amber-400 rounded-lg text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-sm" title="Buscar JSON en Google Drive">
+                                        <i class="fa-brands fa-google-drive text-amber-500"></i> <span>${esDosDocsSinJson ? `Buscar los ${docsDetParaDrive.length} en Drive` : 'Buscar en Drive'}</span>
                                     </button>
-                                    ` : `
-                                    <button type="button" onclick="iniciarBusquedaDriveDesdeSheet()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-sm" title="Buscar documento en Google Drive">
-                                        <i class="fa-brands fa-google-drive text-amber-500"></i> <span>Buscar en Drive</span>
-                                    </button>
-                                    `}
-                                    <button type="button" onclick="abrirBuscadorSegundoJsonEnSheet()" class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-xs">
-                                        <i class="fa-solid fa-layer-group"></i> <span>+ 2do JSON Drive</span>
-                                    </button>
+                                    ${botonesIndividualesMulti}
                                     <button type="button" onclick="abrirModalAdjuntarJsonFacturaExistenteActual()" class="px-3 py-1.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-lg text-[11px] font-bold flex items-center gap-1.5 cursor-pointer shadow-md transition-all">
                                         <i class="fa-solid fa-file-circle-plus"></i> <span>Adjuntar JSON (DTE)</span>
                                     </button>
+                                    ${drivePdfUrl ? `
+                                    <button type="button" onclick="quitarJsonFacturaExistenteActual()" class="px-2 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 rounded-lg text-[11px] font-bold cursor-pointer transition-colors" title="Desvincular archivo de Google Drive">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                    ` : ''}
                                 </div>
                             </div>
                         `;
@@ -31434,11 +31683,13 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                             <td class="py-2 px-3 font-medium text-slate-800 text-xs">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="font-bold text-blue-700 font-mono">${sub.tipo || 'DOC'}: ${subNum}</span>
-                                    <div class="flex items-center gap-1.5">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
                                         ${esConductor ? '' : (hasSubJson 
                                             ? `<button type="button" onclick="event.stopPropagation(); abrirModalVerJsonFactura('${subRawEscaped}', '', null)" class="px-2 py-0.5 bg-cyan-600/10 hover:bg-cyan-600/20 text-cyan-700 border border-cyan-400/40 rounded text-[10px] font-bold cursor-pointer transition-colors flex items-center gap-1 shadow-sm"><i class="fa-solid fa-code"></i> <span>Ver JSON</span></button>
+                                               <button type="button" onclick="event.stopPropagation(); buscarSubFacturaIndividualEnDriveDesdeSheet('${subRawEscaped}', '${sub.tipo || ''}')" class="px-2 py-0.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded text-[10px] font-bold cursor-pointer transition-colors flex items-center gap-1" title="Rebuscar en Drive"><i class="fa-brands fa-google-drive text-amber-500"></i></button>
                                                <button type="button" onclick="event.stopPropagation(); abrirModalAdjuntarJsonFacturaExistente('${subRawEscaped}')" class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded text-[10px] font-medium cursor-pointer transition-colors flex items-center gap-1" title="Cambiar JSON"><i class="fa-solid fa-pen"></i></button>` 
-                                            : `<button type="button" onclick="event.stopPropagation(); abrirModalAdjuntarJsonFacturaExistente('${subRawEscaped}')" class="px-2 py-0.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-300 rounded text-[10px] font-bold cursor-pointer transition-colors flex items-center gap-1 shadow-sm" title="Vincular archivo JSON a este documento"><i class="fa-solid fa-file-circle-plus"></i> <span>+ Adjuntar JSON</span></button>`)}
+                                            : `<button type="button" onclick="event.stopPropagation(); buscarSubFacturaIndividualEnDriveDesdeSheet('${subRawEscaped}', '${sub.tipo || ''}')" class="px-2 py-0.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-400 rounded text-[10px] font-bold cursor-pointer transition-colors flex items-center gap-1 shadow-xs" title="Buscar JSON de este documento en Google Drive"><i class="fa-brands fa-google-drive text-amber-500"></i> <span>Buscar en Drive</span></button>
+                                               <button type="button" onclick="event.stopPropagation(); abrirModalAdjuntarJsonFacturaExistente('${subRawEscaped}')" class="px-2 py-0.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-300 rounded text-[10px] font-bold cursor-pointer transition-colors flex items-center gap-1 shadow-sm" title="Vincular archivo JSON a este documento"><i class="fa-solid fa-file-circle-plus"></i> <span>+ Adjuntar JSON</span></button>`)}
                                     </div>
                                 </div>
                                 <span class="text-[11px] text-slate-500 block">${subClienteRep ? 'Cliente: ' + subClienteRep + ' • ' : ''}${rDescRep}</span>
