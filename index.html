@@ -4339,46 +4339,6 @@
                             <span class="text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold px-2 py-0.5 rounded-lg shrink-0">DTE</span>
                         </div>
 
-                        <!-- Sugerencia Inteligente de Cliente y Teléfono desde el JSON -->
-                        <div id="driveConfirmarSugerenciaClienteWrap" class="hidden p-3.5 rounded-2xl bg-emerald-950/25 border border-emerald-500/40 space-y-2.5">
-                            <div class="flex items-center justify-between gap-2 flex-wrap">
-                                <div class="flex items-center gap-2">
-                                    <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center justify-center text-xs shrink-0">
-                                        <i class="fa-solid fa-user-check"></i>
-                                    </span>
-                                    <div>
-                                        <span class="text-xs font-bold text-emerald-200 block">Sugerencia de Cliente y Teléfono (JSON)</span>
-                                        <span id="driveConfirmarSugerenciaActualTxt" class="text-[10px] text-slate-400 block">Actual: Sin cliente</span>
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span id="driveConfirmarSugerenciaMatchBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"></span>
-                                    <button type="button" onclick="toggleAceptarSugerenciaDrive(true)" class="px-2 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold cursor-pointer">Aceptar ambos</button>
-                                    <button type="button" onclick="toggleAceptarSugerenciaDrive(false)" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[10px] font-semibold cursor-pointer">No modificar</button>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
-                                    <label class="flex items-center gap-2 text-[11px] font-bold text-slate-200 cursor-pointer select-none">
-                                        <input type="checkbox" id="driveConfirmarChkAceptarCliente" checked class="w-3.5 h-3.5 accent-emerald-500 rounded cursor-pointer">
-                                        <span>Rellenar Cliente con este nombre:</span>
-                                    </label>
-                                    <input type="text" id="driveConfirmarInputCliente" list="listaClientesAutocompletar" placeholder="Nombre del cliente del JSON..." class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-white font-semibold">
-                                    <div id="driveConfirmarSugerenciaCatalogoChip" class="hidden text-[10px] text-cyan-300"></div>
-                                </div>
-
-                                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
-                                    <label class="flex items-center gap-2 text-[11px] font-bold text-slate-200 cursor-pointer select-none">
-                                        <input type="checkbox" id="driveConfirmarChkAceptarTelefono" checked class="w-3.5 h-3.5 accent-emerald-500 rounded cursor-pointer">
-                                        <span>Rellenar Teléfono del cliente:</span>
-                                    </label>
-                                    <input type="text" id="driveConfirmarInputTelefono" placeholder="Teléfono del JSON / Catálogo..." class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-emerald-300 font-mono font-semibold">
-                                    <div id="driveConfirmarSugerenciaTelOrigen" class="text-[10px] text-slate-400"></div>
-                                </div>
-                            </div>
-                        </div>
-
                         <p id="driveConfirmarPreguntaFinal" class="text-[11px] text-slate-400 italic pt-1">
                             ¿Confirma que este es el documento correcto para vincular a la ficha de la factura?
                         </p>
@@ -4392,6 +4352,72 @@
                     </button>
                     <button type="button" onclick="confirmarVinculacionDriveAceptada()" class="px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-bold cursor-pointer transition-all shadow-lg flex items-center gap-1.5">
                         <i class="fa-solid fa-check"></i> <span id="driveConfirmarBtnAceptarTexto">Aceptar y Vincular</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL: SUGERENCIA DE CLIENTE Y TELÉFONO DESDE JSON (AL VINCULAR) ================= -->
+        <div id="modalSugerenciaClienteDrive" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[130] hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+            <div class="bg-darkCard border border-emerald-500/50 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative space-y-4">
+                <div class="flex items-start justify-between border-b border-slate-800 pb-3 gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center text-lg shadow-lg shrink-0">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-white">Sugerencia de Cliente y Teléfono (JSON)</h3>
+                            <p id="driveConfirmarSugerenciaActualTxt" class="text-[11px] text-slate-400">Actual: Sin cliente</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="cerrarModalSugerenciaClienteDrive(true)" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors shrink-0" title="Volver al documento">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <div id="driveConfirmarSugerenciaClienteWrap" class="p-3.5 rounded-2xl bg-emerald-950/25 border border-emerald-500/40 space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span id="driveConfirmarSugerenciaMatchBadge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"></span>
+                        <div class="flex items-center gap-1.5 ml-auto flex-wrap">
+                            <button type="button" id="btnSugDriveNoModificar" onclick="toggleAceptarSugerenciaDrive(false)" class="px-2.5 py-1 rounded-lg bg-slate-700 text-white border border-emerald-400 ring-2 ring-emerald-500/40 text-[11px] font-bold cursor-pointer transition-all">
+                                ✓ No modificar
+                            </button>
+                            <button type="button" id="btnSugDriveAceptarAmbos" onclick="toggleAceptarSugerenciaDrive(true)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold cursor-pointer transition-all">
+                                Aceptar ambos
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2.5">
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                            <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer select-none">
+                                <input type="checkbox" id="driveConfirmarChkAceptarCliente" onchange="actualizarEstiloBotonesSugerenciaDrive()" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer">
+                                <span>Rellenar Cliente con este nombre:</span>
+                            </label>
+                            <input type="text" id="driveConfirmarInputCliente" list="listaClientesAutocompletar" placeholder="Nombre del cliente del JSON..." class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-lg px-3 py-2 text-xs text-white font-semibold">
+                            <div id="driveConfirmarSugerenciaCatalogoChip" class="hidden text-[11px] text-cyan-300"></div>
+                        </div>
+
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                            <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer select-none">
+                                <input type="checkbox" id="driveConfirmarChkAceptarTelefono" onchange="actualizarEstiloBotonesSugerenciaDrive()" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer">
+                                <span>Rellenar Teléfono del cliente:</span>
+                            </label>
+                            <input type="text" id="driveConfirmarInputTelefono" placeholder="Teléfono del JSON / Catálogo..." class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-lg px-3 py-2 text-xs text-emerald-300 font-mono font-semibold">
+                            <div id="driveConfirmarSugerenciaTelOrigen" class="text-[10px] text-slate-400"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800">
+                    <button type="button" onclick="cerrarModalSugerenciaClienteDrive(true)" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold cursor-pointer transition-colors">
+                        Volver
+                    </button>
+                    <button type="button" onclick="confirmarSugerenciaClienteDriveYFinalizar(true)" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white border border-slate-600 rounded-xl text-xs font-bold cursor-pointer transition-colors">
+                        Vincular sin modificar
+                    </button>
+                    <button type="button" onclick="confirmarSugerenciaClienteDriveYFinalizar(false)" class="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-bold cursor-pointer transition-all shadow-lg flex items-center gap-1.5">
+                        <i class="fa-solid fa-check"></i> <span>Confirmar y Vincular</span>
                     </button>
                 </div>
             </div>
@@ -13710,6 +13736,27 @@
             poblarSugerenciaClienteDriveModal(chosen, data);
         }
 
+        function actualizarEstiloBotonesSugerenciaDrive() {
+            const chkC = document.getElementById('driveConfirmarChkAceptarCliente');
+            const chkT = document.getElementById('driveConfirmarChkAceptarTelefono');
+            const btnNo = document.getElementById('btnSugDriveNoModificar');
+            const btnSi = document.getElementById('btnSugDriveAceptarAmbos');
+            const ninguno = !(chkC && chkC.checked) && !(chkT && chkT.checked);
+            const ambos = Boolean(chkC && chkC.checked) && Boolean(chkT && chkT.checked);
+            if (btnNo) {
+                btnNo.innerHTML = ninguno ? '✓ No modificar' : 'No modificar';
+                btnNo.className = ninguno
+                    ? 'px-2.5 py-1 rounded-lg bg-slate-700 text-white border border-emerald-400 ring-2 ring-emerald-500/40 text-[11px] font-bold cursor-pointer transition-all'
+                    : 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-semibold cursor-pointer transition-all';
+            }
+            if (btnSi) {
+                btnSi.innerHTML = ambos ? '✓ Aceptar ambos' : 'Aceptar ambos';
+                btnSi.className = ambos
+                    ? 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white border border-emerald-300 ring-2 ring-emerald-400/40 text-[11px] font-bold cursor-pointer transition-all'
+                    : 'px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold cursor-pointer transition-all';
+            }
+        }
+
         function toggleAceptarSugerenciaDrive(aceptar) {
             const chkC = document.getElementById('driveConfirmarChkAceptarCliente');
             const chkT = document.getElementById('driveConfirmarChkAceptarTelefono');
@@ -13717,6 +13764,7 @@
             const inpT = document.getElementById('driveConfirmarInputTelefono');
             if (chkC) chkC.checked = Boolean(aceptar && inpC && inpC.value.trim());
             if (chkT) chkT.checked = Boolean(aceptar && inpT && inpT.value.trim());
+            actualizarEstiloBotonesSugerenciaDrive();
         }
 
         function usarSugerenciaCatalogoDrive(encNom, encTel) {
@@ -13728,11 +13776,15 @@
             const chkT = document.getElementById('driveConfirmarChkAceptarTelefono');
             if (nom && inpC) { inpC.value = nom; if (chkC) chkC.checked = true; }
             if (tel && inpT) { inpT.value = tel; if (chkT) chkT.checked = true; }
+            actualizarEstiloBotonesSugerenciaDrive();
         }
+
+        let _haySugerenciaClienteDriveDisponible = false;
 
         function poblarSugerenciaClienteDriveModal(chosen, data) {
             const wrap = document.getElementById('driveConfirmarSugerenciaClienteWrap');
-            if (!wrap) return;
+            _haySugerenciaClienteDriveDisponible = false;
+            if (!wrap) return false;
 
             let dDte = null;
             if (data && data.json) {
@@ -13750,16 +13802,16 @@
             const cliJsonValido = cliJson && !/^consumidor\s*final$|^n\/a$|^sin\s*asignar$/i.test(cliJson);
 
             if (!cliJsonValido && !telJson) {
-                wrap.classList.add('hidden');
-                return;
+                _haySugerenciaClienteDriveDisponible = false;
+                return false;
             }
-            wrap.classList.remove('hidden');
+            _haySugerenciaClienteDriveDisponible = true;
 
             // Detectar cliente y teléfono actual en formulario o registro
             const origen = driveMatchPendiente ? (driveMatchPendiente.origen || 'sheet') : 'sheet';
             let cliActual = '';
             let telActual = '';
-            if (origen === 'asignacion') {
+            if (origen === 'asignacion' || origen === 'asignacion_json2') {
                 cliActual = (document.getElementById('manInputCliente')?.value || '').trim();
                 telActual = (document.getElementById('manInputTelefonoCliente')?.value || '').trim();
             } else if (driveMatchPendiente && driveMatchPendiente.ctxRef) {
@@ -13796,25 +13848,20 @@
             if (inpC) inpC.value = cliSugerido;
             if (inpT) inpT.value = telSugerido;
 
-            // Pre-marcar sugerencia automáticamente si hay dato nuevo o diferente
-            if (chkC) {
-                const cliActVacio = !cliActual || /consumidor|cliente\s*general|sin\s*asignar/i.test(cliActual);
-                chkC.checked = Boolean(cliSugerido && (cliActVacio || normalizarTextoClave(cliActual) !== normalizarTextoClave(cliSugerido)));
-            }
-            if (chkT) {
-                const telActVacio = !telActual || telActual === 'Sin registrar';
-                chkT.checked = Boolean(telSugerido && (telActVacio || telActual.replace(/\D/g, '') !== telSugerido.replace(/\D/g, '')));
-            }
+            // SIEMPRE iniciar en "No modificar" (ambos desmarcados) para que el usuario escoja si desea rellenar cliente o teléfono
+            if (chkC) chkC.checked = false;
+            if (chkT) chkT.checked = false;
+            actualizarEstiloBotonesSugerenciaDrive();
 
             if (elBadge) {
                 if (matchCat) {
                     elBadge.classList.remove('hidden');
                     elBadge.textContent = '✓ Cliente en Catálogo';
-                    elBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+                    elBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
                 } else {
                     elBadge.classList.remove('hidden');
                     elBadge.textContent = '★ Nuevo desde JSON';
-                    elBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                    elBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
                 }
             }
 
@@ -13833,11 +13880,31 @@
                 else if (matchCat && matchCat.telefono) elTelOri.textContent = 'Origen: sugerido desde el Catálogo de Clientes';
                 else elTelOri.textContent = 'El JSON no incluye teléfono; puede escribirlo si desea.';
             }
+            return true;
+        }
+
+        function abrirModalSugerenciaClienteDrive() {
+            const modalSug = document.getElementById('modalSugerenciaClienteDrive');
+            if (!modalSug) return;
+            elevarModalAlFrente(modalSug);
+            modalSug.classList.remove('hidden');
+        }
+
+        function cerrarModalSugerenciaClienteDrive(volverAlDocumento = false) {
+            const modalSug = document.getElementById('modalSugerenciaClienteDrive');
+            if (modalSug) modalSug.classList.add('hidden');
+            if (!volverAlDocumento) {
+                const modalDoc = document.getElementById('modalConfirmarVinculacionDrive');
+                if (modalDoc) modalDoc.classList.add('hidden');
+                driveMatchPendiente = null;
+            }
         }
 
         function cerrarModalConfirmarVinculacionDrive() {
             const modal = document.getElementById('modalConfirmarVinculacionDrive');
             if (modal) modal.classList.add('hidden');
+            const modalSug = document.getElementById('modalSugerenciaClienteDrive');
+            if (modalSug) modalSug.classList.add('hidden');
             driveMatchPendiente = null;
         }
 
@@ -13847,15 +13914,53 @@
                 return;
             }
 
-            // Capturar aceptación de sugerencia de Cliente y Teléfono ANTES de cerrar el modal
-            const wrapSug = document.getElementById('driveConfirmarSugerenciaClienteWrap');
-            const sugVisible = wrapSug && !wrapSug.classList.contains('hidden');
-            const sugerenciaAceptada = {
-                aceptarCliente: Boolean(sugVisible && document.getElementById('driveConfirmarChkAceptarCliente')?.checked),
-                clienteFinal: String(document.getElementById('driveConfirmarInputCliente')?.value || '').trim(),
-                aceptarTelefono: Boolean(sugVisible && document.getElementById('driveConfirmarChkAceptarTelefono')?.checked),
-                telefonoFinal: String(document.getElementById('driveConfirmarInputTelefono')?.value || '').trim()
-            };
+            const chosenActual = (driveMatchPendiente.coincidencias && driveMatchPendiente.coincidencias[driveMatchPendiente.selectedIndex])
+                || driveMatchPendiente.data;
+            const haySug = poblarSugerenciaClienteDriveModal(chosenActual, driveMatchPendiente.data);
+
+            // Si el JSON trae cliente o teléfono sugerido, mostrar el cuadro emergente centrado (siempre en "No modificar" por defecto)
+            if (haySug && driveMatchPendiente.origen !== 'fila') {
+                abrirModalSugerenciaClienteDrive();
+                return;
+            }
+
+            await ejecutarVinculacionDriveConSugerencia({
+                aceptarCliente: false,
+                clienteFinal: '',
+                aceptarTelefono: false,
+                telefonoFinal: '',
+                desdeModalSugerencia: true
+            });
+        }
+
+        async function confirmarSugerenciaClienteDriveYFinalizar(forzarSinModificar = false) {
+            const modalSug = document.getElementById('modalSugerenciaClienteDrive');
+            if (modalSug) modalSug.classList.add('hidden');
+
+            const sugerenciaAceptada = forzarSinModificar
+                ? {
+                    aceptarCliente: false,
+                    clienteFinal: '',
+                    aceptarTelefono: false,
+                    telefonoFinal: '',
+                    desdeModalSugerencia: true
+                }
+                : {
+                    aceptarCliente: Boolean(document.getElementById('driveConfirmarChkAceptarCliente')?.checked),
+                    clienteFinal: String(document.getElementById('driveConfirmarInputCliente')?.value || '').trim(),
+                    aceptarTelefono: Boolean(document.getElementById('driveConfirmarChkAceptarTelefono')?.checked),
+                    telefonoFinal: String(document.getElementById('driveConfirmarInputTelefono')?.value || '').trim(),
+                    desdeModalSugerencia: true
+                };
+
+            await ejecutarVinculacionDriveConSugerencia(sugerenciaAceptada);
+        }
+
+        async function ejecutarVinculacionDriveConSugerencia(sugerenciaAceptada) {
+            if (!driveMatchPendiente || !driveMatchPendiente.facturaId || !driveMatchPendiente.data) {
+                cerrarModalConfirmarVinculacionDrive();
+                return;
+            }
 
             const decId = driveMatchPendiente.facturaId;
             const data = driveMatchPendiente.data;
@@ -14083,12 +14188,12 @@
                                     if (drivePdfUrlFinal) h.drivePdfUrl = drivePdfUrlFinal;
                                     if (sugerenciaAceptada.aceptarCliente && sugerenciaAceptada.clienteFinal) {
                                         h.cliente = sugerenciaAceptada.clienteFinal;
-                                    } else if (dDte.clienteValidoDte && (!h.cliente || /consumidor|cliente\s*general|sin\s*asignar/i.test(h.cliente))) {
+                                    } else if (!sugerenciaAceptada.desdeModalSugerencia && dDte.clienteValidoDte && (!h.cliente || /consumidor|cliente\s*general|sin\s*asignar/i.test(h.cliente))) {
                                         h.cliente = dDte.clienteValidoDte;
                                     }
                                     if (sugerenciaAceptada.aceptarTelefono && sugerenciaAceptada.telefonoFinal) {
                                         h.telefonoCliente = sugerenciaAceptada.telefonoFinal;
-                                    } else if (dDte.telefono && (!h.telefonoCliente || h.telefonoCliente === 'Sin registrar')) {
+                                    } else if (!sugerenciaAceptada.desdeModalSugerencia && dDte.telefono && (!h.telefonoCliente || h.telefonoCliente === 'Sin registrar')) {
                                         h.telefonoCliente = dDte.telefono;
                                     }
                                     if (dDte.destinoValidoDte && (!h.destino || /destino\s*no\s*especificado|sin\s*direccion/i.test(h.destino))) {
@@ -14116,12 +14221,12 @@
                             if (drivePdfUrlFinal) facturaActualPrevisualizada.drivePdfUrl = drivePdfUrlFinal;
                             if (sugerenciaAceptada.aceptarCliente && sugerenciaAceptada.clienteFinal) {
                                 facturaActualPrevisualizada.cliente = sugerenciaAceptada.clienteFinal;
-                            } else if (dDte.clienteValidoDte && (!facturaActualPrevisualizada.cliente || /consumidor|cliente\s*general|sin\s*asignar/i.test(facturaActualPrevisualizada.cliente))) {
+                            } else if (!sugerenciaAceptada.desdeModalSugerencia && dDte.clienteValidoDte && (!facturaActualPrevisualizada.cliente || /consumidor|cliente\s*general|sin\s*asignar/i.test(facturaActualPrevisualizada.cliente))) {
                                 facturaActualPrevisualizada.cliente = dDte.clienteValidoDte;
                             }
                             if (sugerenciaAceptada.aceptarTelefono && sugerenciaAceptada.telefonoFinal) {
                                 facturaActualPrevisualizada.telefonoCliente = sugerenciaAceptada.telefonoFinal;
-                            } else if (dDte.telefono && (!facturaActualPrevisualizada.telefonoCliente || facturaActualPrevisualizada.telefonoCliente === 'Sin registrar')) {
+                            } else if (!sugerenciaAceptada.desdeModalSugerencia && dDte.telefono && (!facturaActualPrevisualizada.telefonoCliente || facturaActualPrevisualizada.telefonoCliente === 'Sin registrar')) {
                                 facturaActualPrevisualizada.telefonoCliente = dDte.telefono;
                             }
                             if (dDte.destinoValidoDte && (!facturaActualPrevisualizada.destino || /destino\s*no\s*especificado|sin\s*direccion/i.test(facturaActualPrevisualizada.destino))) {
