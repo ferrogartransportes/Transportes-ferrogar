@@ -846,7 +846,7 @@
                                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-800/20 p-4 rounded-xl border border-slate-700/60">
                                     <div>
                                         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Cobro Transporte ($)</label>
-                                        <input type="text" id="manInputTransporte" autocomplete="off" placeholder="Ej. $30.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-accentBlue">
+                                        <input type="text" id="manInputTransporte" oninput="actualizarComparacionTransporteJsonAsignacion()" autocomplete="off" placeholder="Ej. $30.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-accentBlue">
                                     </div>
                                     <div class="md:col-span-3 space-y-2">
                                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -893,6 +893,8 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <!-- Comparación automática Flete / Transporte vs SERVICIO DE TRANS en JSON (SOLO aparece cuando el JSON trae SERVICIO DE TRANS) -->
+                                    <div id="comparacionTransporteJsonAsignacion" class="hidden md:col-span-4"></div>
                                 </div>
 
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -4128,6 +4130,8 @@
                                     </tfoot>
                                 </table>
                             </div>
+                            <!-- Comparación interactiva Flete / Transporte vs SERVICIO DE TRANS del JSON (SOLO aparece cuando el JSON trae SERVICIO DE TRANS) -->
+                            <div id="prevDocComparacionTransporteJson" class="hidden print:hidden mt-3"></div>
                         </div>
 
                         <!-- Notas y Observaciones de la Factura / CCF (Editable por Admin e Imprimible) -->
@@ -4995,6 +4999,8 @@
                                     </tfoot>
                                 </table>
                             </div>
+                            <!-- Comparación interactiva Flete / Transporte vs SERVICIO DE TRANS del JSON (SOLO aparece cuando el JSON trae SERVICIO DE TRANS) -->
+                            <div id="prevDocComparacionTransporteJson" class="hidden print:hidden mt-3"></div>
                         </div>
 
                         <!-- Condiciones Comerciales -->
@@ -9459,6 +9465,12 @@
         // ==========================================
         let filaActivaParaJsonId = null;
 
+        function esItemServicioTransporteJson(desc) {
+            if (!desc) return false;
+            const limpio = String(desc).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+            return /\bservicio\s+de\s+trans/i.test(limpio);
+        }
+
         function extraerDatosDocumentoIndividualJson(rawObj) {
             try {
                 if (!rawObj || typeof rawObj !== 'object') return null;
@@ -9914,6 +9926,59 @@
                 }
             }
 
+            // Detectar si el JSON incluye "SERVICIO DE TRANS" para NO sumarlo en mercadería y permitir compararlo/elegirlo en Flete / Transporte
+            let tieneServicioTransporteJson = false;
+            let servicioTransporteMonto = 0;
+            let servicioTransporteSinIva = 0;
+            let servicioTransporteIva = 0;
+            let servicioTransporteDescripcion = '';
+            const montoOriginalConTransporteDte = +Number(monto || 0).toFixed(2);
+            const itemsDescripcionesTrans = [];
+
+            if (Array.isArray(items) && items.length > 0) {
+                items = items.map(it => {
+                    const esServTrans = esItemServicioTransporteJson(it.descripcion);
+                    if (esServTrans) {
+                        tieneServicioTransporteJson = true;
+                        itemsDescripcionesTrans.push(it.descripcion || 'SERVICIO DE TRANS');
+                        const baseLinea = Number(it.ventaGravada || it.ventaExenta || it.ventaNoSuj || it.monto || (Number(it.cantidad || 1) * Number(it.precioUni || 0)) || 0);
+                        if (ivaSeSumaAlSubtotal) {
+                            const llevaIvaCcf = (Number(it.ventaGravada) || 0) > 0 || (Array.isArray(it.tributos) && it.tributos.includes('20'));
+                            const ivaLin = llevaIvaCcf ? +(baseLinea * 0.13).toFixed(2) : 0;
+                            servicioTransporteSinIva = +(servicioTransporteSinIva + baseLinea).toFixed(2);
+                            servicioTransporteIva = +(servicioTransporteIva + ivaLin).toFixed(2);
+                            servicioTransporteMonto = +(servicioTransporteMonto + baseLinea + ivaLin).toFixed(2);
+                        } else {
+                            const ivaLinInc = (Number(it.ivaItem) > 0)
+                                ? +Number(it.ivaItem).toFixed(2)
+                                : ((Number(it.ventaGravada) || 0) > 0 ? +(baseLinea - (baseLinea / 1.13)).toFixed(2) : 0);
+                            servicioTransporteMonto = +(servicioTransporteMonto + baseLinea).toFixed(2);
+                            servicioTransporteIva = +(servicioTransporteIva + ivaLinInc).toFixed(2);
+                            servicioTransporteSinIva = +(servicioTransporteMonto - servicioTransporteIva).toFixed(2);
+                        }
+                    }
+                    return Object.assign({}, it, { esServicioTransporte: esServTrans });
+                });
+
+                if (tieneServicioTransporteJson && servicioTransporteMonto > 0) {
+                    servicioTransporteDescripcion = itemsDescripcionesTrans.join(', ');
+                    if (ivaSeSumaAlSubtotal) {
+                        subTotal = Math.max(0, +(subTotal - servicioTransporteSinIva).toFixed(2));
+                        totalIva = Math.max(0, +(totalIva - servicioTransporteIva).toFixed(2));
+                        totalTributos = Math.max(0, +(totalTributos - servicioTransporteIva).toFixed(2));
+                        montoTotalOperacion = Math.max(0, +(montoTotalOperacion - servicioTransporteMonto).toFixed(2));
+                        monto = Math.max(0, +(monto - servicioTransporteMonto).toFixed(2));
+                    } else {
+                        subTotal = Math.max(0, +(subTotal - servicioTransporteMonto).toFixed(2));
+                        totalIva = Math.max(0, +(totalIva - servicioTransporteIva).toFixed(2));
+                        montoTotalOperacion = Math.max(0, +(montoTotalOperacion - servicioTransporteMonto).toFixed(2));
+                        monto = Math.max(0, +(monto - servicioTransporteMonto).toFixed(2));
+                    }
+                }
+            }
+
+            const itemsMercaderiaCount = Array.isArray(items) ? items.filter(it => !it.esServicioTransporte).length : 0;
+
             return {
                 esDte,
                 tipo,
@@ -9953,7 +10018,13 @@
                 correo,
                 nitReceptor,
                 nrcReceptor,
-                itemsCount: items.length,
+                tieneServicioTransporteJson,
+                servicioTransporteMonto,
+                servicioTransporteSinIva,
+                servicioTransporteIva,
+                servicioTransporteDescripcion,
+                montoOriginalConTransporteDte,
+                itemsCount: itemsMercaderiaCount,
                 items
             };
         } catch(eExt) {
@@ -10099,6 +10170,10 @@
                     totalTributos: Number(dDte.totalTributos) || 0,
                     montoTotalOperacion: Number(dDte.montoTotalOperacion) || Number(dDte.monto) || 0,
                     ivaSeSumaAlSubtotal: !!dDte.ivaSeSumaAlSubtotal,
+                    tieneServicioTransporteJson: !!dDte.tieneServicioTransporteJson,
+                    servicioTransporteMonto: Number(dDte.servicioTransporteMonto) || 0,
+                    servicioTransporteSinIva: Number(dDte.servicioTransporteSinIva) || 0,
+                    servicioTransporteDescripcion: dDte.servicioTransporteDescripcion || '',
                     drivePdfUrl: pdfUrlOpt || '',
                     subIndex: subIndexOpt
                 });
@@ -11926,6 +12001,9 @@
                 document.getElementById('manInputFactura2')?.focus();
             }
             actualizarUiBotonSegundoJsonAsignacion();
+            if (typeof actualizarComparacionTransporteJsonAsignacion === 'function') {
+                actualizarComparacionTransporteJsonAsignacion();
+            }
         }
 
         function recalcularConsolidadoDosJsonAsignacion() {
@@ -11949,10 +12027,10 @@
                 }
                 const itemsCombinados = [];
                 if (d1 && Array.isArray(d1.items)) {
-                    d1.items.slice(0, 5).forEach(it => itemsCombinados.push(`${it.cantidad ? it.cantidad + ' ' : ''}${it.descripcion || ''}`));
+                    d1.items.filter(it => !it.esServicioTransporte && !esItemServicioTransporteJson(it.descripcion)).slice(0, 5).forEach(it => itemsCombinados.push(`${it.cantidad ? it.cantidad + ' ' : ''}${it.descripcion || ''}`));
                 }
                 if (d2 && Array.isArray(d2.items)) {
-                    d2.items.slice(0, 5).forEach(it => itemsCombinados.push(`${it.cantidad ? it.cantidad + ' ' : ''}${it.descripcion || ''}`));
+                    d2.items.filter(it => !it.esServicioTransporte && !esItemServicioTransporteJson(it.descripcion)).slice(0, 5).forEach(it => itemsCombinados.push(`${it.cantidad ? it.cantidad + ' ' : ''}${it.descripcion || ''}`));
                 }
                 if (inpDesc && itemsCombinados.length > 0) {
                     inpDesc.value = itemsCombinados.join(', ');
@@ -11974,6 +12052,88 @@
                 }
             }
             actualizarUiBotonSegundoJsonAsignacion();
+            if (typeof actualizarComparacionTransporteJsonAsignacion === 'function') {
+                actualizarComparacionTransporteJsonAsignacion();
+            }
+        }
+
+        // =========================================================================
+        // COMPARADOR FLETE / TRANSPORTE vs "SERVICIO DE TRANS" EN JSON (ASIGNACIÓN Y HOJA)
+        // SOLO SE MUESTRA CUANDO EL JSON INCLUYE "SERVICIO DE TRANS"
+        // =========================================================================
+        function actualizarComparacionTransporteJsonAsignacion() {
+            const box = document.getElementById('comparacionTransporteJsonAsignacion');
+            if (!box) return;
+
+            const d1 = (window.ultimoJsonImportadoAsignacion && typeof extraerDatosDocumentoIndividualJson === 'function')
+                ? extraerDatosDocumentoIndividualJson(window.ultimoJsonImportadoAsignacion)
+                : (window._datosDriveJsonPendiente && window._datosDriveJsonPendiente.datosDte ? window._datosDriveJsonPendiente.datosDte : null);
+            const d2 = (window.segundoJsonImportadoAsignacion && window.segundoJsonImportadoAsignacion.datosDte)
+                ? window.segundoJsonImportadoAsignacion.datosDte
+                : null;
+
+            const tiene1 = Boolean(d1 && d1.tieneServicioTransporteJson && Number(d1.servicioTransporteMonto) > 0);
+            const tiene2 = Boolean(d2 && d2.tieneServicioTransporteJson && Number(d2.servicioTransporteMonto) > 0);
+
+            if (!tiene1 && !tiene2) {
+                box.innerHTML = '';
+                box.classList.add('hidden');
+                window._fleteManualGuardadoAsignacion = undefined;
+                return;
+            }
+
+            const montoJsonTrans = +(((tiene1 ? Number(d1.servicioTransporteMonto) : 0) + (tiene2 ? Number(d2.servicioTransporteMonto) : 0)).toFixed(2));
+            const montoJsonSinIva = +(((tiene1 ? Number(d1.servicioTransporteSinIva) : 0) + (tiene2 ? Number(d2.servicioTransporteSinIva) : 0)).toFixed(2));
+            const esCcfDistinto = ((tiene1 && d1.ivaSeSumaAlSubtotal) || (tiene2 && d2.ivaSeSumaAlSubtotal)) && Math.abs(montoJsonTrans - montoJsonSinIva) > 0.01;
+            const inpTrans = document.getElementById('manInputTransporte');
+            const fleteActual = parseFloat(String(inpTrans?.value || '0').replace(/\$/g, '').replace(/,/g, '')) || 0;
+
+            if (window._fleteManualGuardadoAsignacion === undefined || (Math.abs(fleteActual - montoJsonTrans) > 0.01 && Math.abs(fleteActual - montoJsonSinIva) > 0.01)) {
+                window._fleteManualGuardadoAsignacion = fleteActual;
+            }
+            const fleteManualRef = Number(window._fleteManualGuardadoAsignacion || 0);
+            const coincideActualConJson = Math.abs(fleteActual - montoJsonTrans) <= 0.05 || (esCcfDistinto && Math.abs(fleteActual - montoJsonSinIva) <= 0.05);
+
+            box.classList.remove('hidden');
+            box.innerHTML = `
+                <div class="p-3 rounded-xl ${coincideActualConJson ? 'bg-emerald-950/60 border border-emerald-500/40 text-emerald-100' : 'bg-amber-950/65 border border-amber-400/50 text-amber-100'} text-xs space-y-2 shadow-md">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg ${coincideActualConJson ? 'bg-emerald-600' : 'bg-amber-500 text-slate-950'} text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-scale-balanced"></i></span>
+                            <div>
+                                <strong class="font-bold block ${coincideActualConJson ? 'text-emerald-300' : 'text-amber-300'}">
+                                    ${coincideActualConJson ? '✓ SERVICIO DE TRANS coincide con Cobro Transporte' : 'Comparación: SERVICIO DE TRANS en JSON vs Cobro Transporte'}
+                                </strong>
+                                <span class="text-[11px] text-slate-300">No se sumó en Monto Mercancía ($). Escoja cuál dejar en Cobro Transporte:</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${(Math.abs(fleteManualRef - montoJsonTrans) > 0.01) ? `
+                            <button type="button" onclick="elegirTransporteComparadoAsignacion(${fleteManualRef})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-all ${Math.abs(fleteActual - fleteManualRef) <= 0.01 ? 'bg-emerald-500 text-slate-950 shadow-sm' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600'}">
+                                ${Math.abs(fleteActual - fleteManualRef) <= 0.01 ? '✓ ' : ''}Flete Manual: $${fleteManualRef.toFixed(2)}
+                            </button>
+                            ` : ''}
+                            <button type="button" onclick="elegirTransporteComparadoAsignacion(${montoJsonTrans})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-all ${Math.abs(fleteActual - montoJsonTrans) <= 0.01 ? 'bg-emerald-500 text-slate-950 shadow-sm' : 'bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/50'}">
+                                ${Math.abs(fleteActual - montoJsonTrans) <= 0.01 ? '✓ ' : ''}SERVICIO DE TRANS${esCcfDistinto ? ' (c/IVA)' : ''}: $${montoJsonTrans.toFixed(2)}
+                            </button>
+                            ${esCcfDistinto ? `
+                            <button type="button" onclick="elegirTransporteComparadoAsignacion(${montoJsonSinIva})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-all ${Math.abs(fleteActual - montoJsonSinIva) <= 0.01 ? 'bg-emerald-500 text-slate-950 shadow-sm' : 'bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-200 border border-indigo-400/50'}">
+                                ${Math.abs(fleteActual - montoJsonSinIva) <= 0.01 ? '✓ ' : ''}SERVICIO DE TRANS (s/IVA): $${montoJsonSinIva.toFixed(2)}
+                            </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function elegirTransporteComparadoAsignacion(montoElegido) {
+            const inpTrans = document.getElementById('manInputTransporte');
+            if (!inpTrans) return;
+            const valNum = Number(montoElegido) || 0;
+            inpTrans.value = `$${valNum.toFixed(2)}`;
+            actualizarComparacionTransporteJsonAsignacion();
+            showToast('Transporte Seleccionado', `Se aplicó $${valNum.toFixed(2)} en Cobro Transporte ($).`, 'success');
         }
 
         function limpiarSegundoJsonAsignacion(ocultarPanel = false) {
@@ -12237,12 +12397,15 @@
                 inpMonto.value = `$${datos.monto.toFixed(2)}`;
             }
 
-            // 2. Completar Detalle de Mercadería
+            // 2. Completar Detalle de Mercadería (excluyendo SERVICIO DE TRANS)
             const inpDesc = document.getElementById('manInputDescription');
             if (inpDesc && datos && datos.items && datos.items.length > 0) {
-                inpDesc.value = datos.items.map(it => `${it.cantidad ? it.cantidad + ' ' : ''}${it.descripcion || ''}`).slice(0, 8).join(', ');
-                if (typeof actualizarPrevisualizacionCategoriasManual === 'function') {
-                    actualizarPrevisualizacionCategoriasManual();
+                const itemsMerc = datos.items.filter(it => !it.esServicioTransporte && !esItemServicioTransporteJson(it.descripcion));
+                if (itemsMerc.length > 0) {
+                    inpDesc.value = itemsMerc.map(it => `${it.cantidad ? it.cantidad + ' ' : ''}${it.descripcion || ''}`).slice(0, 8).join(', ');
+                    if (typeof actualizarPrevisualizacionCategoriasManual === 'function') {
+                        actualizarPrevisualizacionCategoriasManual();
+                    }
                 }
             }
 
@@ -12256,6 +12419,7 @@
                 guardarJsonFacturaLocal(p.num, rawJson, tipoDocHint);
             }
             recalcularConsolidadoDosJsonAsignacion();
+            actualizarComparacionTransporteJsonAsignacion();
 
             // 4. Actualizar el botón a estado vinculado
             const btnVinc = document.getElementById('btnVincularJsonAsignacion');
@@ -13016,7 +13180,12 @@
             if ((!copy.cliente || copy.cliente === 'Consumidor Final') && datosDte && datosDte.cliente) {
                 copy.cliente = datosDte.cliente;
             }
-            if ((!copy.monto || Number(copy.monto) <= 0) && datosDte && datosDte.monto > 0) {
+            if (datosDte && datosDte.tieneServicioTransporteJson) {
+                copy.monto = datosDte.monto;
+                copy.itemsCount = datosDte.itemsCount;
+                copy.tieneServicioTransporteJson = true;
+                copy.servicioTransporteMonto = datosDte.servicioTransporteMonto;
+            } else if ((!copy.monto || Number(copy.monto) <= 0) && datosDte && datosDte.monto > 0) {
                 copy.monto = datosDte.monto;
             }
             if (!copy.fechaEmision && datosDte && datosDte.fecha) {
@@ -13526,7 +13695,10 @@
                 if (nomJson) nomJson.textContent = data.json.fileName;
                 const partes = [];
                 if (chosen.cliente && chosen.cliente !== 'Consumidor Final') partes.push(`Cliente: ${chosen.cliente}`);
-                if (Number(chosen.monto) > 0) partes.push(`$${Number(chosen.monto).toFixed(2)}`);
+                if (Number(chosen.monto) > 0) partes.push(`Mercadería: $${Number(chosen.monto).toFixed(2)}`);
+                if (chosen.tieneServicioTransporteJson && Number(chosen.servicioTransporteMonto) > 0) {
+                    partes.push(`SERVICIO DE TRANS: $${Number(chosen.servicioTransporteMonto).toFixed(2)} (excluido de suma)`);
+                }
                 if (chosen.itemsCount > 0) partes.push(`${chosen.itemsCount} ítems`);
                 if (chosen.fechaEmision) partes.push(chosen.fechaEmision);
                 if (detJson) detJson.textContent = partes.join(' • ') || 'Estructura electrónica registrada';
@@ -23568,7 +23740,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                     if (dteUnicoKey) procesadosDocs.add(dteUnicoKey);
                     arr.forEach(it => {
                         const desc = repararTextoCodificado(String(it.descripcion || it.nombre || it.producto || it.detalle || '').trim());
-                        if (!desc) return;
+                        if (!desc || esItemServicioTransporteJson(desc)) return;
                         const cant = Number(it.cantidad || it.qty || 1) || 1;
                         const pu = Number(it.precioUni || it.precio || it.precioUnitario || 0) || 0;
                         const vGrav = Number(it.ventaGravada || 0) || 0;
@@ -23608,7 +23780,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 const fechaInfo = calcularTsRegistro({ fecEmi: r.datosDte.fecEmi, horEmi: r.datosDte.horEmi });
                 r.datosDte.items.forEach(it => {
                     const desc = repararTextoCodificado(String(it.descripcion || it.nombre || '').trim());
-                    if (!desc) return;
+                    if (!desc || esItemServicioTransporteJson(desc)) return;
                     const cant = Number(it.cantidad || 1) || 1;
                     const pu = Number(it.precioUni || 0) || 0;
                     const montoRaw = Number(it.ventaGravada || (cant * pu) || 0) || 0;
@@ -31606,67 +31778,68 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 }
             }
 
+            const renderizarFilaItemEnSheet = (it, idx) => {
+                const num = it.numItem || it.item || (idx + 1);
+                const desc = repararTextoCodificado(it.descripcion || it.nombre || it.producto || it.detalle || 'Artículo');
+                const cant = Number(it.cantidad || it.qty || 1);
+                const pu = Number(it.precioUni || it.precio || it.precioUnitario || 0);
+                const tot = Number(it.ventaGravada || it.ventaExenta || it.ventaNoSuj || it.total || it.monto || (cant * pu) || 0);
+                const esServTrans = Boolean(it.esServicioTransporte || esItemServicioTransporteJson(desc));
+                if (esServTrans) {
+                    return `
+                        <tr class="bg-amber-50/80 border-b border-amber-200/80">
+                            <td class="py-2 px-3 text-center font-bold font-mono text-xs text-amber-800">${cant > 0 ? cant : num}</td>
+                            <td class="py-2 px-3 font-medium text-amber-950 text-xs">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-bold text-amber-900"><i class="fa-solid fa-truck-fast mr-1 text-amber-600"></i>${desc}</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 border border-amber-400 text-[10px] font-extrabold">No incluido en suma de mercadería</span>
+                                </div>
+                                <span class="text-[11px] text-amber-800 block">Se compara abajo contra Flete / Transporte para que elija cuál aplicar.</span>
+                            </td>
+                            <td class="py-2 px-3 text-right font-mono text-xs text-amber-800">
+                                <span class="line-through opacity-75 block">$${tot.toFixed(2)}</span>
+                                <span class="text-[10px] font-bold text-amber-900">Excluido</span>
+                            </td>
+                        </tr>
+                    `;
+                }
+                const extraParts = [];
+                if (cant > 0 && pu > 0) extraParts.push(`P. Unit: $${pu.toFixed(2)}`);
+                if (it.codigo) extraParts.push(`Cód: ${repararTextoCodificado(it.codigo)}`);
+                if (it.uniMedida || it.unidadMedida) extraParts.push(`UM: ${repararTextoCodificado(it.uniMedida || it.unidadMedida)}`);
+                const prodKeyItem = encodeURIComponent(normalizarTextoClave(desc));
+                return `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="py-2 px-3 text-center font-bold font-mono text-xs text-slate-700">${cant > 0 ? cant : num}</td>
+                        <td class="py-2 px-3 font-medium text-slate-800 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-slate-900">${desc}</span>
+                                ${!esConductor ? `<button type="button" onclick="abrirModalFichaProducto('${prodKeyItem}')" class="print:hidden px-1.5 py-0.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded text-[10px] font-bold cursor-pointer shrink-0 transition-colors" title="Ver ficha, costos y utilidad de este producto"><i class="fa-solid fa-chart-line mr-0.5"></i>Ficha</button>` : ''}
+                            </div>
+                            ${extraParts.length > 0 ? `<span class="text-[11px] text-slate-500 block">${extraParts.join(' • ')}</span>` : ''}
+                        </td>
+                        <td class="py-2 px-3 text-right font-mono font-bold text-slate-800 text-xs">$${tot.toFixed(2)}</td>
+                    </tr>
+                `;
+            };
+
             if (esMultiJsonVinculado) {
                 docsJsonVinculados.forEach((dj, docIdx) => {
                     const arrItemsDoc = (dj.datosDte && Array.isArray(dj.datosDte.items)) ? dj.datosDte.items : [];
                     itemsHtml += `
                         <tr class="bg-indigo-50/90 border-y border-indigo-200">
                             <td colspan="3" class="py-1.5 px-3 text-[11px] font-extrabold text-indigo-900 flex-wrap">
-                                <i class="fa-solid fa-file-invoice mr-1 text-indigo-600"></i>JSON #${docIdx + 1}: ${escTxtDrive(dj.label)} <span class="font-normal text-indigo-700 ml-1">(Total doc: $${dj.monto.toFixed(2)}${dj.datosDte?.numeroControl ? ` • Control: ${escTxtDrive(dj.datosDte.numeroControl)}` : ''})</span>
+                                <i class="fa-solid fa-file-invoice mr-1 text-indigo-600"></i>JSON #${docIdx + 1}: ${escTxtDrive(dj.label)} <span class="font-normal text-indigo-700 ml-1">(Mercadería doc: $${dj.monto.toFixed(2)}${dj.datosDte?.numeroControl ? ` • Control: ${escTxtDrive(dj.datosDte.numeroControl)}` : ''})</span>
                             </td>
                         </tr>
                     `;
                     arrItemsDoc.forEach((it, idx) => {
-                        const num = it.numItem || it.item || (idx + 1);
-                        const desc = repararTextoCodificado(it.descripcion || it.nombre || it.producto || it.detalle || 'Artículo');
-                        const cant = Number(it.cantidad || it.qty || 1);
-                        const pu = Number(it.precioUni || it.precio || it.precioUnitario || 0);
-                        const tot = Number(it.ventaGravada || it.ventaExenta || it.ventaNoSuj || it.total || it.monto || (cant * pu) || 0);
-                        const extraParts = [];
-                        if (cant > 0 && pu > 0) extraParts.push(`P. Unit: $${pu.toFixed(2)}`);
-                        if (it.codigo) extraParts.push(`Cód: ${repararTextoCodificado(it.codigo)}`);
-                        if (it.uniMedida || it.unidadMedida) extraParts.push(`UM: ${repararTextoCodificado(it.uniMedida || it.unidadMedida)}`);
-                        const prodKeyItem = encodeURIComponent(normalizarTextoClave(desc));
-                        itemsHtml += `
-                            <tr class="hover:bg-slate-50 border-b border-slate-100">
-                                <td class="py-2 px-3 text-center font-bold font-mono text-xs text-slate-700">${cant > 0 ? cant : num}</td>
-                                <td class="py-2 px-3 font-medium text-slate-800 text-xs">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="font-bold text-slate-900">${desc}</span>
-                                        ${!esConductor ? `<button type="button" onclick="abrirModalFichaProducto('${prodKeyItem}')" class="print:hidden px-1.5 py-0.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded text-[10px] font-bold cursor-pointer shrink-0 transition-colors" title="Ver ficha, costos y utilidad de este producto"><i class="fa-solid fa-chart-line mr-0.5"></i>Ficha</button>` : ''}
-                                    </div>
-                                    ${extraParts.length > 0 ? `<span class="text-[11px] text-slate-500 block">${extraParts.join(' • ')}</span>` : ''}
-                                </td>
-                                <td class="py-2 px-3 text-right font-mono font-bold text-slate-800 text-xs">$${tot.toFixed(2)}</td>
-                            </tr>
-                        `;
+                        itemsHtml += renderizarFilaItemEnSheet(it, idx);
                     });
                 });
             } else if (itemsArray && itemsArray.length > 0) {
                 itemsArray.forEach((it, idx) => {
-                    const num = it.numItem || it.item || (idx + 1);
-                    const desc = repararTextoCodificado(it.descripcion || it.nombre || it.producto || it.detalle || 'Artículo');
-                    const cant = Number(it.cantidad || it.qty || 1);
-                    const pu = Number(it.precioUni || it.precio || it.precioUnitario || 0);
-                    const tot = Number(it.ventaGravada || it.ventaExenta || it.ventaNoSuj || it.total || it.monto || (cant * pu) || 0);
-                    const extraParts = [];
-                    if (cant > 0 && pu > 0) extraParts.push(`P. Unit: $${pu.toFixed(2)}`);
-                    if (it.codigo) extraParts.push(`Cód: ${repararTextoCodificado(it.codigo)}`);
-                    if (it.uniMedida || it.unidadMedida) extraParts.push(`UM: ${repararTextoCodificado(it.uniMedida || it.unidadMedida)}`);
-                    const prodKeyItem = encodeURIComponent(normalizarTextoClave(desc));
-                    itemsHtml += `
-                        <tr class="hover:bg-slate-50 border-b border-slate-100">
-                            <td class="py-2 px-3 text-center font-bold font-mono text-xs text-slate-700">${cant > 0 ? cant : num}</td>
-                            <td class="py-2 px-3 font-medium text-slate-800 text-xs">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="font-bold text-slate-900">${desc}</span>
-                                    ${!esConductor ? `<button type="button" onclick="abrirModalFichaProducto('${prodKeyItem}')" class="print:hidden px-1.5 py-0.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded text-[10px] font-bold cursor-pointer shrink-0 transition-colors" title="Ver ficha, costos y utilidad de este producto"><i class="fa-solid fa-chart-line mr-0.5"></i>Ficha</button>` : ''}
-                                </div>
-                                ${extraParts.length > 0 ? `<span class="text-[11px] text-slate-500 block">${extraParts.join(' • ')}</span>` : ''}
-                            </td>
-                            <td class="py-2 px-3 text-right font-mono font-bold text-slate-800 text-xs">$${tot.toFixed(2)}</td>
-                        </tr>
-                    `;
+                    itemsHtml += renderizarFilaItemEnSheet(it, idx);
                 });
             } else if (r.subFacturas && Array.isArray(r.subFacturas) && r.subFacturas.length > 0) {
                 r.subFacturas.forEach((sub, idx) => {
@@ -31821,6 +31994,9 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             if (fleteEl) fleteEl.textContent = `$${fleteNum.toFixed(2)}`;
             if (totalEl) totalEl.textContent = `$${(montoDocConIvaFinal + fleteNum).toFixed(2)}`;
 
+            // Comparación interactiva entre Flete / Transporte y "SERVICIO DE TRANS" del JSON (SOLO aparece cuando el JSON incluye SERVICIO DE TRANS)
+            renderizarComparacionTransporteJsonEnSheet(r, docsJsonVinculados, datosDte, montoDocConIvaFinal, esConductor);
+
             // Total en letras oficial del DTE si existe
             if (rowLetrasEl && letrasEl) {
                 if (datosDte && datosDte.totalLetras) {
@@ -31953,6 +32129,161 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
         function cerrarModalPrevisualizarFactura() {
             const modal = document.getElementById('modalPrevisualizarFactura');
             if (modal) modal.classList.add('hidden');
+        }
+
+        function obtenerOGuardarFleteOriginalFactura(r, fleteJsonConIva, fleteJsonSinIva) {
+            if (!r || !r.factura) return Number(r?.transporte) || 0;
+            const clave = 'flete_orig_cmp_' + String(r.factura).trim().toLowerCase().replace(/\s+/g, '_');
+            const actual = Number(r.transporte) || 0;
+            try {
+                const guardado = localStorage.getItem(clave);
+                if (guardado !== null && guardado !== undefined && guardado !== '') {
+                    const numG = parseFloat(guardado);
+                    if (!isNaN(numG)) {
+                        // Si el actual no es ni el del JSON con IVA ni el del JSON sin IVA, actualizar respaldo manual
+                        if (Math.abs(actual - fleteJsonConIva) > 0.01 && Math.abs(actual - fleteJsonSinIva) > 0.01) {
+                            localStorage.setItem(clave, String(actual));
+                            return actual;
+                        }
+                        return numG;
+                    }
+                }
+                localStorage.setItem(clave, String(actual));
+            } catch (eLs) {}
+            return actual;
+        }
+
+        function renderizarComparacionTransporteJsonEnSheet(r, docsJsonVinculados, datosDte, montoMercaderiaConIva, esConductor = false) {
+            const box = document.getElementById('prevDocComparacionTransporteJson');
+            if (!box) return;
+
+            if (esConductor || !r) {
+                box.innerHTML = '';
+                box.classList.add('hidden');
+                return;
+            }
+
+            let tieneServTrans = false;
+            let fleteJsonConIva = 0;
+            let fleteJsonSinIva = 0;
+            let esCcfAlguno = false;
+            const descripciones = [];
+
+            if (Array.isArray(docsJsonVinculados) && docsJsonVinculados.length > 0) {
+                docsJsonVinculados.forEach(dj => {
+                    if (dj && dj.tieneServicioTransporteJson && Number(dj.servicioTransporteMonto) > 0) {
+                        tieneServTrans = true;
+                        fleteJsonConIva = +(fleteJsonConIva + Number(dj.servicioTransporteMonto)).toFixed(2);
+                        fleteJsonSinIva = +(fleteJsonSinIva + Number(dj.servicioTransporteSinIva || dj.servicioTransporteMonto)).toFixed(2);
+                        if (dj.ivaSeSumaAlSubtotal) esCcfAlguno = true;
+                        if (dj.servicioTransporteDescripcion) descripciones.push(dj.servicioTransporteDescripcion);
+                    }
+                });
+            } else if (datosDte && datosDte.tieneServicioTransporteJson && Number(datosDte.servicioTransporteMonto) > 0) {
+                tieneServTrans = true;
+                fleteJsonConIva = +Number(datosDte.servicioTransporteMonto).toFixed(2);
+                fleteJsonSinIva = +Number(datosDte.servicioTransporteSinIva || datosDte.servicioTransporteMonto).toFixed(2);
+                if (datosDte.ivaSeSumaAlSubtotal) esCcfAlguno = true;
+                if (datosDte.servicioTransporteDescripcion) descripciones.push(datosDte.servicioTransporteDescripcion);
+            }
+
+            // REGLA ESTRICTA: SOLO mostrar este comparador cuando el JSON traiga "SERVICIO DE TRANS"
+            if (!tieneServTrans || fleteJsonConIva <= 0) {
+                box.innerHTML = '';
+                box.classList.add('hidden');
+                return;
+            }
+
+            const fleteActual = +(Number(r.transporte) || 0).toFixed(2);
+            const fleteOriginalSistema = +obtenerOGuardarFleteOriginalFactura(r, fleteJsonConIva, fleteJsonSinIva).toFixed(2);
+            const mostrarOpcionSinIva = esCcfAlguno && Math.abs(fleteJsonConIva - fleteJsonSinIva) > 0.01;
+            const sonIguales = Math.abs(fleteActual - fleteJsonConIva) <= 0.05 || (mostrarOpcionSinIva && Math.abs(fleteActual - fleteJsonSinIva) <= 0.05);
+            const mostrarBtnOriginalDistinto = Math.abs(fleteOriginalSistema - fleteJsonConIva) > 0.01 && (!mostrarOpcionSinIva || Math.abs(fleteOriginalSistema - fleteJsonSinIva) > 0.01);
+            const descLabel = descripciones.length > 0 ? descripciones[0] : 'SERVICIO DE TRANS';
+
+            box.classList.remove('hidden');
+            box.innerHTML = `
+                <div class="p-3.5 rounded-xl border-2 ${sonIguales ? 'bg-emerald-50/90 border-emerald-300 text-emerald-950' : 'bg-amber-50 border-amber-400 text-amber-950'} text-xs space-y-2.5 shadow-sm">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-8 h-8 rounded-lg ${sonIguales ? 'bg-emerald-600' : 'bg-amber-500'} text-white flex items-center justify-center text-sm shrink-0 shadow-xs">
+                                <i class="fa-solid ${sonIguales ? 'fa-check-double' : 'fa-scale-balanced'}"></i>
+                            </span>
+                            <div>
+                                <strong class="font-extrabold block text-xs ${sonIguales ? 'text-emerald-950' : 'text-amber-950'}">
+                                    ${sonIguales
+                                        ? `✓ SERVICIO DE TRANS del JSON coincide con Flete / Transporte ($${fleteActual.toFixed(2)})`
+                                        : `Comparación de Transporte: "${escTxtDrive(descLabel)}" en JSON vs Flete / Transporte`}
+                                </strong>
+                                <span class="text-[11px] ${sonIguales ? 'text-emerald-800' : 'text-amber-900'} block">
+                                    <strong>${escTxtDrive(descLabel)}</strong> no fue tomado en cuenta en la suma de mercadería ($${Number(montoMercaderiaConIva || 0).toFixed(2)}).
+                                    ${sonIguales ? 'Puede cambiar cuál monto dejar si lo desea:' : 'Los montos son distintos; seleccione cuál desea dejar en <strong>Flete / Transporte</strong>:'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t ${sonIguales ? 'border-emerald-200' : 'border-amber-200'}">
+                        ${mostrarBtnOriginalDistinto ? `
+                        <button type="button" onclick="aplicarSeleccionFleteComparadoEnSheet(${fleteOriginalSistema})" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-all ${Math.abs(fleteActual - fleteOriginalSistema) <= 0.01 ? 'bg-blue-700 text-white shadow-sm ring-2 ring-blue-300' : 'bg-white hover:bg-slate-100 text-slate-800 border border-slate-300'}">
+                            <i class="fa-solid ${Math.abs(fleteActual - fleteOriginalSistema) <= 0.01 ? 'fa-circle-check' : 'fa-truck'}"></i>
+                            <span>Flete / Transporte Registrado: $${fleteOriginalSistema.toFixed(2)}</span>
+                        </button>
+                        ` : ''}
+                        <button type="button" onclick="aplicarSeleccionFleteComparadoEnSheet(${fleteJsonConIva})" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-all ${Math.abs(fleteActual - fleteJsonConIva) <= 0.01 ? 'bg-emerald-700 text-white shadow-sm ring-2 ring-emerald-300' : 'bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-400'}">
+                            <i class="fa-solid ${Math.abs(fleteActual - fleteJsonConIva) <= 0.01 ? 'fa-circle-check' : 'fa-file-code'}"></i>
+                            <span>SERVICIO DE TRANS del JSON${mostrarOpcionSinIva ? ' (c/IVA)' : ''}: $${fleteJsonConIva.toFixed(2)}</span>
+                        </button>
+                        ${mostrarOpcionSinIva ? `
+                        <button type="button" onclick="aplicarSeleccionFleteComparadoEnSheet(${fleteJsonSinIva})" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-all ${Math.abs(fleteActual - fleteJsonSinIva) <= 0.01 ? 'bg-indigo-700 text-white shadow-sm ring-2 ring-indigo-300' : 'bg-white hover:bg-indigo-50 text-indigo-900 border border-indigo-300'}">
+                            <i class="fa-solid ${Math.abs(fleteActual - fleteJsonSinIva) <= 0.01 ? 'fa-circle-check' : 'fa-file-invoice-dollar'}"></i>
+                            <span>SERVICIO DE TRANS s/IVA: $${fleteJsonSinIva.toFixed(2)}</span>
+                        </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function aplicarSeleccionFleteComparadoEnSheet(nuevoFleteMonto) {
+            if (!facturaActualPrevisualizada || !facturaActualPrevisualizada.factura) return;
+            const fleteElegido = Math.max(0, +(Number(nuevoFleteMonto) || 0).toFixed(2));
+            const factId = String(facturaActualPrevisualizada.factura).trim();
+
+            facturaActualPrevisualizada.transporte = fleteElegido;
+
+            let regActualizado = null;
+            if (typeof registrosGlobales !== 'undefined' && Array.isArray(registrosGlobales)) {
+                regActualizado = registrosGlobales.find(x => sonFacturasCoincidentesGlobal(x.factura, factId));
+                if (regActualizado) {
+                    regActualizado.transporte = fleteElegido;
+                }
+            }
+
+            if (scriptEndpoint) {
+                const factSync = (regActualizado && regActualizado.factura) ? regActualizado.factura : factId;
+                // Enviar tanto updateTripTransporte como respaldo directo de viaje existente para máxima compatibilidad con Google Sheets
+                fetch(scriptEndpoint, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify({
+                        action: 'updateTripTransporte',
+                        factura: factSync,
+                        viajeFactura: factSync,
+                        transporte: fleteElegido
+                    })
+                }).catch(() => {});
+            }
+
+            if (typeof renderAdminKPIs === 'function') renderAdminKPIs();
+            if (typeof renderPendientesTable === 'function') renderPendientesTable();
+            if (typeof renderHistoricoTable === 'function') renderHistoricoTable();
+            if (typeof renderModuloFacturasCcf === 'function') renderModuloFacturasCcf();
+            if (typeof renderClientesTable === 'function') renderClientesTable();
+            if (typeof refrescarExpedienteClienteAbiertoEnVivo === 'function') refrescarExpedienteClienteAbiertoEnVivo();
+
+            abrirModalPrevisualizarFactura(encodeURIComponent(factId), regActualizado || facturaActualPrevisualizada);
+            showToast('Flete / Transporte Actualizado', `Se estableció Flete / Transporte en $${fleteElegido.toFixed(2)} para ${factId}.`, 'success');
         }
 
         function renderizarSeccionNotasEnSheet(r, esConductor = false) {
@@ -32134,8 +32465,9 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 docsPdfJson.forEach((dj, dIdx) => {
                     items.push(['', `[JSON #${dIdx + 1}: ${dj.label} — Subtotal Doc: $${dj.monto.toFixed(2)}]`, '']);
                     (dj.datosDte?.items || []).forEach(jp => {
-                        nCorr++;
                         const desc = jp.descripcion || jp.desc || 'Material';
+                        if (jp.esServicioTransporte || esItemServicioTransporteJson(desc)) return;
+                        nCorr++;
                         const cant = Number(jp.cantidad || 1);
                         const precio = Number(jp.precioUni || jp.precio || 0);
                         const totItem = Number(jp.ventaGravada || jp.montoItem || (cant * precio) || 0);
@@ -32159,12 +32491,15 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 }
 
                 if (jsonProds && jsonProds.length > 0) {
-                    jsonProds.forEach((jp, idx) => {
+                    let nCorrSingle = 0;
+                    jsonProds.forEach((jp) => {
                         const desc = jp.descripcion || jp.desc || 'Material';
+                        if (esItemServicioTransporteJson(desc)) return;
+                        nCorrSingle++;
                         const cant = Number(jp.cantidad || 1);
                         const precio = Number(jp.precioUni || jp.precio || 0);
                         const totItem = Number(jp.ventaGravada || jp.montoItem || (cant * precio) || 0);
-                        items.push([idx + 1, `${cant}x ${desc} ($${precio.toFixed(2)} c/u)`, `$${totItem.toFixed(2)}`]);
+                        items.push([nCorrSingle, `${cant}x ${desc} ($${precio.toFixed(2)} c/u)`, `$${totItem.toFixed(2)}`]);
                     });
                 } else if (r.subFacturas && Array.isArray(r.subFacturas) && r.subFacturas.length > 0) {
                     r.subFacturas.forEach((s, idx) => {
