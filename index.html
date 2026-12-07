@@ -36121,65 +36121,132 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             const fmtN = (n) => (Number(n) || 0).toFixed(2);
             const hoy = new Date();
             const hoyStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-            const todosReg = (typeof registrosGlobales !== 'undefined' && Array.isArray(registrosGlobales)) ? registrosGlobales : [];
+
+            // Usar EXACTAMENTE los mismos filtros oficiales que usa la pantalla (excluir Cancelados y separar Traslados de Ventas)
+            const todosRegRaw = (typeof registrosGlobales !== 'undefined' && Array.isArray(registrosGlobales)) ? registrosGlobales : [];
+            const todosActivos = todosRegRaw.filter(r => r && r.estado !== 'Cancelado');
+            const esTras = (r) => (typeof esRegistroTraslado === 'function') ? esRegistroTraslado(r) : String(r.factura || '').toLowerCase().startsWith('traslado');
+            const esEnt = (r) => (typeof esRegistroEntregado === 'function') ? esRegistroEntregado(r) : (r.estado === 'Entregado');
+            const todasVentas = todosActivos.filter(r => !esTras(r));
+            const todosTraslados = todosActivos.filter(r => esTras(r));
+
             const todosClientesBase = (typeof calcularMetricasCompletasClientes === 'function') ? calcularMetricasCompletasClientes() : [];
-            const clientesIndice = construirIndiceClientesJarvis(todosReg, todosClientesBase);
+            const clientesIndice = construirIndiceClientesJarvis(todosActivos, todosClientesBase);
 
-            // 1. Resumen por períodos y sucursales
-            const pHoy = detectarPeriodoEnPreguntaIA('hoy').filtrar(todosReg);
-            const pSem = detectarPeriodoEnPreguntaIA('esta semana').filtrar(todosReg);
-            const pMes = detectarPeriodoEnPreguntaIA('este mes').filtrar(todosReg);
-            const pAnio = detectarPeriodoEnPreguntaIA('este ano').filtrar(todosReg);
-            const pendientes = todosReg.filter(r => typeof esRegistroEntregado === 'function' ? !esRegistroEntregado(r) : r.estado !== 'Entregado');
-            const porCobrar = todosReg.filter(r => String(r.estadoFactura || '').toLowerCase().includes('cobrar'));
-            const sinJson = todosReg.filter(r => !(r.jsonData || r.jsonRaw) && !String(r.factura || '').toLowerCase().startsWith('traslado'));
+            // 1. Resúmenes oficiales por período (Ventas vs Traslados, idénticos a la pantalla)
+            const resumirPeriodo = (lista) => {
+                const v = lista.filter(r => !esTras(r));
+                const t = lista.filter(r => esTras(r));
+                const ent = lista.filter(r => esEnt(r)).length;
+                const pend = lista.length - ent;
+                const fact = sumarMontoFacturadoUnico(v);
+                const fl = lista.reduce((a, x) => a + (Number(x.transporte) || 0), 0);
+                return { total: lista.length, ventas: v.length, traslados: t.length, entregados: ent, pendientes: pend, facturado: fact, flete: fl };
+            };
 
-            const sucMap = {};
-            todosReg.forEach(r => {
-                const s = (typeof normalizarSucursalOrigenOficial === 'function') ? normalizarSucursalOrigenOficial(r.origen, 'FG MATRIZ') : (r.origen || 'FG MATRIZ');
-                if (!sucMap[s]) sucMap[s] = [];
-                sucMap[s].push(r);
-            });
-            const sucResumen = Object.keys(sucMap).map(s => `${s}: ${sucMap[s].length} viajes, $${fmtN(sumarMontoFacturadoUnico(sucMap[s]))}, flete $${fmtN(sucMap[s].reduce((a, x) => a + (Number(x.transporte) || 0), 0))}`).join('\n');
+            const regHoy = (typeof esRegistroDeHoy === 'function') ? todosActivos.filter(r => esRegistroDeHoy(r)) : detectarPeriodoEnPreguntaIA('hoy').filtrar(todosActivos);
+            const regSem = detectarPeriodoEnPreguntaIA('esta semana').filtrar(todosActivos);
+            const regMes = detectarPeriodoEnPreguntaIA('este mes').filtrar(todosActivos);
+            const regMesPas = detectarPeriodoEnPreguntaIA('mes pasado').filtrar(todosActivos);
+            const regAnio = detectarPeriodoEnPreguntaIA('este ano').filtrar(todosActivos);
 
-            // 2. Catálogo completo de clientes (compacto)
+            const rAll = resumirPeriodo(todosActivos);
+            const rHoy = resumirPeriodo(regHoy);
+            const rSem = resumirPeriodo(regSem);
+            const rMes = resumirPeriodo(regMes);
+            const rMesPas = resumirPeriodo(regMesPas);
+            const rAnio = resumirPeriodo(regAnio);
+
+            const pendientesOfic = todosActivos.filter(r => !esEnt(r));
+            const porCobrarOfic = todasVentas.filter(r => /no\s*cancelad|cobrar/i.test(String(r.estadoFactura || '')));
+            const sinJsonOfic = todasVentas.filter(r => !(r.jsonData || r.jsonRaw));
+
+            const resumirPorSucursal = (lista) => {
+                const m = {};
+                lista.forEach(r => {
+                    const s = (typeof normalizarSucursalOrigenOficial === 'function') ? normalizarSucursalOrigenOficial(r.origen, 'FG MATRIZ') : (r.origen || 'FG MATRIZ');
+                    if (!m[s]) m[s] = [];
+                    m[s].push(r);
+                });
+                return Object.keys(m).sort().map(s => {
+                    const st = resumirPeriodo(m[s]);
+                    return `${s}: ${st.total} env (${st.ventas} vtas, ${st.traslados} trasl), Facturado=$${fmtN(st.facturado)}, Flete=$${fmtN(st.flete)}, Ent=${st.entregados}, Pend=${st.pendientes}`;
+                }).join('\n');
+            };
+
+            // 2. KPIs EXACTOS DEL CRM (mismas funciones que renderSeguimientoClientes y modales KPI)
+            const getCrm = (sub) => (typeof obtenerClientesFiltradosParaSubTipoCrm === 'function') ? obtenerClientesFiltradosParaSubTipoCrm(todosClientesBase, sub) : [];
+            const crmRegHoy = getCrm('regresaron_hoy');
+            const crmRegSem = getCrm('regresaron_semana');
+            const crmReg2S = getCrm('regresaron_2_semanas');
+            const crmReg3S = getCrm('regresaron_3_semanas');
+            const crmRegMes = getCrm('regresaron_mes');
+            const crmRegAnio = getCrm('regresaron_anio');
+            const crmInact30 = getCrm('inactivos_30');
+            const crmRiesgo15 = getCrm('inactivos_15');
+            const crmConNotas = getCrm('con_notas');
+            const crmRec7 = getCrm('recientes_7');
+
+            const kpisCrmTxt = [
+                `TotalClientesCatalogo=${todosClientesBase.length}`,
+                `Regresaron_Hoy=${crmRegHoy.length} (${crmRegHoy.map(c => c.nombre).join(', ') || 'ninguno'})`,
+                `Regresaron_EstaSemana=${crmRegSem.length} (${crmRegSem.slice(0, 40).map(c => c.nombre).join(', ') || 'ninguno'})`,
+                `Regresaron_Hace2Semanas=${crmReg2S.length}`,
+                `Regresaron_Hace3Semanas=${crmReg3S.length}`,
+                `Regresaron_EsteMes=${crmRegMes.length} (${crmRegMes.slice(0, 60).map(c => c.nombre).join(', ') || 'ninguno'})`,
+                `Regresaron_EsteAnio=${crmRegAnio.length}`,
+                `Inactivos_Mas30Dias=${crmInact30.length}`,
+                `EnRiesgo_15a30Dias=${crmRiesgo15.length}`,
+                `Recientes_Ultimos7Dias=${crmRec7.length}`,
+                `ConNotasCRM=${crmConNotas.length}`
+            ].join('\n');
+
+            // 3. Catálogo COMPLETO de clientes (sin cortar arbitrariamente, ordenado por monto)
             const cliOrd = [...clientesIndice].sort((a, b) => (b.totalCompras || 0) - (a.totalCompras || 0));
-            const lineasClientes = cliOrd.slice(0, 650).map(c => {
-                const prodsC = Array.from(new Set((c.itemsJson || []).map(i => i.descripcion))).slice(0, 6).join('; ') || (c.materialesHabituales || []).slice(0, 4).join('; ');
+            const lineasClientes = cliOrd.map(c => {
+                const prodsC = Array.from(new Set((c.itemsJson || []).map(i => i.descripcion))).slice(0, 8).join('; ') || (c.materialesHabituales || []).slice(0, 4).join('; ');
                 const ubicC = (c.ubicacionesLista || []).slice(0, 2).join(' / ') || '-';
-                const fechasC = (c.fechasUnicasRegreso || []).slice(0, 6).join(',');
+                const fechasC = (c.fechasUnicasRegreso || []).slice(0, 8).join(',');
                 const notasC = String(c.notasSeguimiento || '').replace(/\s+/g, ' ').slice(0, 60);
                 return `${c.nombre}|Tel:${c.telefono || '-'}|Suc:${c.sucursalPrincipal}|Zonas:${ubicC}|$${fmtN(c.totalCompras)}|Viajes:${c.totalViajes}|Fechas:${fechasC}|Regreso:${c.esClienteRegreso ? ('SI(' + (c.diasAntesDeRegresar || 1) + 'd)') : 'NO'}|Ult:${c.ultimaFechaStr}|SinComprar:${c.diasSinComprar < 9999 ? c.diasSinComprar + 'd' : 'N/A'}|Rango:${c.rango}|CRM:${c.estadoSeguimiento}|Prods:${prodsC}${notasC ? '|Nota:' + notasC : ''}`;
             }).join('\n');
 
-            // 3. Productos JSON top
-            const analisisP = (typeof analizarDemandaProductosYCategorias === 'function') ? analizarDemandaProductosYCategorias(todosReg) : { productosLista: [] };
-            const lineasProds = (analisisP.productosLista || []).slice(0, 100).map(p => `${p.nombre} [${p.categoria}]: ${p.cantidadTotal} u., $${fmtN(p.montoTotal)}, ${p.pedidosCount} fact`).join('\n');
+            // 4. Productos JSON top (solo ventas activas)
+            const analisisP = (typeof analizarDemandaProductosYCategorias === 'function') ? analizarDemandaProductosYCategorias(todasVentas) : { productosLista: [] };
+            const lineasProds = (analisisP.productosLista || []).slice(0, 120).map(p => `${p.nombre} [${p.categoria}]: ${p.cantidadTotal} u., $${fmtN(p.montoTotal)}, ${p.pedidosCount} fact`).join('\n');
 
-            // 4. Conductores y camiones
+            // 5. Conductores y camiones (mismos datos que Camiones 360°: activos sin Cancelado, separando vtas y traslados)
             const condMap = {};
             const camMap = {};
-            todosReg.forEach(r => {
+            todosActivos.forEach(r => {
                 const cn = String(r.conductor || 'Sin Asignar').trim();
-                const cm = String(r.camion || 'Sin Unidad').trim();
-                if (!condMap[cn]) condMap[cn] = { v: 0, f: 0 };
-                condMap[cn].v++;
-                condMap[cn].f += (Number(r.transporte) || 0);
-                if (!camMap[cm]) camMap[cm] = { v: 0, f: 0 };
-                camMap[cm].v++;
-                camMap[cm].f += (Number(r.transporte) || 0);
+                const cm = (typeof normalizarNombreCamion === 'function') ? normalizarNombreCamion(r) : String(r.camion || 'Sin Unidad').trim();
+                if (!condMap[cn]) condMap[cn] = [];
+                condMap[cn].push(r);
+                if (!camMap[cm]) camMap[cm] = [];
+                camMap[cm].push(r);
             });
-            const lineasCond = Object.keys(condMap).map(k => `${k}: ${condMap[k].v} viajes, flete $${fmtN(condMap[k].f)}`).join(' | ');
-            const lineasCam = Object.keys(camMap).map(k => `${k}: ${camMap[k].v} viajes, flete $${fmtN(camMap[k].f)}`).join(' | ');
+            const lineasCond = Object.keys(condMap).map(k => {
+                const st = resumirPeriodo(condMap[k]);
+                return `${k}: ${st.total} env (${st.ventas} vtas, ${st.traslados} trasl), Fact=$${fmtN(st.facturado)}, Flete=$${fmtN(st.flete)}`;
+            }).join(' | ');
+            const lineasCam = Object.keys(camMap).map(k => {
+                const st = resumirPeriodo(camMap[k]);
+                return `${k}: ${st.total} env (${st.ventas} vtas, ${st.traslados} trasl), Fact=$${fmtN(st.facturado)}, Flete=$${fmtN(st.flete)}`;
+            }).join(' | ');
 
-            // 5. Envíos recientes + envíos que coincidan con palabras de la pregunta
+            // 6. Listado exacto de Facturas Por Cobrar y Pendientes de Entrega
+            const lineasPorCobrar = porCobrarOfic.slice(0, 80).map(r => `${r.factura}|${r.fechaProgramada || r.fecha || '-'}|${r.cliente || '-'}|${r.origen || '-'}|$${fmtN(calcularMontoOficialConsolidadoRegistro(r))}`).join('\n');
+            const lineasPend = pendientesOfic.slice(0, 80).map(r => `${r.factura}|${r.fechaProgramada || r.fecha || '-'}|${r.cliente || '-'}|${r.origen || '-'}|Cond:${r.conductor || '-'}|$${fmtN(calcularMontoOficialConsolidadoRegistro(r))}`).join('\n');
+
+            // 7. Envíos que coincidan con la pregunta + recientes
             const normP = normalizarTextoJarvis(pregunta);
             const tokensP = normP.split(/[^a-z0-9]+/).filter(w => w.length >= 3);
-            const envMatch = todosReg.filter(r => {
+            const envMatch = todosActivos.filter(r => {
                 const txt = normalizarTextoJarvis(`${r.factura || ''} ${r.cliente || ''} ${r.destino || ''} ${r.conductor || ''} ${r.camion || ''} ${r.descripcion || ''}`);
                 return tokensP.some(t => txt.includes(t));
-            }).slice(0, 60);
-            const envRec = todosReg.slice(-80).reverse();
+            }).slice(0, 80);
+            const envRec = todosActivos.slice(-80).reverse();
             const envUnicos = [];
             const envSeen = new Set();
             [...envMatch, ...envRec].forEach(r => {
@@ -36189,22 +36256,43 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                     envUnicos.push(r);
                 }
             });
-            const lineasEnv = envUnicos.slice(0, 120).map(r => {
+            const lineasEnv = envUnicos.slice(0, 140).map(r => {
                 const mR = (typeof calcularMontoOficialConsolidadoRegistro === 'function') ? calcularMontoOficialConsolidadoRegistro(r) : (Number(r.monto) || 0);
-                return `${r.factura}|${r.fechaProgramada || r.fecha || '-'}|${r.cliente || '-'}|${r.origen || '-'}|Dest:${r.destino || '-'}|$${fmtN(mR)}|Flete:$${fmtN(r.transporte)}|${r.estado || 'Pendiente'}|${r.estadoFactura || '-'}|Cond:${r.conductor || '-'}(${r.camion || '-'})`;
+                return `${r.factura}|${r.fechaProgramada || r.fecha || '-'}|${r.cliente || '-'}|${r.origen || '-'}|Dest:${r.destino || '-'}|$${fmtN(mR)}|Flete:$${fmtN(r.transporte)}|${esEnt(r) ? 'Entregado' : (r.estado || 'Pendiente')}|${r.estadoFactura || 'Factura cancelada'}|Cond:${r.conductor || '-'}(${r.camion || '-'})`;
             }).join('\n');
 
             return [
                 `FECHA_ACTUAL: ${hoyStr}`,
-                `SISTEMA: LogiFlow / Ferretería Ferrogar (Gestión de Transportes, Envíos, Facturas/CCF DTE JSON de Google Drive por Sucursal, CRM de Clientes con Retorno/Recompra, Expediente 360°, WhatsApp Seguimiento con Nota Automática, Multiviajes, Flete vs SERVICIO DE TRANS, Flota y Conductores).`,
-                `RESUMEN_GLOBAL: TotalEnvios=${todosReg.length} | TotalFacturado=$${fmtN(sumarMontoFacturadoUnico(todosReg))} | Hoy=${pHoy.length} env ($${fmtN(sumarMontoFacturadoUnico(pHoy))}) | EstaSemana=${pSem.length} env ($${fmtN(sumarMontoFacturadoUnico(pSem))}) | EsteMes=${pMes.length} env ($${fmtN(sumarMontoFacturadoUnico(pMes))}) | EsteAnio=${pAnio.length} env ($${fmtN(sumarMontoFacturadoUnico(pAnio))}) | Pendientes=${pendientes.length} | PorCobrar=${porCobrar.length} | SinJSON=${sinJson.length} | TotalClientes=${clientesIndice.length}`,
-                `SUCURSALES:\n${sucResumen}`,
-                `CONDUCTORES: ${lineasCond}`,
-                `CAMIONES: ${lineasCam}`,
+                `SISTEMA: LogiFlow / Ferretería Ferrogar. NOTA IMPORTANTE: Los datos abajo fueron calculados con las MISMAS fórmulas exactas que muestra la pantalla del sistema (excluyendo viajes con estado "Cancelado" y separando Ventas de Traslados). USA SIEMPRE ESTAS CIFRAS OFICIALES SIN RECONTAR NI INVENTAR.`,
+                `RESUMEN_OFICIAL_POR_PERIODO:\n- Historico_Total: ${rAll.total} env (${rAll.ventas} ventas, ${rAll.traslados} traslados) | Facturado=$${fmtN(rAll.facturado)} | Fletes=$${fmtN(rAll.flete)} | Entregados=${rAll.entregados} | Pendientes=${rAll.pendientes}\n- Hoy: ${rHoy.total} env (${rHoy.ventas} ventas, ${rHoy.traslados} traslados) | Facturado=$${fmtN(rHoy.facturado)} | Fletes=$${fmtN(rHoy.flete)} | Entregados=${rHoy.entregados} | Pendientes=${rHoy.pendientes}\n- Esta_Semana: ${rSem.total} env (${rSem.ventas} ventas, ${rSem.traslados} traslados) | Facturado=$${fmtN(rSem.facturado)} | Fletes=$${fmtN(rSem.flete)}\n- Este_Mes: ${rMes.total} env (${rMes.ventas} ventas, ${rMes.traslados} traslados) | Facturado=$${fmtN(rMes.facturado)} | Fletes=$${fmtN(rMes.flete)}\n- Mes_Pasado: ${rMesPas.total} env (${rMesPas.ventas} ventas, ${rMesPas.traslados} traslados) | Facturado=$${fmtN(rMesPas.facturado)}\n- Este_Anio: ${rAnio.total} env (${rAnio.ventas} ventas, ${rAnio.traslados} traslados) | Facturado=$${fmtN(rAnio.facturado)} | Fletes=$${fmtN(rAnio.flete)}\n- Control_Operativo: PendientesEntrega=${pendientesOfic.length} | FacturasPorCobrar=${porCobrarOfic.length} ($${fmtN(sumarMontoFacturadoUnico(porCobrarOfic))}) | VentasSinJSON=${sinJsonOfic.length}`,
+                `SUCURSALES_HISTORICO:\n${resumirPorSucursal(todosActivos)}`,
+                `SUCURSALES_ESTE_MES:\n${resumirPorSucursal(regMes) || 'Sin envios este mes'}`,
+                `SUCURSALES_HOY:\n${resumirPorSucursal(regHoy) || 'Sin envios hoy'}`,
+                `KPIS_CRM_OFICIALES_PANTALLA:\n${kpisCrmTxt}`,
+                `FACTURAS_POR_COBRAR (${porCobrarOfic.length}):\n${lineasPorCobrar || 'Ninguna'}`,
+                `PENDIENTES_DE_ENTREGA (${pendientesOfic.length}):\n${lineasPend || 'Ninguno'}`,
+                `CONDUCTORES_OFICIAL: ${lineasCond}`,
+                `CAMIONES_OFICIAL: ${lineasCam}`,
                 `TOP_PRODUCTOS_JSON:\n${lineasProds}`,
-                `CLIENTES_COMPLETOS (${Math.min(650, cliOrd.length)} de ${cliOrd.length}):\n${lineasClientes}`,
-                `ENVIOS_RELEVANTES_Y_RECIENTES (${envUnicos.slice(0, 120).length}):\n${lineasEnv}`
+                `CLIENTES_COMPLETOS (${cliOrd.length} de ${cliOrd.length}):\n${lineasClientes}`,
+                `ENVIOS_RELEVANTES_Y_RECIENTES (${envUnicos.slice(0, 140).length}):\n${lineasEnv}`
             ].join('\n\n');
+        }
+
+        function abrirCamion360DesdeJarvis(encodedCamion) {
+            cerrarModalAsistenteIASistema();
+            if (typeof switchAdminTab === 'function') switchAdminTab('camiones');
+            setTimeout(() => {
+                if (typeof seleccionarCamion360 === 'function') seleccionarCamion360(encodedCamion, true);
+            }, 120);
+        }
+
+        function abrirConductor360DesdeJarvis(encodedConductor) {
+            cerrarModalAsistenteIASistema();
+            if (typeof switchAdminTab === 'function') switchAdminTab('historial_conductores');
+            setTimeout(() => {
+                if (typeof seleccionarEmpleado360 === 'function') seleccionarEmpleado360(encodedConductor, true);
+            }, 120);
         }
 
         function renderizarMarkdownJarvis(texto) {
@@ -36221,7 +36309,140 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             safe = safe.replace(/^[\-\*•]\s+(.+)$/gm, '<div class="pl-3 relative before:content-[\'•\'] before:absolute before:left-0 before:text-cyan-400">$1</div>');
             // Saltos de línea
             safe = safe.replace(/\n\n+/g, '<div class="h-1.5"></div>').replace(/\n/g, '<br>');
-            return `<div class="space-y-1 leading-relaxed text-slate-200 text-xs">${safe}</div>`;
+
+            // Motor Interactivo Universal: convierte Facturas/CCF, Clientes, Conductores, Camiones y Teléfonos en botones clicables
+            const rawNorm = normalizarTextoJarvis(texto);
+            const placeholders = [];
+            const conteo = { facturas: 0, clientes: 0, conductores: 0, camiones: 0, telefonos: 0 };
+
+            const reemplazarFueraDeTags = (rx, fnHtml) => {
+                let hubo = false;
+                safe = safe.split(/(<[^>]+>)/g).map(seg => {
+                    if (seg.startsWith('<')) return seg;
+                    return seg.replace(rx, (...args) => {
+                        const m = args[0];
+                        hubo = true;
+                        const idxP = placeholders.length;
+                        placeholders.push(fnHtml(m));
+                        return `@@JENT_${idxP}@@`;
+                    });
+                }).join('');
+                return hubo;
+            };
+
+            // 1. FACTURAS / CCF / TRASLADOS reales de registrosGlobales -> Abrir Hoja de Factura
+            if (typeof registrosGlobales !== 'undefined' && Array.isArray(registrosGlobales) && registrosGlobales.length > 0) {
+                const facsSet = new Map();
+                registrosGlobales.forEach(r => {
+                    const f = String(r && r.factura ? r.factura : '').trim();
+                    if (f.length >= 4 && rawNorm.includes(normalizarTextoJarvis(f))) {
+                        facsSet.set(normalizarTextoJarvis(f), f);
+                    }
+                });
+                const facsOrd = Array.from(facsSet.values()).sort((a, b) => b.length - a.length);
+                facsOrd.forEach(fOrig => {
+                    const fEsc = escTxtDrive(fOrig);
+                    const rxEsc = fEsc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    const rx = new RegExp(`(?<![A-Za-z0-9-])(${rxEsc})(?![A-Za-z0-9-])`, 'gi');
+                    const encF = encodeURIComponent(fOrig);
+                    if (reemplazarFueraDeTags(rx, (m) => `<button type="button" onclick="abrirModalPrevisualizarFactura('${encF}')" title="Abrir Hoja de ${fEsc}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-400/40 font-mono font-bold cursor-pointer transition-colors align-baseline"><i class="fa-solid fa-file-invoice text-[10px]"></i><span>${m}</span></button>`)) {
+                        conteo.facturas++;
+                    }
+                });
+            }
+
+            // 2. CLIENTES reales de catalogoClientes -> Abrir Ficha / Expediente 360°
+            if (typeof catalogoClientes !== 'undefined' && Array.isArray(catalogoClientes) && catalogoClientes.length > 0) {
+                const candidatos = catalogoClientes
+                    .filter(c => c && c.nombre && String(c.nombre).trim().length >= 4 && !/^consumidor\s*final$/i.test(String(c.nombre).trim()))
+                    .filter(c => rawNorm.includes(normalizarTextoJarvis(c.nombre)))
+                    .sort((a, b) => String(b.nombre).length - String(a.nombre).length);
+                const vistosC = new Set();
+                candidatos.forEach(c => {
+                    const nomOrig = String(c.nombre).trim();
+                    const nomKey = normalizarTextoJarvis(nomOrig);
+                    if (vistosC.has(nomKey)) return;
+                    const nomEsc = escTxtDrive(nomOrig);
+                    const rxEsc = nomEsc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    const rx = new RegExp(`(?<![A-Za-zÁÉÍÓÚáéíóúÑñ0-9])(${rxEsc})(?![A-Za-zÁÉÍÓÚáéíóúÑñ0-9])`, 'gi');
+                    const encNom = encodeURIComponent(nomOrig);
+                    if (reemplazarFueraDeTags(rx, (m) => `<button type="button" onclick="abrirModalExpedienteCliente('${encNom}')" title="Abrir Ficha / Expediente 360° de ${nomEsc}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 hover:text-white border border-cyan-400/35 font-bold cursor-pointer transition-colors align-baseline"><i class="fa-solid fa-address-card text-[10px]"></i><span>${m}</span></button>`)) {
+                        vistosC.add(nomKey);
+                        conteo.clientes++;
+                    }
+                });
+            }
+
+            // 3. CONDUCTORES / EMPLEADOS -> Abrir Análisis 360° del Conductor
+            const condsMap = new Map();
+            if (typeof conductoresDisponibles !== 'undefined' && Array.isArray(conductoresDisponibles)) {
+                conductoresDisponibles.forEach(d => {
+                    const n = String(d && d.name ? d.name : d).trim();
+                    if (n.length >= 4 && rawNorm.includes(normalizarTextoJarvis(n))) condsMap.set(normalizarTextoJarvis(n), n);
+                });
+            }
+            if (typeof registrosGlobales !== 'undefined' && Array.isArray(registrosGlobales)) {
+                registrosGlobales.forEach(r => {
+                    const n = String(r && r.conductor ? r.conductor : '').trim();
+                    if (n.length >= 4 && !/^sin\s*asignar$/i.test(n) && rawNorm.includes(normalizarTextoJarvis(n))) condsMap.set(normalizarTextoJarvis(n), n);
+                });
+            }
+            Array.from(condsMap.values()).sort((a, b) => b.length - a.length).forEach(cOrig => {
+                const cEsc = escTxtDrive(cOrig);
+                const rxEsc = cEsc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const rx = new RegExp(`(?<![A-Za-zÁÉÍÓÚáéíóúÑñ0-9])(${rxEsc})(?![A-Za-zÁÉÍÓÚáéíóúÑñ0-9])`, 'gi');
+                const encC = encodeURIComponent(cOrig);
+                if (reemplazarFueraDeTags(rx, (m) => `<button type="button" onclick="abrirConductor360DesdeJarvis('${encC}')" title="Abrir Análisis 360° de ${cEsc}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-blue-500/15 hover:bg-blue-500/30 text-blue-300 hover:text-white border border-blue-400/35 font-bold cursor-pointer transition-colors align-baseline"><i class="fa-solid fa-id-badge text-[10px]"></i><span>${m}</span></button>`)) {
+                    conteo.conductores++;
+                }
+            });
+
+            // 4. CAMIONES / EQUIPOS -> Abrir Análisis 360° del Camión
+            const camsMap = new Map();
+            const listaCamsBase = [
+                ...(typeof camionesDisponibles !== 'undefined' && Array.isArray(camionesDisponibles) ? camionesDisponibles : []),
+                ...(typeof camionesRespaldo !== 'undefined' && Array.isArray(camionesRespaldo) ? camionesRespaldo : [])
+            ];
+            listaCamsBase.forEach(u => {
+                const n = String(u && u.name ? u.name : u).trim();
+                if (n.length >= 3 && rawNorm.includes(normalizarTextoJarvis(n))) camsMap.set(normalizarTextoJarvis(n), n);
+            });
+            Array.from(camsMap.values()).sort((a, b) => b.length - a.length).forEach(uOrig => {
+                const uEsc = escTxtDrive(uOrig);
+                const rxEsc = uEsc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const rx = new RegExp(`(?<![A-Za-z0-9])(${rxEsc})(?![A-Za-z0-9])`, 'gi');
+                const encU = encodeURIComponent(uOrig);
+                if (reemplazarFueraDeTags(rx, (m) => `<button type="button" onclick="abrirCamion360DesdeJarvis('${encU}')" title="Abrir Análisis 360° de ${uEsc}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-orange-500/15 hover:bg-orange-500/30 text-orange-300 hover:text-white border border-orange-400/40 font-bold cursor-pointer transition-colors align-baseline"><i class="fa-solid fa-truck text-[10px]"></i><span>${m}</span></button>`)) {
+                    conteo.camiones++;
+                }
+            });
+
+            // 5. TELÉFONOS (8 dígitos SV) -> Abrir WhatsApp directo
+            const rxTelSV = /(?<![0-9$.,])((?:\+?503[\s-]?)?[267]\d{3}[-\s]?\d{4})(?![0-9])/g;
+            if (reemplazarFueraDeTags(rxTelSV, (m) => {
+                const d = m.replace(/\D/g, '');
+                const waNum = d.length === 8 ? '503' + d : d;
+                return `<a href="https://wa.me/${waNum}" target="_blank" rel="noopener" title="Escribir por WhatsApp a ${m}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 hover:text-white border border-emerald-400/35 font-mono font-bold transition-colors align-baseline"><i class="fa-brands fa-whatsapp text-[10px]"></i><span>${m}</span></a>`;
+            })) {
+                conteo.telefonos++;
+            }
+
+            placeholders.forEach((btnHtml, idxP) => {
+                safe = safe.replace(`@@JENT_${idxP}@@`, btnHtml);
+            });
+
+            const etiquetasPie = [];
+            if (conteo.facturas > 0) etiquetasPie.push(`<strong class="text-amber-300">${conteo.facturas} factura(s)</strong>`);
+            if (conteo.clientes > 0) etiquetasPie.push(`<strong class="text-cyan-300">${conteo.clientes} cliente(s)</strong>`);
+            if (conteo.conductores > 0) etiquetasPie.push(`<strong class="text-blue-300">${conteo.conductores} conductor(es)</strong>`);
+            if (conteo.camiones > 0) etiquetasPie.push(`<strong class="text-orange-300">${conteo.camiones} camión(es)</strong>`);
+            if (conteo.telefonos > 0) etiquetasPie.push(`<strong class="text-emerald-300">WhatsApp</strong>`);
+
+            const pieInteractivo = etiquetasPie.length > 0
+                ? `<div class="pt-2 mt-2 border-t border-slate-800/80 text-[10px] text-slate-400 flex items-center gap-1.5 flex-wrap"><i class="fa-solid fa-hand-pointer text-cyan-400"></i><span>Toca cualquier elemento resaltado para abrirlo directo: ${etiquetasPie.join(' • ')}.</span></div>`
+                : '';
+
+            return `<div class="space-y-1 leading-relaxed text-slate-200 text-xs">${safe}</div>${pieInteractivo}`;
         }
 
         async function consultarJarvisConGemini(pregunta) {
@@ -36230,14 +36451,14 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             if (!apiKey) return null;
 
             const contextoSistema = construirContextoCompletoSistemaParaJarvis(pregunta);
-            const systemInstruction = `Eres JARVIS, el asistente de inteligencia artificial experto del sistema LogiFlow de Ferretería Ferrogar (El Salvador).
-REGLAS ESTRICTAS:
-1. Responde SIEMPRE en español, de forma clara, directa, ordenada y profesional.
-2. Usa ÚNICAMENTE los datos reales del sistema proporcionados en el contexto. NUNCA inventes clientes, montos, facturas ni fechas.
-3. Si el usuario pide nombres de clientes (ej. "quiénes compraron este mes", "quiénes regresaron y quiénes no", "clientes de láminas", "clientes de San Marcos", etc.), da TODOS los nombres encontrados con sus datos clave (monto, teléfono, sucursal, fechas/retorno), agrupados claramente.
-4. Si el usuario hace una pregunta de seguimiento ("¿cuáles de esos...?", "dame sus teléfonos", "¿cuánto suman?"), usa el historial de la conversación.
-5. Si el usuario pide recomendaciones comerciales, análisis, mensajes de WhatsApp o preguntas sobre cómo funciona el sistema LogiFlow, respóndelas con precisión y criterio comercial.
-6. Usa formato limpio con negritas (**texto**), viñetas y emojis sutiles para que sea muy fácil de leer.`;
+            const systemInstruction = `Eres JARVIS, el asistente de inteligencia artificial del sistema LogiFlow de Ferretería Ferrogar (El Salvador).
+REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
+1. Responde SIEMPRE en español, claro, ordenado y directo.
+2. Usa EXCLUSIVAMENTE los datos reales entregados en el bloque "DATOS EN VIVO DEL SISTEMA". PROHIBIDO inventar, estimar, redondear cifras no dadas o suponer clientes, montos, facturas, teléfonos o fechas.
+3. Para totales de ventas, fletes, sucursales, pendientes, facturas por cobrar, conductores, camiones y KPIs del CRM (Regresaron Hoy/Semana/Mes/Año, Inactivos, En Riesgo), COPIA Y USA SIEMPRE las cifras exactas de RESUMEN_OFICIAL_POR_PERIODO, SUCURSALES_*, KPIS_CRM_OFICIALES_PANTALLA, FACTURAS_POR_COBRAR y PENDIENTES_DE_ENTREGA — esos números coinciden 100% con lo que el usuario ve en pantalla (excluyen viajes Cancelados y separan Ventas de Traslados).
+4. Si un dato solicitado NO aparece en el contexto, dilo honestamente ("No aparece registrado en el sistema") en lugar de inventarlo.
+5. Si el usuario pide listas de clientes (por producto, zona, período, regreso o inactividad), lista los nombres EXACTOS de CLIENTES_COMPLETOS con sus datos reales.
+6. Usa formato limpio con negritas (**texto**) y viñetas.`;
 
             const contents = [];
             const ultimosTurnos = _jarvisHistorialLLM.slice(-10);
@@ -36254,7 +36475,7 @@ REGLAS ESTRICTAS:
             const payload = {
                 systemInstruction: { parts: [{ text: systemInstruction }] },
                 contents,
-                generationConfig: { temperature: 0.25, maxOutputTokens: 4096 }
+                generationConfig: { temperature: 0.0, maxOutputTokens: 4096 }
             };
 
             const construirEndpoints = (listaModelos) => {
