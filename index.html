@@ -35961,7 +35961,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
         }
 
         function obtenerModeloJarvisGemini() {
-            try { return String(localStorage.getItem('jarvis_gemini_model') || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash'; } catch (e) { return 'gemini-2.5-flash'; }
+            try { return String(localStorage.getItem('jarvis_gemini_model') || 'gemini-3.8-flash').trim() || 'gemini-3.8-flash'; } catch (e) { return 'gemini-3.8-flash'; }
         }
 
         function actualizarEstadoBadgeGeminiJarvis() {
@@ -36157,48 +36157,80 @@ REGLAS ESTRICTAS:
             });
 
             const esVertexExpressKey = apiKey.startsWith('AQ.');
-            const modelosAProbar = Array.from(new Set([modelo, 'gemini-2.5-flash', 'gemini-2.0-flash']));
+            const modelosAProbar = Array.from(new Set([modelo, 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'].filter(m => m && m !== 'gemini-2.0-flash')));
             const payload = {
                 systemInstruction: { parts: [{ text: systemInstruction }] },
                 contents,
                 generationConfig: { temperature: 0.25, maxOutputTokens: 4096 }
             };
 
-            const endpointsAProbar = [];
-            modelosAProbar.forEach(m => {
-                if (esVertexExpressKey) {
-                    endpointsAProbar.push(`https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`);
-                    endpointsAProbar.push(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`);
-                } else {
-                    endpointsAProbar.push(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`);
-                    endpointsAProbar.push(`https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`);
-                }
-            });
-
-            let textoIA = '';
-            let ultimoError = '';
-            for (let i = 0; i < endpointsAProbar.length; i++) {
-                try {
-                    const resp = await fetch(endpointsAProbar[i], {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    const json = await resp.json();
-                    if (resp.ok && !json.error) {
-                        const cand = json?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-                        if (cand.trim()) {
-                            textoIA = cand;
-                            break;
-                        }
+            const construirEndpoints = (listaModelos) => {
+                const eps = [];
+                listaModelos.forEach(m => {
+                    const cleanM = String(m || '').replace(/^models\//i, '').trim();
+                    if (!cleanM) return;
+                    if (esVertexExpressKey) {
+                        eps.push({ url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(cleanM)}:generateContent?key=${encodeURIComponent(apiKey)}`, mod: cleanM });
+                        eps.push({ url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanM)}:generateContent?key=${encodeURIComponent(apiKey)}`, mod: cleanM });
                     } else {
-                        ultimoError = json?.error?.message || `Error HTTP ${resp.status}`;
+                        eps.push({ url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanM)}:generateContent?key=${encodeURIComponent(apiKey)}`, mod: cleanM });
+                        eps.push({ url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(cleanM)}:generateContent?key=${encodeURIComponent(apiKey)}`, mod: cleanM });
                     }
-                } catch (errNet) {
-                    ultimoError = errNet.message || 'Error de red';
+                });
+                return eps;
+            };
+
+            const intentarEndpoints = async (eps) => {
+                let errUlt = '';
+                for (let i = 0; i < eps.length; i++) {
+                    try {
+                        const resp = await fetch(eps[i].url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        const json = await resp.json();
+                        if (resp.ok && !json.error) {
+                            const cand = json?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+                            if (cand.trim()) {
+                                try { localStorage.setItem('jarvis_gemini_model', eps[i].mod); } catch (e) {}
+                                return { ok: true, texto: cand, err: '' };
+                            }
+                        } else {
+                            errUlt = json?.error?.message || `Error HTTP ${resp.status}`;
+                        }
+                    } catch (errNet) {
+                        errUlt = errNet.message || 'Error de red';
+                    }
                 }
+                return { ok: false, texto: '', err: errUlt };
+            };
+
+            let resIntento = await intentarEndpoints(construirEndpoints(modelosAProbar));
+
+            // Si fallaron los modelos por defecto, auto-descubrir modelos activos disponibles para esta API Key
+            if (!resIntento.ok) {
+                try {
+                    const listResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+                    const listJson = await listResp.json();
+                    if (listResp.ok && Array.isArray(listJson.models)) {
+                        const disp = listJson.models
+                            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent') && /gemini/i.test(m.name || ''))
+                            .map(m => String(m.name || '').replace(/^models\//i, ''))
+                            .filter(n => !modelosAProbar.includes(n))
+                            .sort((a, b) => (/flash/i.test(b) ? 1 : 0) - (/flash/i.test(a) ? 1 : 0))
+                            .slice(0, 4);
+                        if (disp.length > 0) {
+                            const resAuto = await intentarEndpoints(construirEndpoints(disp));
+                            if (resAuto.ok) resIntento = resAuto;
+                            else if (resAuto.err) resIntento.err = resAuto.err;
+                        }
+                    }
+                } catch (eAuto) {}
             }
-            if (!textoIA.trim()) throw new Error(ultimoError || 'Gemini no devolvió respuesta.');
+
+            const textoIA = resIntento.texto || '';
+            if (!textoIA.trim()) throw new Error(resIntento.err || 'Gemini no devolvió respuesta.');
 
             _jarvisHistorialLLM.push({ role: 'user', text: pregunta });
             _jarvisHistorialLLM.push({ role: 'model', text: textoIA });
@@ -37324,8 +37356,9 @@ REGLAS ESTRICTAS:
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <input type="password" id="inputJarvisGeminiKey" autocomplete="off" placeholder="Pega aquí tu Gemini API Key (AIza...)" class="flex-1 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none">
                     <select id="selectJarvisGeminiModel" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none">
-                        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Recomendado)</option>
-                        <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                        <option value="gemini-3.8-flash">Gemini 3.8 Flash (Recomendado)</option>
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                        <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
                     </select>
                     <button type="button" onclick="guardarConfigJarvisGemini()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold cursor-pointer transition-colors shrink-0">
                         <i class="fa-solid fa-check mr-1"></i>Guardar
