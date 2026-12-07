@@ -9643,7 +9643,7 @@
         function esItemServicioTransporteJson(desc) {
             if (!desc) return false;
             const limpio = String(desc).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-            return /\bservicio\s+de\s+trans/i.test(limpio);
+            return /\bservicio\s+(?:de\s+)?trans/i.test(limpio) || /\btransportes?\b/i.test(limpio);
         }
 
         function extraerDatosDocumentoIndividualJson(rawObj) {
