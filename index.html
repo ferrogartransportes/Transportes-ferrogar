@@ -4033,11 +4033,14 @@
 
                         <!-- Estado de Pago y Entrega -->
                         <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <span class="font-bold text-slate-700">Condición de Pago:</span>
                                 <span id="prevDocEstadoPago" class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                                     Factura cancelada
                                 </span>
+                                <button type="button" id="btnMarcarFacturaCanceladaSheet" onclick="marcarFacturaComoCanceladaDesdeSheet()" class="print:hidden hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-sm cursor-pointer transition-all inline-flex items-center gap-1" title="Marcar esta factura como Cancelada (Pagada) y actualizar en Google Sheets">
+                                    <i class="fa-solid fa-circle-check"></i> <span>Marcar Factura Cancelada</span>
+                                </button>
                             </div>
                             <div class="flex items-center gap-2">
                                 <span class="font-bold text-slate-700">Estado Despacho:</span>
@@ -31892,6 +31895,86 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             modal.classList.remove('hidden');
         }
 
+        async function marcarFacturaComoCanceladaDesdeSheet() {
+            if (!facturaActualPrevisualizada || !facturaActualPrevisualizada.factura) return;
+            const factId = String(facturaActualPrevisualizada.factura).trim();
+            const cliNom = facturaActualPrevisualizada.cliente || 'Cliente';
+
+            if (!confirm(`¿Confirmas marcar ${factId} (${cliNom}) como "Factura cancelada" y actualizar su estado en Google Sheets?`)) {
+                return;
+            }
+
+            const btn = document.getElementById('btnMarcarFacturaCanceladaSheet');
+            const badge = document.getElementById('prevDocEstadoPago');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Guardando...</span>`;
+            }
+
+            const nuevoEstado = 'Factura cancelada';
+
+            // 1. Actualizar en memoria local inmediatamente (incluyendo multiviajes con la misma factura)
+            facturaActualPrevisualizada.estadoFactura = nuevoEstado;
+            if (Array.isArray(registrosGlobales)) {
+                registrosGlobales.forEach(reg => {
+                    if (!reg) return;
+                    const coincide = (reg.factura === factId) || (typeof sonFacturasCoincidentes === 'function' && sonFacturasCoincidentes(reg.factura, factId));
+                    if (coincide) {
+                        reg.estadoFactura = nuevoEstado;
+                    }
+                    if (Array.isArray(reg.subFacturas)) {
+                        reg.subFacturas.forEach(sf => {
+                            if (sf && ((sf.numero || sf.factura) === factId || (typeof sonFacturasCoincidentes === 'function' && sonFacturasCoincidentes(sf.numero || sf.factura, factId)))) {
+                                sf.estadoFactura = nuevoEstado;
+                            }
+                        });
+                    }
+                });
+            }
+
+            // 2. Actualizar visualmente la hoja abierta
+            if (badge) {
+                badge.textContent = nuevoEstado;
+                badge.className = 'px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+            }
+            if (btn) {
+                btn.classList.add('hidden');
+            }
+
+            // 3. Refrescar vistas del panel
+            try {
+                if (typeof renderModuloFacturasCcf === 'function') renderModuloFacturasCcf();
+                if (typeof renderHistoricoTable === 'function') renderHistoricoTable();
+                if (typeof renderPendientesTable === 'function') renderPendientesTable();
+                if (typeof actualizarDashboard === 'function') actualizarDashboard();
+            } catch (eRef) {}
+
+            // 4. Sincronizar en Google Sheets (Columna 13: Estado Factura)
+            if (typeof scriptEndpoint !== 'undefined' && scriptEndpoint) {
+                try {
+                    const resp = await fetch(scriptEndpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'updateTripEstadoFactura',
+                            factura: factId,
+                            estadoFactura: nuevoEstado
+                        })
+                    });
+                    const resJson = await resp.json().catch(() => ({}));
+                    if (resJson && resJson.status === 'success') {
+                        if (typeof showToast === 'function') showToast('Factura Cancelada', `${factId} actualizada a "Factura cancelada" en el sistema y Google Sheets.`, 'success');
+                    } else {
+                        if (typeof showToast === 'function') showToast('Actualizado en pantalla', `${factId} marcada como cancelada. Si no se reflejó en Sheets, asegúrese de publicar el nuevo Apps Script.`, 'warning');
+                    }
+                } catch (errSync) {
+                    if (typeof showToast === 'function') showToast('Actualizado localmente', `Se marcó como cancelada en pantalla, pero falló la sincronización con Sheets: ${errSync.message}`, 'warning');
+                }
+            } else {
+                if (typeof showToast === 'function') showToast('Factura Cancelada', `${factId} marcada como "Factura cancelada".`, 'success');
+            }
+        }
+
         function abrirModalPrevisualizarFactura(facturaEncoded, registroExacto = null) {
             const modal = document.getElementById('modalPrevisualizarFactura');
             try {
@@ -32180,12 +32263,22 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
 
             // Estado de Pago
             const estadoPagoEl = document.getElementById('prevDocEstadoPago');
+            const btnMarcarCanceladaEl = document.getElementById('btnMarcarFacturaCanceladaSheet');
+            const esCobro = Boolean(r.estadoFactura && /no\s*cancelad|cobrar/i.test(r.estadoFactura));
             if (estadoPagoEl) {
-                const esCobro = r.estadoFactura && r.estadoFactura.includes('Cobrar');
                 estadoPagoEl.textContent = repararTextoCodificado(r.estadoFactura || (esCobro ? 'Factura no cancelada (Cobrar al cliente)' : 'Factura cancelada'));
-                estadoPagoEl.className = esCobro 
+                estadoPagoEl.className = esCobro
                     ? 'px-2.5 py-0.5 rounded-full font-bold bg-rose-100 text-rose-800 border border-rose-300'
                     : 'px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+            }
+            if (btnMarcarCanceladaEl) {
+                btnMarcarCanceladaEl.disabled = false;
+                btnMarcarCanceladaEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>Marcar Factura Cancelada</span>`;
+                if (esCobro && !esConductor) {
+                    btnMarcarCanceladaEl.classList.remove('hidden');
+                } else {
+                    btnMarcarCanceladaEl.classList.add('hidden');
+                }
             }
 
             // Estado Despacho
