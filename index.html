@@ -34,6 +34,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
     <!-- PDF.js (Client-side PDF text extraction) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- Leaflet & Leaflet.heat (Mapa Interactivo y Mapa de Calor de El Salvador) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
     <script>
         if (window.pdfjsLib) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -41,6 +45,10 @@
     </script>
     <style>
         .map-container { width: 100%; height: 100%; border-radius: 0.75rem; overflow: hidden; }
+        .leaflet-popup-content-wrapper { background: #0f172a !important; color: #e2e8f0 !important; border: 1px solid rgba(56, 189, 248, 0.45) !important; border-radius: 14px !important; box-shadow: 0 18px 40px rgba(0,0,0,0.6) !important; }
+        .leaflet-popup-tip { background: #0f172a !important; }
+        .leaflet-popup-close-button { color: #94a3b8 !important; }
+        .leaflet-popup-close-button:hover { color: #ffffff !important; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #1e293b; }
         ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
@@ -353,6 +361,9 @@
                     <button onclick="switchAdminTab('camiones')" id="adminTabCamionesBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all flex items-center gap-2">
                         <i class="fa-solid fa-truck text-orange-400"></i> Camiones / Equipos
                         <span id="badgeContadorCamiones" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/20 text-orange-300 border border-orange-500/30">0</span>
+                    </button>
+                    <button onclick="switchAdminTab('mapa')" id="adminTabMapaBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-cyan-400"></i> Mapa
                     </button>
                 </div>
 
@@ -1833,6 +1844,126 @@
                         <div id="camion360DetalleSection" class="bg-slate-900/90 border border-orange-500/40 rounded-2xl p-4 sm:p-5 space-y-5 shadow-2xl">
                             <div id="camion360DetalleContenido" class="space-y-5">
                                 <div class="py-8 text-center text-slate-500 text-xs italic">Toque cualquier camión/equipo arriba para abrir su Análisis Exhaustivo 360°, conductores que lo operaron y viajes detallados.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= VISTA: MAPA INTERACTIVO Y MAPA DE CALOR (EL SALVADOR) ================= -->
+                <div id="adminViewMapa" class="hidden space-y-4">
+                    <div class="bg-darkCard border border-cyan-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+                        <!-- Cabecera y Filtros -->
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-base flex items-center gap-2 text-cyan-400">
+                                    <i class="fa-solid fa-map-location-dot"></i> Mapa Interactivo &amp; Mapa de Calor — El Salvador
+                                </h3>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Visualiza dónde se entregan tus pedidos usando links GPS, búsqueda exacta en internet (OpenStreetMap) y zonas de El Salvador.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" id="btnMapaGeocodificarOnline" onclick="iniciarGeocodificacionOnlineMapaSV()" class="px-3 py-1.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md transition-all" title="Buscar en internet las coordenadas exactas de las direcciones de texto que aún no tienen GPS">
+                                    <i class="fa-solid fa-globe"></i> <span>Ubicar Direcciones en Internet</span>
+                                </button>
+                                <button type="button" id="btnMapaDetenerGeo" onclick="detenerGeocodificacionOnlineMapaSV()" class="hidden px-3 py-1.5 bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 border border-rose-500/40 rounded-xl text-xs font-bold cursor-pointer">
+                                    <i class="fa-solid fa-stop mr-1"></i>Detener
+                                </button>
+                                <button type="button" onclick="centrarMapaElSalvador()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-bold cursor-pointer" title="Centrar en todo El Salvador">
+                                    <i class="fa-solid fa-crosshairs mr-1 text-cyan-400"></i>El Salvador
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Barra de Progreso de Búsqueda en Internet -->
+                        <div id="mapaGeoProgresoBox" class="hidden p-2.5 rounded-xl bg-cyan-950/50 border border-cyan-500/40 text-xs text-cyan-200 flex items-center justify-between gap-3 flex-wrap">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <i class="fa-solid fa-spinner fa-spin text-cyan-400 shrink-0"></i>
+                                <span id="mapaGeoProgresoTexto" class="truncate">Buscando direcciones en internet...</span>
+                            </div>
+                            <span id="mapaGeoProgresoContador" class="font-mono font-bold text-cyan-300 shrink-0">0 / 0</span>
+                        </div>
+
+                        <!-- Filtros del Mapa -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                            <select id="mapaFiltroSucursal" onchange="renderMapaCoberturaElSalvador()" class="bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-slate-200 font-semibold focus:outline-none cursor-pointer">
+                                <option value="todos">🏢 Todas las Sucursales</option>
+                                <option value="FG MATRIZ">FG MATRIZ</option>
+                                <option value="FG HIERROGAR">FG HIERROGAR</option>
+                                <option value="FG COMALAPA">FG COMALAPA</option>
+                                <option value="CONSTRUGAR AGUILA">CONSTRUGAR AGUILA</option>
+                                <option value="CONSTRUGAR AUTOPISTA">CONSTRUGAR AUTOPISTA</option>
+                                <option value="FG VIÑEDO">FG VIÑEDO</option>
+                                <option value="Local L6">Local L6</option>
+                            </select>
+                            <select id="mapaFiltroPeriodo" onchange="renderMapaCoberturaElSalvador()" class="bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-slate-200 font-semibold focus:outline-none cursor-pointer">
+                                <option value="todos">♾️ Todo el Historial</option>
+                                <option value="hoy">📅 Hoy</option>
+                                <option value="semana">📆 Última Semana (≤7d)</option>
+                                <option value="mes">🗓️ Este Mes</option>
+                                <option value="mes_pasado">📆 Mes Pasado</option>
+                                <option value="anio">📊 Este Año</option>
+                            </select>
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-[11px]"></i>
+                                <input type="text" id="mapaFiltroTexto" oninput="renderMapaCoberturaElSalvador()" placeholder="Filtrar cliente, zona o producto..." class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-200 focus:outline-none">
+                            </div>
+                            <select id="mapaModoVista" onchange="renderMapaCoberturaElSalvador()" class="bg-slate-900 border border-cyan-500/40 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-cyan-200 font-bold focus:outline-none cursor-pointer">
+                                <option value="ambos">🔥 Calor + Puntos</option>
+                                <option value="calor">🔥 Solo Mapa de Calor</option>
+                                <option value="puntos">📍 Solo Puntos</option>
+                            </select>
+                            <select id="mapaEstiloBase" onchange="cambiarEstiloBaseMapaSV()" class="bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-slate-200 font-semibold focus:outline-none cursor-pointer">
+                                <option value="oscuro">🌙 Mapa Oscuro</option>
+                                <option value="calles">🗺️ Calles (Clásico)</option>
+                                <option value="satelite">🛰️ Satélite</option>
+                            </select>
+                        </div>
+
+                        <!-- 4 KPIs del Mapa -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                            <div class="bg-slate-900/90 border border-cyan-500/30 rounded-xl p-3">
+                                <span class="text-[10px] uppercase font-bold text-cyan-400 block">Entregas Ubicadas</span>
+                                <div id="mapaKpiUbicadas" class="text-lg font-black text-white">0</div>
+                                <span id="mapaKpiPrecisionTxt" class="text-[10px] text-slate-400">0 GPS • 0 Web • 0 Zona</span>
+                            </div>
+                            <div class="bg-slate-900/90 border border-emerald-500/30 rounded-xl p-3">
+                                <span class="text-[10px] uppercase font-bold text-emerald-400 block">Clientes en Mapa</span>
+                                <div id="mapaKpiClientes" class="text-lg font-black text-emerald-300">0</div>
+                                <span id="mapaKpiSinUbicTxt" class="text-[10px] text-slate-400">0 pendientes de ubicar</span>
+                            </div>
+                            <div class="bg-slate-900/90 border border-amber-500/30 rounded-xl p-3">
+                                <span class="text-[10px] uppercase font-bold text-amber-400 block">Facturación en Mapa</span>
+                                <div id="mapaKpiFacturado" class="text-lg font-black font-mono text-amber-300">$0.00</div>
+                                <span class="text-[10px] text-slate-400">Monto comercial cubierto</span>
+                            </div>
+                            <div class="bg-slate-900/90 border border-purple-500/30 rounded-xl p-3">
+                                <span class="text-[10px] uppercase font-bold text-purple-400 block">Zona con Más Entregas</span>
+                                <div id="mapaKpiZonaTop" class="text-sm font-black text-purple-200 truncate mt-0.5">—</div>
+                                <span id="mapaKpiZonaTopSub" class="text-[10px] text-slate-400">Toque una zona para enfocar</span>
+                            </div>
+                        </div>
+
+                        <!-- Mapa + Panel Lateral de Zonas -->
+                        <div class="grid grid-cols-1 lg:grid-cols-4 gap-3.5 items-stretch">
+                            <div class="lg:col-span-3 relative rounded-2xl overflow-hidden border border-slate-700/80 shadow-2xl bg-slate-950 min-h-[480px] h-[540px]">
+                                <div id="mapaElSalvadorCanvas" class="w-full h-full z-10"></div>
+                            </div>
+                            <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between space-y-2.5 max-h-[540px]">
+                                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                                    <span class="text-xs font-extrabold text-cyan-300 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-fire text-orange-400"></i> Zonas de Mayor Demanda
+                                    </span>
+                                    <span id="mapaZonasCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+                                </div>
+                                <div id="mapaRankingZonasLista" class="flex-1 overflow-y-auto space-y-1.5 pr-1 text-xs">
+                                    <div class="text-slate-500 italic text-center py-6">Cargando mapa...</div>
+                                </div>
+                                <div class="pt-2 border-t border-slate-800 text-[10px] text-slate-400 space-y-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>GPS Exacto</span>
+                                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>Internet</span>
+                                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>Zona/Municipio</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -8498,6 +8629,7 @@
             const btnHistorico = document.getElementById('adminTabHistoricoBtn');
             const btnHistEmp = document.getElementById('adminTabHistorialConductoresBtn');
             const btnCamiones = document.getElementById('adminTabCamionesBtn');
+            const btnMapa = document.getElementById('adminTabMapaBtn');
             
             const viewDiario = document.getElementById('adminViewDiario');
             const viewPendientes = document.getElementById('adminViewPendientes');
@@ -8513,6 +8645,7 @@
             const viewHistorico = document.getElementById('adminViewHistorico');
             const viewHistEmp = document.getElementById('adminViewHistorialConductores');
             const viewCamiones = document.getElementById('adminViewCamiones');
+            const viewMapa = document.getElementById('adminViewMapa');
 
             const resetClass = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all flex items-center gap-2";
             if (btnDiario) btnDiario.className = resetClass;
@@ -8529,6 +8662,7 @@
             if (btnHistorico) btnHistorico.className = resetClass;
             if (btnHistEmp) btnHistEmp.className = resetClass;
             if (btnCamiones) btnCamiones.className = resetClass;
+            if (btnMapa) btnMapa.className = resetClass;
 
             if (viewDiario) viewDiario.classList.add('hidden');
             if (viewPendientes) viewPendientes.classList.add('hidden');
@@ -8544,6 +8678,7 @@
             if (viewHistorico) viewHistorico.classList.add('hidden');
             if (viewHistEmp) viewHistEmp.classList.add('hidden');
             if (viewCamiones) viewCamiones.classList.add('hidden');
+            if (viewMapa) viewMapa.classList.add('hidden');
 
             const activeClass = "px-4 py-2 rounded-xl text-xs font-bold bg-accentBlue text-white shadow transition-all flex items-center gap-2";
 
@@ -8602,6 +8737,10 @@
                 if (btnCamiones) { btnCamiones.className = "px-4 py-2 rounded-xl text-xs font-bold bg-orange-500 text-slate-950 shadow-lg shadow-orange-500/20 transition-all flex items-center gap-2"; targetActiveBtn = btnCamiones; }
                 if (viewCamiones) viewCamiones.classList.remove('hidden');
                 if (typeof renderVistaCamionesFlota === 'function') renderVistaCamionesFlota();
+            } else if (tab === 'mapa') {
+                if (btnMapa) { btnMapa.className = "px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg shadow-cyan-500/25 transition-all flex items-center gap-2"; targetActiveBtn = btnMapa; }
+                if (viewMapa) viewMapa.classList.remove('hidden');
+                if (typeof renderMapaCoberturaElSalvador === 'function') renderMapaCoberturaElSalvador();
             } else {
                 if (btnHistorico) { btnHistorico.className = activeClass; targetActiveBtn = btnHistorico; }
                 if (viewHistorico) viewHistorico.classList.remove('hidden');
@@ -37743,6 +37882,520 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
                 </div>
                 ${sucHtml ? `<div class="bg-slate-950/75 rounded-xl px-3 py-2 border border-slate-800 space-y-0.5"><div class="text-[10px] uppercase font-bold text-slate-400 mb-1">Desglose por Sucursal</div>${sucHtml}</div>` : '<p class="text-slate-400">No hay registros en este período.</p>'}
             `;
+        }
+
+        // =========================================================================
+        // MAPA INTERACTIVO Y MAPA DE CALOR — EL SALVADOR (LEAFLET + HEATMAP + GEO)
+        // Nivel 1: Coordenadas GPS exactas desde linkUbicacion / Google Maps / Waze
+        // Nivel 2: Búsqueda real en internet (OpenStreetMap Nominatim SV + caché)
+        // Nivel 3: Catálogo oficial de 75+ municipios y colonias de El Salvador
+        // =========================================================================
+        let _mapaLeafletSV = null;
+        let _mapaCapaBaseActual = null;
+        let _mapaCapaMarcadores = null;
+        let _mapaCapaCalor = null;
+        let _mapaGeoEnCurso = false;
+        let _mapaGeoCancelar = false;
+        let _mapaPendientesGeoActual = [];
+
+        const COORDENADAS_ZONAS_EL_SALVADOR = {
+            'san marcos': [13.6589, -89.1831],
+            'santo tomas': [13.6408, -89.1333],
+            'santiago texacuangos': [13.6428, -89.1156],
+            'olocuilta': [13.5697, -89.1172],
+            'soyapango': [13.7102, -89.1399],
+            'ilopango': [13.7017, -89.1094],
+            'san martin': [13.7367, -89.0558],
+            'san salvador': [13.6929, -89.2182],
+            'santa tecla': [13.6769, -89.2797],
+            'antiguo cuscatlan': [13.6649, -89.2532],
+            'nuevo cuscatlan': [13.6442, -89.2656],
+            'mejicanos': [13.7403, -89.2131],
+            'apopa': [13.8072, -89.1792],
+            'ciudad delgado': [13.7242, -89.1703],
+            'delgado': [13.7242, -89.1703],
+            'cuscatancingo': [13.7361, -89.1814],
+            'ayutuxtepeque': [13.7456, -89.2064],
+            'tonacatepeque': [13.7811, -89.1186],
+            'panchimalco': [13.6128, -89.1800],
+            'rosario de mora': [13.5753, -89.2089],
+            'planes de renderos': [13.6419, -89.1892],
+            'renderos': [13.6419, -89.1892],
+            'comalapa': [13.4409, -89.0557],
+            'san luis talpa': [13.4744, -89.0886],
+            'san juan talpa': [13.5028, -89.0933],
+            'cuyultitan': [13.5419, -89.1086],
+            'tapalhuaca': [13.5050, -89.1342],
+            'san pedro masahuat': [13.5436, -89.0386],
+            'el rosario': [13.4978, -89.0297],
+            'zacatecoluca': [13.5000, -88.8667],
+            'cojutepeque': [13.7167, -88.9333],
+            'lourdes': [13.7178, -89.3653],
+            'colon': [13.7025, -89.3547],
+            'quezaltepeque': [13.8312, -89.2722],
+            'san juan opico': [13.8761, -89.3597],
+            'opico': [13.8761, -89.3597],
+            'nejapa': [13.8147, -89.2314],
+            'aguilares': [13.9572, -89.1897],
+            'guazapa': [13.8769, -89.1731],
+            'el paisnal': [13.9736, -89.2186],
+            'suchitoto': [13.9381, -89.0278],
+            'zaragoza': [13.5894, -89.2889],
+            'san jose villanueva': [13.5719, -89.2611],
+            'huizucar': [13.5892, -89.2361],
+            'puerto de la libertad': [13.4883, -89.3222],
+            'la libertad': [13.4883, -89.3222],
+            'costa del sol': [13.3469, -89.0056],
+            'cangrejera': [13.4481, -89.2053],
+            'santa ana': [13.9942, -89.5597],
+            'san miguel': [13.4833, -88.1833],
+            'sonsonate': [13.7189, -89.7242],
+            'usulutan': [13.3500, -88.4500],
+            'ahuachapan': [13.9214, -89.8450],
+            'chalatenango': [14.0333, -88.9333],
+            'san vicente': [13.6333, -88.8000],
+            'sensuntepeque': [13.8667, -88.6333],
+            'la union': [13.3369, -87.8439],
+            'la paz': [13.4953, -88.9797],
+            'escalon': [13.7047, -89.2361],
+            'san benito': [13.6939, -89.2414],
+            'merliot': [13.6797, -89.2614],
+            'altavista': [13.7325, -89.0928],
+            'zacamil': [13.7261, -89.2089],
+            'monserrat': [13.6819, -89.2119],
+            'san jacinto': [13.6814, -89.1931],
+            'modelo': [13.6811, -89.2019],
+            'flor blanca': [13.6989, -89.2147],
+            'miramonte': [13.7089, -89.2164],
+            'santa lucia': [13.6989, -89.1244],
+            'sierra morena': [13.7056, -89.1489],
+            'bosques de prusia': [13.7208, -89.1278],
+            'prados de venecia': [13.7161, -89.1372],
+            'las canas': [13.7069, -89.1061],
+            'san bartolo': [13.7061, -89.1033],
+            'san ramon': [13.7356, -89.2261],
+            'san pedro perulapan': [13.7653, -88.9975],
+            'candelaria': [13.6844, -88.9675],
+            'autopista comalapa': [13.5914, -89.1525]
+        };
+
+        function cargarGeoCacheMapaSV() {
+            try { return JSON.parse(localStorage.getItem('logiflow_geocache_sv_v1') || '{}') || {}; } catch (e) { return {}; }
+        }
+
+        function guardarGeoCacheMapaSV(cacheObj) {
+            try { localStorage.setItem('logiflow_geocache_sv_v1', JSON.stringify(cacheObj)); } catch (e) {}
+        }
+
+        function esCoordenadaValidaSV(lat, lng) {
+            return !isNaN(lat) && !isNaN(lng) && lat >= 13.0 && lat <= 14.55 && lng >= -90.25 && lng <= -87.55;
+        }
+
+        function extraerCoordsGpsDeTextoSV(texto) {
+            const s = String(texto || '').trim();
+            if (!s) return null;
+            const patrones = [
+                /@(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,2}\.\d{3,})/,
+                /[?&](?:q|ll|query|destination|daddr)=(-?\d{1,2}\.\d{3,}),\s*(-?\d{1,2}\.\d{3,})/i,
+                /!3d(-?\d{1,2}\.\d{3,})!4d(-?\d{1,2}\.\d{3,})/,
+                /\b(1[34]\.\d{3,})\s*,\s*(-8[789]\.\d{3,}|-90\.\d{3,})\b/
+            ];
+            for (let i = 0; i < patrones.length; i++) {
+                const m = s.match(patrones[i]);
+                if (m) {
+                    const lat = parseFloat(m[1]);
+                    const lng = parseFloat(m[2]);
+                    if (esCoordenadaValidaSV(lat, lng)) return { lat, lng };
+                }
+            }
+            return null;
+        }
+
+        function hashDeterministicoMapaSV(str) {
+            let h = 0;
+            const s = String(str || '');
+            for (let i = 0; i < s.length; i++) {
+                h = ((h << 5) - h) + s.charCodeAt(i);
+                h |= 0;
+            }
+            return h;
+        }
+
+        function resolverCoordenadasEnvioSV(r, geoCache) {
+            const linkU = String(r.linkUbicacion || '').trim();
+            const destTxt = String(r.destino || '').trim();
+            const dirJson = String(r.jsonData?.receptor?.direccion?.complemento || '').trim();
+
+            // Nivel 1: GPS exacto en linkUbicacion o destino
+            const gps = extraerCoordsGpsDeTextoSV(linkU) || extraerCoordsGpsDeTextoSV(destTxt);
+            if (gps) {
+                return { lat: gps.lat, lng: gps.lng, fuente: 'gps', zona: detectarNombreZonaMapaSV(`${destTxt} ${dirJson}`) || 'Ubicación GPS', dirTexto: destTxt || dirJson || linkU };
+            }
+
+            // Texto limpio de dirección
+            const dirLimpia = (destTxt && !/^sin direccion|^destino no especificado|^destino por coordinar|^n\/a$/i.test(destTxt))
+                ? destTxt
+                : dirJson;
+            const dirKey = normalizarTextoJarvis(dirLimpia);
+
+            // Nivel 2: Caché de búsqueda exacta en internet (Nominatim)
+            if (dirKey && geoCache[dirKey] && esCoordenadaValidaSV(geoCache[dirKey].lat, geoCache[dirKey].lng)) {
+                return {
+                    lat: geoCache[dirKey].lat,
+                    lng: geoCache[dirKey].lng,
+                    fuente: 'web',
+                    zona: detectarNombreZonaMapaSV(dirLimpia) || geoCache[dirKey].zona || 'Dirección Web',
+                    dirTexto: dirLimpia
+                };
+            }
+
+            // Nivel 3: Catálogo de municipios y colonias de El Salvador
+            const comboNorm = normalizarTextoJarvis(`${dirLimpia} ${dirJson}`);
+            if (comboNorm) {
+                const clavesOrd = Object.keys(COORDENADAS_ZONAS_EL_SALVADOR).sort((a, b) => b.length - a.length);
+                for (let i = 0; i < clavesOrd.length; i++) {
+                    const zk = clavesOrd[i];
+                    if (new RegExp('\\b' + zk.replace(/\s+/g, '\\s+') + '\\b').test(comboNorm)) {
+                        const base = COORDENADAS_ZONAS_EL_SALVADOR[zk];
+                        // Micro-dispersión determinística para que varios clientes en la misma zona sean clicables
+                        const h = hashDeterministicoMapaSV((r.cliente || '') + '_' + dirKey);
+                        const jLat = ((h % 100) / 100) * 0.0045;
+                        const jLng = (((Math.floor(h / 100)) % 100) / 100) * 0.0045;
+                        const etqZona = zk.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                        return {
+                            lat: base[0] + jLat,
+                            lng: base[1] + jLng,
+                            fuente: 'zona',
+                            zona: etqZona,
+                            dirTexto: dirLimpia || etqZona,
+                            pendienteWebKey: dirKey && !geoCache[dirKey] ? dirLimpia : ''
+                        };
+                    }
+                }
+            }
+
+            return { lat: null, lng: null, fuente: 'sin_ubic', zona: '', dirTexto: dirLimpia, pendienteWebKey: dirKey && dirLimpia.length >= 4 && !geoCache[dirKey] ? dirLimpia : '' };
+        }
+
+        function detectarNombreZonaMapaSV(texto) {
+            const norm = normalizarTextoJarvis(texto);
+            if (!norm) return '';
+            const clavesOrd = Object.keys(COORDENADAS_ZONAS_EL_SALVADOR).sort((a, b) => b.length - a.length);
+            for (let i = 0; i < clavesOrd.length; i++) {
+                const zk = clavesOrd[i];
+                if (new RegExp('\\b' + zk.replace(/\s+/g, '\\s+') + '\\b').test(norm)) {
+                    return zk.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                }
+            }
+            return '';
+        }
+
+        function inicializarMapaLeafletSV() {
+            const cont = document.getElementById('mapaElSalvadorCanvas');
+            if (!cont || typeof L === 'undefined') return null;
+            if (!_mapaLeafletSV) {
+                _mapaLeafletSV = L.map(cont, { zoomControl: true }).setView([13.7942, -88.8965], 9);
+                cambiarEstiloBaseMapaSV();
+                _mapaCapaMarcadores = L.layerGroup().addTo(_mapaLeafletSV);
+            }
+            setTimeout(() => { if (_mapaLeafletSV) _mapaLeafletSV.invalidateSize(); }, 120);
+            return _mapaLeafletSV;
+        }
+
+        function cambiarEstiloBaseMapaSV() {
+            if (!_mapaLeafletSV || typeof L === 'undefined') return;
+            const estilo = document.getElementById('mapaEstiloBase')?.value || 'oscuro';
+            if (_mapaCapaBaseActual) {
+                _mapaLeafletSV.removeLayer(_mapaCapaBaseActual);
+            }
+            if (estilo === 'calles') {
+                _mapaCapaBaseActual = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(_mapaLeafletSV);
+            } else if (estilo === 'satelite') {
+                _mapaCapaBaseActual = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                    maxZoom: 19,
+                    attribution: '&copy; Esri Satellite'
+                }).addTo(_mapaLeafletSV);
+            } else {
+                _mapaCapaBaseActual = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap &copy; CARTO'
+                }).addTo(_mapaLeafletSV);
+            }
+        }
+
+        function centrarMapaElSalvador() {
+            if (_mapaLeafletSV) _mapaLeafletSV.flyTo([13.7942, -88.8965], 9, { duration: 0.7 });
+        }
+
+        function enfocarZonaEnMapaSV(lat, lng) {
+            if (_mapaLeafletSV && esCoordenadaValidaSV(lat, lng)) {
+                _mapaLeafletSV.flyTo([lat, lng], 13, { duration: 0.7 });
+            }
+        }
+
+        function renderMapaCoberturaElSalvador() {
+            const map = inicializarMapaLeafletSV();
+            if (!map) return;
+
+            const sucSel = document.getElementById('mapaFiltroSucursal')?.value || 'todos';
+            const perSel = document.getElementById('mapaFiltroPeriodo')?.value || 'todos';
+            const txtFilt = normalizarTextoJarvis(document.getElementById('mapaFiltroTexto')?.value || '');
+            const modoVista = document.getElementById('mapaModoVista')?.value || 'ambos';
+
+            const todosActivos = (typeof registrosGlobales !== 'undefined' && Array.isArray(registrosGlobales))
+                ? registrosGlobales.filter(r => r && r.estado !== 'Cancelado' && (typeof esRegistroTraslado !== 'function' || !esRegistroTraslado(r)))
+                : [];
+
+            // Filtrar por período
+            let filtrados = todosActivos;
+            if (perSel !== 'todos') {
+                const mapPer = { hoy: 'hoy', semana: 'esta semana', mes: 'este mes', mes_pasado: 'mes pasado', anio: 'este ano' };
+                filtrados = detectarPeriodoEnPreguntaIA(mapPer[perSel] || 'todos').filtrar(filtrados);
+            }
+            if (sucSel !== 'todos') {
+                filtrados = filtrados.filter(r => normalizarSucursalOrigenOficial(r.origen, 'FG MATRIZ') === sucSel);
+            }
+            if (txtFilt) {
+                filtrados = filtrados.filter(r => {
+                    const itemsJ = (typeof extraerItemsJsonDeRegistro === 'function') ? extraerItemsJsonDeRegistro(r).map(i => i.descripcion).join(' ') : '';
+                    const combo = normalizarTextoJarvis(`${r.cliente || ''} ${r.destino || ''} ${r.factura || ''} ${r.descripcion || ''} ${r.categoriaMaterial || ''} ${itemsJ}`);
+                    return combo.includes(txtFilt);
+                });
+            }
+
+            const geoCache = cargarGeoCacheMapaSV();
+            const puntosAgrupados = new Map();
+            const zonasResumen = {};
+            const pendientesGeoSet = new Map();
+            let cntGps = 0, cntWeb = 0, cntZona = 0, cntSinUbic = 0;
+            const clientesUnicos = new Set();
+            const viajesUbicadosArr = [];
+
+            filtrados.forEach(r => {
+                const res = resolverCoordenadasEnvioSV(r, geoCache);
+                if (res.pendienteWebKey) {
+                    const pk = normalizarTextoJarvis(res.pendienteWebKey);
+                    if (!pendientesGeoSet.has(pk)) pendientesGeoSet.set(pk, res.pendienteWebKey);
+                }
+                if (res.lat === null || res.lng === null) {
+                    cntSinUbic++;
+                    return;
+                }
+
+                if (res.fuente === 'gps') cntGps++;
+                else if (res.fuente === 'web') cntWeb++;
+                else cntZona++;
+
+                viajesUbicadosArr.push(r);
+                if (r.cliente) clientesUnicos.add(normalizarTextoClave(r.cliente));
+
+                const zNom = res.zona || 'Otras Zonas';
+                if (!zonasResumen[zNom]) zonasResumen[zNom] = { zona: zNom, viajes: 0, monto: 0, latSum: 0, lngSum: 0, clientes: new Set() };
+                zonasResumen[zNom].viajes++;
+                zonasResumen[zNom].monto += (typeof calcularMontoOficialConsolidadoRegistro === 'function') ? calcularMontoOficialConsolidadoRegistro(r) : (Number(r.monto) || 0);
+                zonasResumen[zNom].latSum += res.lat;
+                zonasResumen[zNom].lngSum += res.lng;
+                if (r.cliente) zonasResumen[zNom].clientes.add(normalizarTextoClave(r.cliente));
+
+                // Agrupar marcador por cliente + coordenada aproximada
+                const ptKey = `${normalizarTextoClave(r.cliente || 'Cliente')}_${res.lat.toFixed(4)}_${res.lng.toFixed(4)}`;
+                if (!puntosAgrupados.has(ptKey)) {
+                    puntosAgrupados.set(ptKey, {
+                        lat: res.lat,
+                        lng: res.lng,
+                        fuente: res.fuente,
+                        zona: zNom,
+                        dirTexto: res.dirTexto,
+                        cliente: r.cliente || 'Consumidor Final',
+                        sucursal: normalizarSucursalOrigenOficial(r.origen, 'FG MATRIZ'),
+                        viajes: [],
+                        ultimaFactura: r.factura || ''
+                    });
+                }
+                puntosAgrupados.get(ptKey).viajes.push(r);
+            });
+
+            _mapaPendientesGeoActual = Array.from(pendientesGeoSet.values());
+
+            // Limpiar capas anteriores
+            if (_mapaCapaMarcadores) _mapaCapaMarcadores.clearLayers();
+            if (_mapaCapaCalor) {
+                map.removeLayer(_mapaCapaCalor);
+                _mapaCapaCalor = null;
+            }
+
+            const heatData = [];
+            const fmtUsd = (n) => `$${(Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            puntosAgrupados.forEach(pt => {
+                const nViajes = pt.viajes.length;
+                const montoPt = sumarMontoFacturadoUnico(pt.viajes);
+                heatData.push([pt.lat, pt.lng, Math.min(1, 0.35 + (nViajes * 0.18))]);
+
+                if (modoVista === 'ambos' || modoVista === 'puntos') {
+                    const colorPunto = pt.fuente === 'gps' ? '#34d399' : (pt.fuente === 'web' ? '#38bdf8' : '#fbbf24');
+                    const radio = Math.min(14, 5.5 + Math.sqrt(nViajes) * 2.2);
+                    const marker = L.circleMarker([pt.lat, pt.lng], {
+                        radius: radio,
+                        fillColor: colorPunto,
+                        color: '#0f172a',
+                        weight: 1.5,
+                        opacity: 0.95,
+                        fillOpacity: 0.85
+                    });
+
+                    const encCli = encodeURIComponent(pt.cliente);
+                    const encFact = encodeURIComponent(pt.ultimaFactura);
+                    const badgePrec = pt.fuente === 'gps'
+                        ? '<span style="background:rgba(16,185,129,0.2);color:#6ee7b7;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:700;">GPS Exacto</span>'
+                        : (pt.fuente === 'web'
+                            ? '<span style="background:rgba(56,189,248,0.2);color:#7dd3fc;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:700;">Internet Exacto</span>'
+                            : '<span style="background:rgba(251,191,36,0.2);color:#fde68a;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:700;">Zona / Municipio</span>');
+
+                    const popupHtml = `
+                        <div style="min-width:220px;font-family:system-ui,sans-serif;font-size:12px;line-height:1.45;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                                <strong style="color:#67e8f9;font-size:13px;">${escTxtDrive(pt.cliente)}</strong>
+                                ${badgePrec}
+                            </div>
+                            <div style="color:#cbd5e1;font-size:11px;margin-bottom:6px;">📍 ${escTxtDrive(pt.dirTexto || pt.zona)}</div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#020617;padding:6px;border-radius:8px;margin-bottom:8px;">
+                                <div><span style="color:#94a3b8;font-size:10px;display:block;">Viajes</span><strong style="color:#fff;">${nViajes}</strong></div>
+                                <div><span style="color:#94a3b8;font-size:10px;display:block;">Facturado</span><strong style="color:#34d399;font-family:monospace;">${fmtUsd(montoPt)}</strong></div>
+                            </div>
+                            <div style="color:#94a3b8;font-size:10px;margin-bottom:8px;">🏢 ${escTxtDrive(pt.sucursal)} • Últ: ${escTxtDrive(pt.ultimaFactura)}</div>
+                            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+                                <button type="button" onclick="abrirModalExpedienteCliente('${encCli}')" style="background:#0891b2;color:#fff;border:none;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">Expediente 360°</button>
+                                ${pt.ultimaFactura ? `<button type="button" onclick="abrirModalPrevisualizarFactura('${encFact}')" style="background:#1e293b;color:#fcd34d;border:1px solid #f59e0b66;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">Ver Factura</button>` : ''}
+                                <a href="https://www.google.com/maps?q=${pt.lat},${pt.lng}" target="_blank" rel="noopener" style="background:#065f46;color:#6ee7b7;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none;">Google Maps</a>
+                            </div>
+                        </div>
+                    `;
+                    marker.bindPopup(popupHtml);
+                    marker.addTo(_mapaCapaMarcadores);
+                }
+            });
+
+            if ((modoVista === 'ambos' || modoVista === 'calor') && heatData.length > 0 && typeof L.heatLayer === 'function') {
+                _mapaCapaCalor = L.heatLayer(heatData, {
+                    radius: 26,
+                    blur: 20,
+                    maxZoom: 14,
+                    gradient: { 0.2: '#06b6d4', 0.45: '#10b981', 0.7: '#f59e0b', 1.0: '#ef4444' }
+                }).addTo(map);
+            }
+
+            // Actualizar KPIs
+            const totalUbicados = viajesUbicadosArr.length;
+            const factUbic = sumarMontoFacturadoUnico(viajesUbicadosArr);
+            const zonasOrd = Object.values(zonasResumen).sort((a, b) => b.viajes - a.viajes || b.monto - a.monto);
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+            setTxt('mapaKpiUbicadas', totalUbicados);
+            setTxt('mapaKpiPrecisionTxt', `${cntGps} GPS • ${cntWeb} Web • ${cntZona} Zona`);
+            setTxt('mapaKpiClientes', clientesUnicos.size);
+            setTxt('mapaKpiSinUbicTxt', `${cntSinUbic} sin dirección • ${_mapaPendientesGeoActual.length} por precisar en web`);
+            setTxt('mapaKpiFacturado', fmtUsd(factUbic));
+            setTxt('mapaKpiZonaTop', zonasOrd[0] ? zonasOrd[0].zona : 'Sin datos');
+            setTxt('mapaKpiZonaTopSub', zonasOrd[0] ? `${zonasOrd[0].viajes} entregas • ${zonasOrd[0].clientes.size} clientes` : 'Ajuste los filtros');
+            setTxt('mapaZonasCountBadge', zonasOrd.length);
+
+            const contZonas = document.getElementById('mapaRankingZonasLista');
+            if (contZonas) {
+                contZonas.innerHTML = zonasOrd.length > 0
+                    ? zonasOrd.slice(0, 25).map((z, idx) => {
+                        const latAvg = z.latSum / z.viajes;
+                        const lngAvg = z.lngSum / z.viajes;
+                        return `
+                            <button type="button" onclick="enfocarZonaEnMapaSV(${latAvg.toFixed(5)}, ${lngAvg.toFixed(5)})" class="w-full text-left p-2 rounded-xl bg-slate-900/90 hover:bg-cyan-950/50 border border-slate-800 hover:border-cyan-500/50 transition-all cursor-pointer space-y-0.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-slate-100 truncate">${idx + 1}. 📍 ${escTxtDrive(z.zona)}</span>
+                                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-cyan-500/20 text-cyan-300 shrink-0">${z.viajes}</span>
+                                </div>
+                                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                                    <span>${z.clientes.size} clientes</span>
+                                    <span class="font-mono font-bold text-emerald-400">${fmtUsd(z.monto)}</span>
+                                </div>
+                            </button>
+                        `;
+                    }).join('')
+                    : '<div class="text-slate-500 italic text-center py-6">No hay entregas ubicadas con estos filtros.</div>';
+            }
+        }
+
+        function detenerGeocodificacionOnlineMapaSV() {
+            _mapaGeoCancelar = true;
+        }
+
+        async function iniciarGeocodificacionOnlineMapaSV() {
+            if (_mapaGeoEnCurso) return;
+            const pendientes = [...(_mapaPendientesGeoActual || [])];
+            if (pendientes.length === 0) {
+                if (typeof showToast === 'function') showToast('Todo Ubicado', 'Todas las direcciones visibles ya están ubicadas o en caché.', 'success');
+                return;
+            }
+
+            _mapaGeoEnCurso = true;
+            _mapaGeoCancelar = false;
+            const btnStart = document.getElementById('btnMapaGeocodificarOnline');
+            const btnStop = document.getElementById('btnMapaDetenerGeo');
+            const boxProg = document.getElementById('mapaGeoProgresoBox');
+            const txtProg = document.getElementById('mapaGeoProgresoTexto');
+            const cntProg = document.getElementById('mapaGeoProgresoContador');
+
+            if (btnStart) btnStart.classList.add('hidden');
+            if (btnStop) btnStop.classList.remove('hidden');
+            if (boxProg) boxProg.classList.remove('hidden');
+
+            const geoCache = cargarGeoCacheMapaSV();
+            const lote = pendientes.slice(0, 60);
+            let encontradas = 0;
+
+            for (let i = 0; i < lote.length; i++) {
+                if (_mapaGeoCancelar) break;
+                const dirRaw = lote[i];
+                const dirKey = normalizarTextoJarvis(dirRaw);
+                if (txtProg) txtProg.textContent = `Buscando en internet: ${dirRaw}`;
+                if (cntProg) cntProg.textContent = `${i + 1} / ${lote.length}`;
+
+                try {
+                    const q = encodeURIComponent(`${dirRaw}, El Salvador`);
+                    const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=sv&limit=1&q=${q}`, {
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    if (resp.ok) {
+                        const arr = await resp.json();
+                        if (Array.isArray(arr) && arr.length > 0) {
+                            const lat = parseFloat(arr[0].lat);
+                            const lng = parseFloat(arr[0].lon);
+                            if (esCoordenadaValidaSV(lat, lng)) {
+                                geoCache[dirKey] = { lat, lng, zona: detectarNombreZonaMapaSV(dirRaw) || '', ts: Date.now() };
+                                guardarGeoCacheMapaSV(geoCache);
+                                encontradas++;
+                                if (encontradas % 3 === 0) renderMapaCoberturaElSalvador();
+                            }
+                        }
+                    }
+                } catch (eGeo) {}
+
+                // Respetar límite gratuito de Nominatim (~1 req/seg)
+                if (i < lote.length - 1 && !_mapaGeoCancelar) {
+                    await new Promise(res => setTimeout(res, 1050));
+                }
+            }
+
+            _mapaGeoEnCurso = false;
+            if (btnStart) btnStart.classList.remove('hidden');
+            if (btnStop) btnStop.classList.add('hidden');
+            if (boxProg) boxProg.classList.add('hidden');
+
+            renderMapaCoberturaElSalvador();
+            if (typeof showToast === 'function') {
+                showToast('Búsqueda Completada', `Se ubicaron con precisión ${encontradas} dirección(es) nuevas en El Salvador y se guardaron en caché.`, 'success');
+            }
         }
     </script>
 
