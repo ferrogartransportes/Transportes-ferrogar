@@ -1929,7 +1929,7 @@
                             <div class="bg-slate-900/90 border border-emerald-500/30 rounded-xl p-3">
                                 <span class="text-[10px] uppercase font-bold text-emerald-400 block">Clientes en Mapa</span>
                                 <div id="mapaKpiClientes" class="text-lg font-black text-emerald-300">0</div>
-                                <span id="mapaKpiSinUbicTxt" class="text-[10px] text-slate-400">0 pendientes de ubicar</span>
+                                <button type="button" onclick="togglePanelSinUbicarMapaSV()" id="mapaKpiSinUbicTxt" class="text-[10px] text-amber-300 hover:underline text-left cursor-pointer">0 pendientes de ubicar</button>
                             </div>
                             <div class="bg-slate-900/90 border border-amber-500/30 rounded-xl p-3">
                                 <span class="text-[10px] uppercase font-bold text-amber-400 block">Facturación en Mapa</span>
@@ -1941,6 +1941,15 @@
                                 <div id="mapaKpiZonaTop" class="text-sm font-black text-purple-200 truncate mt-0.5">—</div>
                                 <span id="mapaKpiZonaTopSub" class="text-[10px] text-slate-400">Toque una zona para enfocar</span>
                             </div>
+                        </div>
+
+                        <!-- Panel Opcional: Direcciones sin ubicar (Asignación rápida manual o con Link Google Maps) -->
+                        <div id="mapaSinUbicarPanel" class="hidden p-3.5 rounded-2xl bg-amber-950/25 border border-amber-500/40 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <span class="text-xs font-bold text-amber-200"><i class="fa-solid fa-location-crosshairs mr-1 text-amber-400"></i>Direcciones sin ubicar automáticamente (puedes escribir la zona/municipio o pegar un link de Google Maps):</span>
+                                <button type="button" onclick="togglePanelSinUbicarMapaSV(false)" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-bold cursor-pointer">Cerrar</button>
+                            </div>
+                            <div id="mapaSinUbicarLista" class="max-h-56 overflow-y-auto space-y-1.5 pr-1 text-xs"></div>
                         </div>
 
                         <!-- Mapa + Panel Lateral de Zonas -->
@@ -37977,8 +37986,105 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
             'san ramon': [13.7356, -89.2261],
             'san pedro perulapan': [13.7653, -88.9975],
             'candelaria': [13.6844, -88.9675],
-            'autopista comalapa': [13.5914, -89.1525]
+            'autopista comalapa': [13.5914, -89.1525],
+            'ciudad merliot': [13.6797, -89.2614],
+            'santa elena': [13.6669, -89.2572],
+            'la cima': [13.6694, -89.2225],
+            'lomas de san francisco': [13.6803, -89.2347],
+            'jardines de cuscatlan': [13.6714, -89.2597],
+            'la sultana': [13.6744, -89.2456],
+            'san antonio abad': [13.7192, -89.2286],
+            'miralvalle': [13.7197, -89.2219],
+            'colonia medica': [13.7108, -89.2036],
+            'san miguelito': [13.7069, -89.1939],
+            'layco': [13.7094, -89.1997],
+            'la campanera': [13.7253, -89.1319],
+            'via del mar': [13.6119, -89.2772],
+            'cumbres de cuscatlan': [13.6589, -89.2564],
+            'las delicias': [13.6731, -89.2914],
+            'los chorros': [13.6947, -89.3189],
+            'ateos': [13.7292, -89.4317],
+            'armenia': [13.7436, -89.4989],
+            'izalco': [13.7447, -89.6731],
+            'acajutla': [13.5928, -89.8275],
+            'juayua': [13.8414, -89.7456],
+            'ataco': [13.8703, -89.8486],
+            'metapan': [14.3333, -89.4500],
+            'chalchuapa': [13.9867, -89.6811],
+            'ilobasco': [13.8417, -88.8500],
+            'san sebastian': [13.7333, -88.8333],
+            'berlin': [13.5000, -88.5333],
+            'jiquilisco': [13.3167, -88.5833],
+            'puerto el triunfo': [13.2833, -88.5500],
+            'santa rosa de lima': [13.6247, -87.8936],
+            'san francisco gotera': [13.6931, -88.1061]
         };
+
+        let _mapaSinUbicarListaCache = [];
+        let _mapaGeoSincronizadoConSheets = false;
+
+        function obtenerNombreZonaRealParaMapaSV(dirTexto, zonaSugerida = '') {
+            const zDict = detectarNombreZonaMapaSV(`${dirTexto || ''} ${zonaSugerida || ''}`);
+            if (zDict) return zDict;
+            const zSug = String(zonaSugerida || '').trim();
+            if (zSug && !/^direccion\s*web$|^ubicacion\s*gps$|^ubicacion\s*guardada$|^otras\s*zonas$/i.test(zSug)) {
+                return zSug.slice(0, 38);
+            }
+            const limpia = limpiarDireccionParaGeocodificarSV(dirTexto || '');
+            if (limpia && limpia.length >= 3) {
+                const partes = limpia.split(',').map(p => p.trim()).filter(p => p.length >= 3 && !/^el\s*salvador$/i.test(p));
+                const elegida = partes.length > 0 ? partes[partes.length - 1] : limpia;
+                return elegida.slice(0, 38);
+            }
+            const raw = String(dirTexto || '').trim();
+            if (raw && !/^https?:\/\//i.test(raw) && !/^sin direccion|^destino no especificado/i.test(raw)) {
+                return raw.slice(0, 38);
+            }
+            return 'Ubicación sin nombre';
+        }
+
+        async function sincronizarGeoCacheDesdeSheetsMapaSV() {
+            if (_mapaGeoSincronizadoConSheets) return;
+            _mapaGeoSincronizadoConSheets = true;
+            if (typeof scriptEndpoint === 'undefined' || !scriptEndpoint) return;
+            try {
+                const resp = await fetch(scriptEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'getGeoCacheMapa' })
+                });
+                const j = await resp.json();
+                if (j && j.status === 'success' && j.entries && typeof j.entries === 'object') {
+                    const local = cargarGeoCacheMapaSV();
+                    let nuevos = 0;
+                    Object.keys(j.entries).forEach(k => {
+                        const it = j.entries[k];
+                        if (it && esCoordenadaValidaSV(Number(it.lat), Number(it.lng))) {
+                            if (!local[k] || (!local[k].zona && it.zona)) {
+                                local[k] = { lat: Number(it.lat), lng: Number(it.lng), zona: it.zona || '', dirTexto: it.dirTexto || '' };
+                                nuevos++;
+                            }
+                        }
+                    });
+                    if (nuevos > 0) {
+                        guardarGeoCacheMapaSV(local);
+                        renderMapaCoberturaElSalvador();
+                    }
+                }
+            } catch (eSyncGeo) {}
+        }
+
+        async function guardarGeoCacheEnGoogleSheetsMapaSV(entriesObj) {
+            if (!entriesObj || Object.keys(entriesObj).length === 0) return;
+            if (typeof scriptEndpoint === 'undefined' || !scriptEndpoint) return;
+            try {
+                await fetch(scriptEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'saveGeoCacheMapa', entries: entriesObj })
+                });
+            } catch (eSaveGeo) {}
+        }
 
         function cargarGeoCacheMapaSV() {
             try { return JSON.parse(localStorage.getItem('logiflow_geocache_sv_v1') || '{}') || {}; } catch (e) { return {}; }
@@ -38022,36 +38128,76 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
             return h;
         }
 
-        function resolverCoordenadasEnvioSV(r, geoCache) {
+        function limpiarDireccionParaGeocodificarSV(dirRaw) {
+            let s = String(dirRaw || '').trim();
+            if (!s) return '';
+            // Expandir abreviaturas comunes en El Salvador
+            s = s.replace(/\bcol\.?\s+/gi, 'Colonia ')
+                 .replace(/\bres\.?\s+/gi, 'Residencial ')
+                 .replace(/\burb\.?\s+/gi, 'Urbanizacion ')
+                 .replace(/\bbo\.?\s+/gi, 'Barrio ')
+                 .replace(/\bcton\.?\s+/gi, 'Canton ')
+                 .replace(/\bav\.?\s+/gi, 'Avenida ')
+                 .replace(/\bblvd\.?\s+/gi, 'Boulevard ')
+                 .replace(/\bkm\.?\s*(\d+)/gi, 'Kilometro $1')
+                 .replace(/\bcarr\.?\s+/gi, 'Carretera ');
+            // Quitar referencias muy específicas que confunden a los buscadores (casa #, pje #, frente a, poligono, lote, etc.)
+            s = s.replace(/\b(?:casa|lote|poligono|pol\.?|pasaje|pje\.?|block|bloque|apto\.?|local)\s*#?\s*[a-z0-9-]+/gi, ' ')
+                 .replace(/\b(?:frente\s+a|a\s+la\s+par\s+de|contiguo\s+a|cerca\s+de|despues\s+de|antes\s+de|porton|color\s+[a-z]+|tel\.?\s*\d+).*$/i, ' ')
+                 .replace(/\s+/g, ' ')
+                 .replace(/^[,.\-\s]+|[,.\-\s]+$/g, '')
+                 .trim();
+            return s;
+        }
+
+        function resolverCoordenadasEnvioSV(r, geoCache, mapaDirClientes = {}) {
             const linkU = String(r.linkUbicacion || '').trim();
             const destTxt = String(r.destino || '').trim();
-            const dirJson = String(r.jsonData?.receptor?.direccion?.complemento || '').trim();
+            let dirJson = String(r.jsonData?.receptor?.direccion?.complemento || '').trim();
+            if (!dirJson && r.jsonRaw && typeof r.jsonRaw === 'string' && r.jsonRaw.includes('complemento')) {
+                try {
+                    const p = JSON.parse(r.jsonRaw);
+                    dirJson = String(p?.receptor?.direccion?.complemento || p?.dteJson?.receptor?.direccion?.complemento || '').trim();
+                } catch (e) {}
+            }
+            const cliKey = r.cliente ? normalizarTextoClave(r.cliente) : '';
+            const dirCatalogo = (cliKey && mapaDirClientes[cliKey]) ? mapaDirClientes[cliKey] : '';
 
-            // Nivel 1: GPS exacto en linkUbicacion o destino
-            const gps = extraerCoordsGpsDeTextoSV(linkU) || extraerCoordsGpsDeTextoSV(destTxt);
+            // Nivel 1: GPS exacto en linkUbicacion, destino o dirección de catálogo
+            const gps = extraerCoordsGpsDeTextoSV(linkU) || extraerCoordsGpsDeTextoSV(destTxt) || extraerCoordsGpsDeTextoSV(dirCatalogo);
             if (gps) {
-                return { lat: gps.lat, lng: gps.lng, fuente: 'gps', zona: detectarNombreZonaMapaSV(`${destTxt} ${dirJson}`) || 'Ubicación GPS', dirTexto: destTxt || dirJson || linkU };
+                const dirRef = destTxt || dirJson || dirCatalogo || '';
+                return { lat: gps.lat, lng: gps.lng, fuente: 'gps', zona: obtenerNombreZonaRealParaMapaSV(dirRef, ''), dirTexto: dirRef || linkU };
             }
 
-            // Texto limpio de dirección
-            const dirLimpia = (destTxt && !/^sin direccion|^destino no especificado|^destino por coordinar|^n\/a$/i.test(destTxt))
-                ? destTxt
-                : dirJson;
+            // Texto limpio de dirección (prioridad: destino del viaje -> JSON -> dirección del catálogo de clientes)
+            const esValidaDir = (t) => Boolean(t && t.length >= 3 && !/^sin direccion|^destino no especificado|^destino por coordinar|^n\/a$|^https?:\/\//i.test(t));
+            const dirLimpia = esValidaDir(destTxt) ? destTxt : (esValidaDir(dirJson) ? dirJson : (esValidaDir(dirCatalogo) ? dirCatalogo : ''));
             const dirKey = normalizarTextoJarvis(dirLimpia);
 
-            // Nivel 2: Caché de búsqueda exacta en internet (Nominatim)
+            // Nivel 2: Caché de búsqueda exacta en internet o ubicación manual guardada
             if (dirKey && geoCache[dirKey] && esCoordenadaValidaSV(geoCache[dirKey].lat, geoCache[dirKey].lng)) {
                 return {
                     lat: geoCache[dirKey].lat,
                     lng: geoCache[dirKey].lng,
                     fuente: 'web',
-                    zona: detectarNombreZonaMapaSV(dirLimpia) || geoCache[dirKey].zona || 'Dirección Web',
-                    dirTexto: dirLimpia
+                    zona: obtenerNombreZonaRealParaMapaSV(dirLimpia, geoCache[dirKey].zona || ''),
+                    dirTexto: dirLimpia || geoCache[dirKey].dirTexto || ''
+                };
+            }
+            if (cliKey && geoCache['cli_' + cliKey] && esCoordenadaValidaSV(geoCache['cli_' + cliKey].lat, geoCache['cli_' + cliKey].lng)) {
+                const dGuard = dirLimpia || geoCache['cli_' + cliKey].dirTexto || '';
+                return {
+                    lat: geoCache['cli_' + cliKey].lat,
+                    lng: geoCache['cli_' + cliKey].lng,
+                    fuente: 'web',
+                    zona: obtenerNombreZonaRealParaMapaSV(dGuard, geoCache['cli_' + cliKey].zona || ''),
+                    dirTexto: dGuard || geoCache['cli_' + cliKey].zona || ''
                 };
             }
 
             // Nivel 3: Catálogo de municipios y colonias de El Salvador
-            const comboNorm = normalizarTextoJarvis(`${dirLimpia} ${dirJson}`);
+            const comboNorm = normalizarTextoJarvis(`${dirLimpia} ${dirJson} ${dirCatalogo}`);
             if (comboNorm) {
                 const clavesOrd = Object.keys(COORDENADAS_ZONAS_EL_SALVADOR).sort((a, b) => b.length - a.length);
                 for (let i = 0; i < clavesOrd.length; i++) {
@@ -38075,7 +38221,7 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
                 }
             }
 
-            return { lat: null, lng: null, fuente: 'sin_ubic', zona: '', dirTexto: dirLimpia, pendienteWebKey: dirKey && dirLimpia.length >= 4 && !geoCache[dirKey] ? dirLimpia : '' };
+            return { lat: null, lng: null, fuente: 'sin_ubic', zona: '', dirTexto: dirLimpia, pendienteWebKey: dirKey && dirLimpia.length >= 3 && !geoCache[dirKey] ? dirLimpia : '' };
         }
 
         function detectarNombreZonaMapaSV(texto) {
@@ -38148,6 +38294,9 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
         function renderMapaCoberturaElSalvador() {
             const map = inicializarMapaLeafletSV();
             if (!map) return;
+            if (!_mapaGeoSincronizadoConSheets) {
+                sincronizarGeoCacheDesdeSheetsMapaSV();
+            }
 
             const sucSel = document.getElementById('mapaFiltroSucursal')?.value || 'todos';
             const perSel = document.getElementById('mapaFiltroPeriodo')?.value || 'todos';
@@ -38176,21 +38325,36 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
             }
 
             const geoCache = cargarGeoCacheMapaSV();
+            const mapaDirClientes = {};
+            if (typeof catalogoClientes !== 'undefined' && Array.isArray(catalogoClientes)) {
+                catalogoClientes.forEach(c => {
+                    if (c && c.nombre && c.direccion && !/^sin direccion/i.test(String(c.direccion).trim())) {
+                        mapaDirClientes[normalizarTextoClave(c.nombre)] = String(c.direccion).trim();
+                    }
+                });
+            }
+
             const puntosAgrupados = new Map();
             const zonasResumen = {};
             const pendientesGeoSet = new Map();
+            const sinUbicarMap = new Map();
             let cntGps = 0, cntWeb = 0, cntZona = 0, cntSinUbic = 0;
             const clientesUnicos = new Set();
             const viajesUbicadosArr = [];
 
             filtrados.forEach(r => {
-                const res = resolverCoordenadasEnvioSV(r, geoCache);
+                const res = resolverCoordenadasEnvioSV(r, geoCache, mapaDirClientes);
                 if (res.pendienteWebKey) {
                     const pk = normalizarTextoJarvis(res.pendienteWebKey);
                     if (!pendientesGeoSet.has(pk)) pendientesGeoSet.set(pk, res.pendienteWebKey);
                 }
                 if (res.lat === null || res.lng === null) {
                     cntSinUbic++;
+                    const kSu = normalizarTextoClave((r.cliente || '') + '|' + (res.dirTexto || ''));
+                    if (!sinUbicarMap.has(kSu)) {
+                        sinUbicarMap.set(kSu, { cliente: r.cliente || 'Cliente', dirTexto: res.dirTexto || r.destino || 'Sin dirección', factura: r.factura || '', count: 0 });
+                    }
+                    sinUbicarMap.get(kSu).count++;
                     return;
                 }
 
@@ -38228,6 +38392,7 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
             });
 
             _mapaPendientesGeoActual = Array.from(pendientesGeoSet.values());
+            _mapaSinUbicarListaCache = Array.from(sinUbicarMap.values()).sort((a, b) => b.count - a.count);
 
             // Limpiar capas anteriores
             if (_mapaCapaMarcadores) _mapaCapaMarcadores.clearLayers();
@@ -38306,7 +38471,7 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
             setTxt('mapaKpiUbicadas', totalUbicados);
             setTxt('mapaKpiPrecisionTxt', `${cntGps} GPS • ${cntWeb} Web • ${cntZona} Zona`);
             setTxt('mapaKpiClientes', clientesUnicos.size);
-            setTxt('mapaKpiSinUbicTxt', `${cntSinUbic} sin dirección • ${_mapaPendientesGeoActual.length} por precisar en web`);
+            setTxt('mapaKpiSinUbicTxt', `${cntSinUbic} sin ubicar (clic para asignar) • ${_mapaPendientesGeoActual.length} por precisar en web`);
             setTxt('mapaKpiFacturado', fmtUsd(factUbic));
             setTxt('mapaKpiZonaTop', zonasOrd[0] ? zonasOrd[0].zona : 'Sin datos');
             setTxt('mapaKpiZonaTopSub', zonasOrd[0] ? `${zonasOrd[0].viajes} entregas • ${zonasOrd[0].clientes.size} clientes` : 'Ajuste los filtros');
@@ -38339,6 +38504,134 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
             _mapaGeoCancelar = true;
         }
 
+        function togglePanelSinUbicarMapaSV(forzar = null) {
+            const panel = document.getElementById('mapaSinUbicarPanel');
+            const lista = document.getElementById('mapaSinUbicarLista');
+            if (!panel || !lista) return;
+            const abrir = (forzar === true) ? true : (forzar === false ? false : panel.classList.contains('hidden'));
+            if (!abrir) {
+                panel.classList.add('hidden');
+                return;
+            }
+            panel.classList.remove('hidden');
+            if (!_mapaSinUbicarListaCache || _mapaSinUbicarListaCache.length === 0) {
+                lista.innerHTML = '<div class="text-emerald-300 font-semibold py-2">¡Excelente! Todas las entregas con estos filtros ya están ubicadas en el mapa.</div>';
+                return;
+            }
+            lista.innerHTML = _mapaSinUbicarListaCache.slice(0, 40).map((item, idx) => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 rounded-xl bg-slate-950/85 border border-slate-800">
+                    <div class="min-w-0 flex-1">
+                        <strong class="text-slate-100 block truncate">${escTxtDrive(item.cliente)} <span class="text-[10px] text-amber-300 font-normal">(${item.count} viaje${item.count === 1 ? '' : 's'})</span></strong>
+                        <span class="text-[10px] text-slate-400 block truncate">Dirección actual: ${escTxtDrive(item.dirTexto)}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <input type="text" id="inpMapaManual_${idx}" placeholder="Municipio, colonia o link Maps..." class="w-48 sm:w-56 bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-lg px-2.5 py-1 text-[11px] text-white focus:outline-none">
+                        <button type="button" onclick="asignarUbicacionManualMapaSV(${idx})" class="px-2.5 py-1 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-[11px] font-bold cursor-pointer">Ubicar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function asignarUbicacionManualMapaSV(idx) {
+            const item = _mapaSinUbicarListaCache[idx];
+            const inp = document.getElementById('inpMapaManual_' + idx);
+            const val = String(inp ? inp.value : '').trim();
+            if (!item || !val) return;
+
+            const geoCache = cargarGeoCacheMapaSV();
+            let coords = extraerCoordsGpsDeTextoSV(val);
+            let zonaDet = detectarNombreZonaMapaSV(val);
+
+            if (!coords && zonaDet) {
+                const zk = normalizarTextoJarvis(zonaDet);
+                if (COORDENADAS_ZONAS_EL_SALVADOR[zk]) {
+                    coords = { lat: COORDENADAS_ZONAS_EL_SALVADOR[zk][0], lng: COORDENADAS_ZONAS_EL_SALVADOR[zk][1] };
+                }
+            }
+            if (!coords) {
+                coords = await geocodificarDireccionCascadaSV(val);
+            }
+            if (!coords || !esCoordenadaValidaSV(coords.lat, coords.lng)) {
+                if (typeof showToast === 'function') showToast('No encontrada', `No pude ubicar "${val}" en El Salvador. Prueba poniendo el municipio (ej. San Marcos) o un link de Google Maps.`, 'warning');
+                return;
+            }
+
+            const dirKey = normalizarTextoJarvis(item.dirTexto);
+            const cliKey = normalizarTextoClave(item.cliente);
+            const zonaFinal = obtenerNombreZonaRealParaMapaSV(val, coords.zona || zonaDet || val);
+            const nuevasEntradas = {};
+            if (dirKey && !/^sin direccion/i.test(dirKey)) {
+                geoCache[dirKey] = { lat: coords.lat, lng: coords.lng, zona: zonaFinal, dirTexto: val, ts: Date.now() };
+                nuevasEntradas[dirKey] = geoCache[dirKey];
+            }
+            if (cliKey) {
+                geoCache['cli_' + cliKey] = { lat: coords.lat, lng: coords.lng, zona: zonaFinal, dirTexto: val, ts: Date.now() };
+                nuevasEntradas['cli_' + cliKey] = geoCache['cli_' + cliKey];
+            }
+            guardarGeoCacheMapaSV(geoCache);
+            guardarGeoCacheEnGoogleSheetsMapaSV(nuevasEntradas);
+            renderMapaCoberturaElSalvador();
+            togglePanelSinUbicarMapaSV(true);
+            enfocarZonaEnMapaSV(coords.lat, coords.lng);
+            if (typeof showToast === 'function') showToast('Ubicado y Guardado', `${item.cliente} (${zonaFinal}) guardado en el mapa y Google Sheets.`, 'success');
+        }
+
+        async function geocodificarDireccionCascadaSV(dirRaw) {
+            const limpia = limpiarDireccionParaGeocodificarSV(dirRaw);
+            const candidatos = [];
+            if (limpia) candidatos.push(limpia);
+            const partesComa = limpia.split(',').map(p => p.trim()).filter(p => p.length >= 3);
+            if (partesComa.length >= 2) {
+                candidatos.push(partesComa.slice(-2).join(', '));
+                candidatos.push(partesComa[partesComa.length - 1]);
+            }
+            if (dirRaw && dirRaw !== limpia) candidatos.push(dirRaw);
+            const unicos = Array.from(new Set(candidatos.filter(Boolean))).slice(0, 3);
+
+            // 1. Intentar Photon (Komoot / OpenStreetMap) — muy rápido y tolerante a direcciones salvadoreñas
+            for (let c = 0; c < unicos.length; c++) {
+                try {
+                    const qPh = encodeURIComponent(`${unicos[c]}, El Salvador`);
+                    const rPh = await fetch(`https://photon.komoot.io/api/?q=${qPh}&lat=13.6929&lon=-89.2182&limit=1`);
+                    if (rPh.ok) {
+                        const jPh = await rPh.json();
+                        const feat = jPh && Array.isArray(jPh.features) && jPh.features[0];
+                        if (feat && feat.geometry && Array.isArray(feat.geometry.coordinates)) {
+                            const lng = parseFloat(feat.geometry.coordinates[0]);
+                            const lat = parseFloat(feat.geometry.coordinates[1]);
+                            if (esCoordenadaValidaSV(lat, lng)) {
+                                const pr = feat.properties || {};
+                                const zPh = pr.city || pr.county || pr.district || pr.locality || pr.name || '';
+                                return { lat, lng, zona: String(zPh || '').trim() };
+                            }
+                        }
+                    }
+                } catch (ePh) {}
+            }
+
+            // 2. Respaldo con Nominatim OpenStreetMap (restringido a El Salvador)
+            for (let c = 0; c < Math.min(2, unicos.length); c++) {
+                try {
+                    const qNom = encodeURIComponent(`${unicos[c]}, El Salvador`);
+                    const rNom = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=sv&limit=1&q=${qNom}`, {
+                        headers: { 'Accept': 'application/json' }
+                    });
+                    if (rNom.ok) {
+                        const arr = await rNom.json();
+                        if (Array.isArray(arr) && arr.length > 0) {
+                            const lat = parseFloat(arr[0].lat);
+                            const lng = parseFloat(arr[0].lon);
+                            if (esCoordenadaValidaSV(lat, lng)) {
+                                const zNom = String(arr[0].display_name || '').split(',')[0].trim();
+                                return { lat, lng, zona: zNom };
+                            }
+                        }
+                    }
+                } catch (eNom) {}
+            }
+            return null;
+        }
+
         async function iniciarGeocodificacionOnlineMapaSV() {
             if (_mapaGeoEnCurso) return;
             const pendientes = [...(_mapaPendientesGeoActual || [])];
@@ -38360,7 +38653,8 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
             if (boxProg) boxProg.classList.remove('hidden');
 
             const geoCache = cargarGeoCacheMapaSV();
-            const lote = pendientes.slice(0, 60);
+            const lote = pendientes.slice(0, 150);
+            const nuevasParaSheets = {};
             let encontradas = 0;
 
             for (let i = 0; i < lote.length; i++) {
@@ -38368,32 +38662,25 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
                 const dirRaw = lote[i];
                 const dirKey = normalizarTextoJarvis(dirRaw);
                 if (txtProg) txtProg.textContent = `Buscando en internet: ${dirRaw}`;
-                if (cntProg) cntProg.textContent = `${i + 1} / ${lote.length}`;
+                if (cntProg) cntProg.textContent = `${i + 1} / ${lote.length} (${encontradas} ubicadas)`;
 
-                try {
-                    const q = encodeURIComponent(`${dirRaw}, El Salvador`);
-                    const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=sv&limit=1&q=${q}`, {
-                        headers: { 'Accept': 'application/json' }
-                    });
-                    if (resp.ok) {
-                        const arr = await resp.json();
-                        if (Array.isArray(arr) && arr.length > 0) {
-                            const lat = parseFloat(arr[0].lat);
-                            const lng = parseFloat(arr[0].lon);
-                            if (esCoordenadaValidaSV(lat, lng)) {
-                                geoCache[dirKey] = { lat, lng, zona: detectarNombreZonaMapaSV(dirRaw) || '', ts: Date.now() };
-                                guardarGeoCacheMapaSV(geoCache);
-                                encontradas++;
-                                if (encontradas % 3 === 0) renderMapaCoberturaElSalvador();
-                            }
-                        }
-                    }
-                } catch (eGeo) {}
-
-                // Respetar límite gratuito de Nominatim (~1 req/seg)
-                if (i < lote.length - 1 && !_mapaGeoCancelar) {
-                    await new Promise(res => setTimeout(res, 1050));
+                const coords = await geocodificarDireccionCascadaSV(dirRaw);
+                if (coords && esCoordenadaValidaSV(coords.lat, coords.lng)) {
+                    const zReal = obtenerNombreZonaRealParaMapaSV(dirRaw, coords.zona || '');
+                    geoCache[dirKey] = { lat: coords.lat, lng: coords.lng, zona: zReal, dirTexto: dirRaw, ts: Date.now() };
+                    nuevasParaSheets[dirKey] = geoCache[dirKey];
+                    guardarGeoCacheMapaSV(geoCache);
+                    encontradas++;
+                    if (encontradas % 2 === 0) renderMapaCoberturaElSalvador();
                 }
+
+                if (i < lote.length - 1 && !_mapaGeoCancelar) {
+                    await new Promise(res => setTimeout(res, 650));
+                }
+            }
+
+            if (Object.keys(nuevasParaSheets).length > 0) {
+                await guardarGeoCacheEnGoogleSheetsMapaSV(nuevasParaSheets);
             }
 
             _mapaGeoEnCurso = false;
@@ -38403,7 +38690,7 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
 
             renderMapaCoberturaElSalvador();
             if (typeof showToast === 'function') {
-                showToast('Búsqueda Completada', `Se ubicaron con precisión ${encontradas} dirección(es) nuevas en El Salvador y se guardaron en caché.`, 'success');
+                showToast('Búsqueda Guardada', `Se ubicaron y guardaron ${encontradas} dirección(es) en el mapa y Google Sheets.`, 'success');
             }
         }
     </script>
