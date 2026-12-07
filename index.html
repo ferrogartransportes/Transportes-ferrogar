@@ -1894,7 +1894,17 @@
                                     <p class="text-[11px] text-slate-400">Clientes por reactivar y avisos de clientes a los que <strong class="text-emerald-300">ya se les escribió / tienen notas comerciales</strong> o recordatorio de seguimiento.</p>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <select id="notifClientesFiltroSucursal" onchange="actualizarNotificacionesClientesRiesgo(false)" class="bg-slate-950 border border-cyan-500/40 rounded-lg px-2.5 py-1 text-[11px] text-cyan-200 font-bold focus:outline-none focus:border-cyan-400 cursor-pointer" title="Filtrar Inactivos, En Riesgo, Última Semana y Notas por Sucursal">
+                                    <option value="todos">🏢 Todas las Sucursales</option>
+                                    <option value="FG MATRIZ">FG MATRIZ</option>
+                                    <option value="FG HIERROGAR">FG HIERROGAR</option>
+                                    <option value="FG COMALAPA">FG COMALAPA</option>
+                                    <option value="CONSTRUGAR AGUILA">CONSTRUGAR AGUILA</option>
+                                    <option value="CONSTRUGAR AUTOPISTA">CONSTRUGAR AUTOPISTA</option>
+                                    <option value="FG VIÑEDO">FG VIÑEDO</option>
+                                    <option value="Local L6">Local L6</option>
+                                </select>
                                 <button type="button" onclick="toggleColapsarNotifClientes()" id="btnColapsarNotifClientes" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors">
                                     <i class="fa-solid fa-chevron-up mr-1"></i> Ocultar detalle
                                 </button>
@@ -1904,55 +1914,72 @@
                             </div>
                         </div>
 
-                        <div id="notifClientesCuerpo" class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
-                            <!-- Tarjeta 1: Inactivos >30 días -->
-                            <div class="bg-rose-950/20 border border-rose-500/30 rounded-xl p-3.5 flex flex-col justify-between space-y-2.5">
-                                <div class="space-y-2.5">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <div class="flex items-center gap-2">
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/25 text-rose-300 border border-rose-500/40">🚨 INACTIVOS (&gt;30 días)</span>
-                                            <span id="notifInactivosCount" class="font-black text-base text-rose-400">0</span>
+                        <div id="notifClientesCuerpo" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                            <!-- Tarjeta 1: Última Semana (≤7 días) -->
+                            <div class="bg-emerald-950/20 border border-emerald-500/35 rounded-xl p-3 flex flex-col justify-between space-y-2">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between gap-1.5">
+                                        <div class="flex items-center gap-1.5 min-w-0">
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 truncate">🟢 ÚLTIMA SEMANA (≤7d)</span>
+                                            <span id="notifSemanaCount" class="font-black text-base text-emerald-400 shrink-0">0</span>
                                         </div>
-                                        <span id="notifInactivosMonto" class="text-[11px] font-mono font-bold text-rose-300/90">$0.00 hist.</span>
+                                        <span id="notifSemanaMonto" class="text-[10px] font-mono font-bold text-emerald-300/90 shrink-0">$0.00</span>
                                     </div>
-                                    <div id="notifInactivosLista" class="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-xs"></div>
+                                    <div id="notifSemanaLista" class="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-xs"></div>
                                 </div>
-                                <button type="button" onclick="abrirNotificacionSegmentoCRM('inactivos_30')" class="w-full py-1.5 px-3 bg-rose-600/20 hover:bg-rose-600/35 text-rose-200 border border-rose-500/40 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                                    <i class="fa-solid fa-list-check text-[11px]"></i> <span>Ver todos los Inactivos y ordenar por fecha</span>
+                                <button type="button" onclick="abrirNotificacionSegmentoCRM('activos_semana')" class="w-full py-1.5 px-2.5 bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-200 border border-emerald-500/40 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-calendar-check text-[11px]"></i> <span>Ver todos Última Semana</span>
                                 </button>
                             </div>
 
                             <!-- Tarjeta 2: En Riesgo 15-30 días -->
-                            <div class="bg-amber-950/20 border border-amber-500/30 rounded-xl p-3.5 flex flex-col justify-between space-y-2.5">
-                                <div class="space-y-2.5">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <div class="flex items-center gap-2">
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/25 text-amber-300 border border-amber-500/40">⚠️ EN RIESGO (15 a 30 días)</span>
-                                            <span id="notifRiesgoCount" class="font-black text-base text-amber-400">0</span>
+                            <div class="bg-amber-950/20 border border-amber-500/30 rounded-xl p-3 flex flex-col justify-between space-y-2">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between gap-1.5">
+                                        <div class="flex items-center gap-1.5 min-w-0">
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/25 text-amber-300 border border-amber-500/40 truncate">⚠️ EN RIESGO (15-30d)</span>
+                                            <span id="notifRiesgoCount" class="font-black text-base text-amber-400 shrink-0">0</span>
                                         </div>
-                                        <span id="notifRiesgoMonto" class="text-[11px] font-mono font-bold text-amber-300/90">$0.00 hist.</span>
+                                        <span id="notifRiesgoMonto" class="text-[10px] font-mono font-bold text-amber-300/90 shrink-0">$0.00</span>
                                     </div>
                                     <div id="notifRiesgoLista" class="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-xs"></div>
                                 </div>
-                                <button type="button" onclick="abrirNotificacionSegmentoCRM('inactivos_15')" class="w-full py-1.5 px-3 bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-500/40 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                                    <i class="fa-solid fa-bell text-[11px]"></i> <span>Ver todos en Riesgo y ordenar por fecha</span>
+                                <button type="button" onclick="abrirNotificacionSegmentoCRM('inactivos_15')" class="w-full py-1.5 px-2.5 bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-500/40 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-bell text-[11px]"></i> <span>Ver todos en Riesgo</span>
                                 </button>
                             </div>
 
-                            <!-- Tarjeta 3: Clientes con Notas Comerciales / Ya se les escribió / Seguimiento -->
-                            <div class="bg-cyan-950/25 border border-cyan-500/35 rounded-xl p-3.5 flex flex-col justify-between space-y-2.5">
-                                <div class="space-y-2.5">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <div class="flex items-center gap-2">
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-500/25 text-cyan-200 border border-cyan-500/40">💬 SEGUIMIENTO &amp; NOTAS</span>
-                                            <span id="notifNotasCount" class="font-black text-base text-cyan-300">0</span>
+                            <!-- Tarjeta 3: Inactivos >30 días -->
+                            <div class="bg-rose-950/20 border border-rose-500/30 rounded-xl p-3 flex flex-col justify-between space-y-2">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between gap-1.5">
+                                        <div class="flex items-center gap-1.5 min-w-0">
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/25 text-rose-300 border border-rose-500/40 truncate">🚨 INACTIVOS (&gt;30d)</span>
+                                            <span id="notifInactivosCount" class="font-black text-base text-rose-400 shrink-0">0</span>
                                         </div>
-                                        <span id="notifNotasRecordatoriosBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">Al día</span>
+                                        <span id="notifInactivosMonto" class="text-[10px] font-mono font-bold text-rose-300/90 shrink-0">$0.00</span>
+                                    </div>
+                                    <div id="notifInactivosLista" class="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-xs"></div>
+                                </div>
+                                <button type="button" onclick="abrirNotificacionSegmentoCRM('inactivos_30')" class="w-full py-1.5 px-2.5 bg-rose-600/20 hover:bg-rose-600/35 text-rose-200 border border-rose-500/40 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-list-check text-[11px]"></i> <span>Ver todos Inactivos</span>
+                                </button>
+                            </div>
+
+                            <!-- Tarjeta 4: Clientes con Notas Comerciales / Ya se les escribió / Seguimiento -->
+                            <div class="bg-cyan-950/25 border border-cyan-500/35 rounded-xl p-3 flex flex-col justify-between space-y-2">
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between gap-1.5">
+                                        <div class="flex items-center gap-1.5 min-w-0">
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-500/25 text-cyan-200 border border-cyan-500/40 truncate">💬 NOTAS / SEG.</span>
+                                            <span id="notifNotasCount" class="font-black text-base text-cyan-300 shrink-0">0</span>
+                                        </div>
+                                        <span id="notifNotasRecordatoriosBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 shrink-0">Al día</span>
                                     </div>
                                     <div id="notifNotasLista" class="space-y-1.5 max-h-44 overflow-y-auto pr-1 text-xs"></div>
                                 </div>
-                                <button type="button" onclick="abrirNotificacionSegmentoCRM('con_notas')" class="w-full py-1.5 px-3 bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-500/40 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                                    <i class="fa-solid fa-comments text-[11px]"></i> <span>Ver todos con Notas / Seguimiento</span>
+                                <button type="button" onclick="abrirNotificacionSegmentoCRM('con_notas')" class="w-full py-1.5 px-2.5 bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-500/40 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-comments text-[11px]"></i> <span>Ver todos con Notas</span>
                                 </button>
                             </div>
                         </div>
@@ -6140,14 +6167,26 @@
                                 <i class="fa-solid fa-arrow-up-1-9 text-[10px]"></i> <span>Menor a Mayor (Más antigua)</span>
                             </button>
                         </div>
-                        <select id="kpiModalOrdenSelect" onchange="cambiarOrdenKpiModal(this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-200 font-semibold focus:outline-none focus:border-cyan-400 cursor-pointer">
-                            <option value="fecha_desc">📅 Fecha Últ. Compra: Mayor a Menor</option>
-                            <option value="fecha_asc">📅 Fecha Últ. Compra: Menor a Mayor</option>
-                            <option value="inactividad_desc">🚨 Más Días Sin Comprar</option>
-                            <option value="monto_desc">💰 Mayor Facturación ($)</option>
-                            <option value="notas_recientes">💬 Ya Contactados / Con Nota Primero</option>
-                            <option value="sin_nota_primero">⏳ Pendientes de Escribir Primero</option>
-                        </select>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <select id="kpiModalSucursalSelect" onchange="filtrarKpiModalRegistros()" class="bg-slate-950 border border-cyan-500/40 rounded-lg px-2.5 py-1 text-[11px] text-cyan-200 font-bold focus:outline-none focus:border-cyan-400 cursor-pointer" title="Filtrar esta lista por Sucursal">
+                                <option value="todos">🏢 Todas las Sucursales</option>
+                                <option value="FG MATRIZ">FG MATRIZ</option>
+                                <option value="FG HIERROGAR">FG HIERROGAR</option>
+                                <option value="FG COMALAPA">FG COMALAPA</option>
+                                <option value="CONSTRUGAR AGUILA">CONSTRUGAR AGUILA</option>
+                                <option value="CONSTRUGAR AUTOPISTA">CONSTRUGAR AUTOPISTA</option>
+                                <option value="FG VIÑEDO">FG VIÑEDO</option>
+                                <option value="Local L6">Local L6</option>
+                            </select>
+                            <select id="kpiModalOrdenSelect" onchange="cambiarOrdenKpiModal(this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-200 font-semibold focus:outline-none focus:border-cyan-400 cursor-pointer">
+                                <option value="fecha_desc">📅 Fecha Últ. Compra: Mayor a Menor</option>
+                                <option value="fecha_asc">📅 Fecha Últ. Compra: Menor a Mayor</option>
+                                <option value="inactividad_desc">🚨 Más Días Sin Comprar</option>
+                                <option value="monto_desc">💰 Mayor Facturación ($)</option>
+                                <option value="notas_recientes">💬 Ya Contactados / Con Nota Primero</option>
+                                <option value="sin_nota_primero">⏳ Pendientes de Escribir Primero</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
@@ -21121,7 +21160,12 @@
             }
 
             if (kpiModalTipoActual && (kpiModalTipoActual.startsWith('crm_') || kpiModalTipoActual.startsWith('material_'))) {
+                const sucSelModal = document.getElementById('kpiModalSucursalSelect')?.value || 'todos';
                 const filtrados = kpiModalRegistrosBase.filter(c => {
+                    if (sucSelModal !== 'todos') {
+                        const coincideSuc = (c.sucursalPrincipal === sucSelModal) || (Array.isArray(c.sucursalesArr) && c.sucursalesArr.includes(sucSelModal));
+                        if (!coincideSuc) return false;
+                    }
                     const sucs = (c.sucursalesArr || []).join(' ');
                     const mats = (c.materialesHabituales || []).join(' ');
                     const notasTxt = Array.isArray(c.historialNotas) ? c.historialNotas.map(n => n.texto || '').join(' ') : (c.notasSeguimiento || '');
@@ -21129,6 +21173,8 @@
                     return txt.includes(q);
                 });
                 const ordenados = ordenarListaClientesKpiModal(filtrados, kpiModalOrdenActual);
+                const badgeEl = document.getElementById('kpiModalBadgeCount');
+                if (badgeEl) badgeEl.textContent = ordenados.length;
                 renderizarKpiModalClientes(ordenados);
                 actualizarMetricasKpiModal(ordenados);
                 return;
@@ -26268,16 +26314,33 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
         }
 
         function abrirNotificacionSegmentoCRM(segmento) {
+            const sucNotif = document.getElementById('notifClientesFiltroSucursal')?.value || 'todos';
             cambiarSubTabClientes('seguimiento');
+            const selSegSuc = document.getElementById('seguimientoFiltroSucursal');
+            if (selSegSuc && sucNotif !== 'todos') selSegSuc.value = sucNotif;
             if (typeof tocarKpiSeguimientoCRM === 'function') {
                 tocarKpiSeguimientoCRM(segmento);
+            }
+            const selModalSuc = document.getElementById('kpiModalSucursalSelect');
+            if (selModalSuc) {
+                selModalSuc.value = sucNotif;
+                if (sucNotif !== 'todos' && typeof filtrarKpiModalRegistros === 'function') {
+                    filtrarKpiModalRegistros();
+                }
             }
         }
 
         function actualizarNotificacionesClientesRiesgo(mostrarToast = false) {
             const activo = cargarEstadoNotifClientesRiesgo();
-            const todosClientes = (typeof calcularMetricasCompletasClientes === 'function') ? calcularMetricasCompletasClientes() : [];
+            const todosClientesRaw = (typeof calcularMetricasCompletasClientes === 'function') ? calcularMetricasCompletasClientes() : [];
+            const sucFiltroNotif = document.getElementById('notifClientesFiltroSucursal')?.value || 'todos';
+            const todosClientes = sucFiltroNotif === 'todos'
+                ? todosClientesRaw
+                : todosClientesRaw.filter(c => c.sucursalPrincipal === sucFiltroNotif || (Array.isArray(c.sucursalesArr) && c.sucursalesArr.includes(sucFiltroNotif)));
 
+            const ultimaSemana = todosClientes
+                .filter(c => c.diasSinComprar <= 7 && c.totalViajes > 0)
+                .sort((a, b) => (a.diasSinComprar - b.diasSinComprar) || (b.totalCompras - a.totalCompras));
             const inactivos = todosClientes
                 .filter(c => c.diasSinComprar > 30 && c.totalViajes > 0)
                 .sort((a, b) => (b.totalCompras - a.totalCompras) || (b.diasSinComprar - a.diasSinComprar));
@@ -26299,7 +26362,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
 
             const recordatoriosActivosCount = conNotasSeguimiento.filter(x => x.seg.estadoRecordatorio === 'hoy' || x.seg.estadoRecordatorio === 'vencido').length;
             const totalAlertas = inactivos.length + enRiesgo.length + recordatoriosActivosCount;
-            const totalPanelItems = inactivos.length + enRiesgo.length + conNotasSeguimiento.length;
+            const totalPanelItems = ultimaSemana.length + inactivos.length + enRiesgo.length + conNotasSeguimiento.length;
 
             // 1. Badge en el botón de pestaña principal "Clientes"
             const badgeNav = document.getElementById('badgeAlertaClientesNav');
@@ -26346,9 +26409,13 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 badgeTot.textContent = `${inactivos.length + enRiesgo.length} por reactivar • ${conNotasSeguimiento.length} con seguimiento`;
             }
 
+            const montoSemana = ultimaSemana.reduce((s, c) => s + (Number(c.totalCompras) || 0), 0);
             const montoInactivos = inactivos.reduce((s, c) => s + (Number(c.totalCompras) || 0), 0);
             const montoRiesgo = enRiesgo.reduce((s, c) => s + (Number(c.totalCompras) || 0), 0);
 
+            const elSemCnt = document.getElementById('notifSemanaCount');
+            const elSemMto = document.getElementById('notifSemanaMonto');
+            const elSemList = document.getElementById('notifSemanaLista');
             const elInacCnt = document.getElementById('notifInactivosCount');
             const elInacMto = document.getElementById('notifInactivosMonto');
             const elInacList = document.getElementById('notifInactivosLista');
@@ -26359,10 +26426,12 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             const elNotRecBadge = document.getElementById('notifNotasRecordatoriosBadge');
             const elNotList = document.getElementById('notifNotasLista');
 
+            if (elSemCnt) elSemCnt.textContent = ultimaSemana.length;
+            if (elSemMto) elSemMto.textContent = `$${montoSemana.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             if (elInacCnt) elInacCnt.textContent = inactivos.length;
-            if (elInacMto) elInacMto.textContent = `$${montoInactivos.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} hist.`;
+            if (elInacMto) elInacMto.textContent = `$${montoInactivos.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             if (elRieCnt) elRieCnt.textContent = enRiesgo.length;
-            if (elRieMto) elRieMto.textContent = `$${montoRiesgo.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} hist.`;
+            if (elRieMto) elRieMto.textContent = `$${montoRiesgo.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             if (elNotCnt) elNotCnt.textContent = conNotasSeguimiento.length;
             if (elNotRecBadge) {
                 if (recordatoriosActivosCount > 0) {
@@ -26380,7 +26449,10 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 const seg = obtenerResumenSeguimientoNotaCliente(c);
                 const badgeCls = colorTag === 'rose'
                     ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                    : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+                    : (colorTag === 'emerald' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border-amber-500/40');
+                const textoDiasTag = colorTag === 'emerald'
+                    ? (c.diasSinComprar === 0 ? 'Compró Hoy' : `Hace ${c.diasSinComprar}d`)
+                    : `${c.diasSinComprar}d sin comprar`;
 
                 let avisoContactoHtml = '';
                 if (seg.estadoRecordatorio === 'hoy' || seg.estadoRecordatorio === 'vencido') {
@@ -26398,7 +26470,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                                 ${c.nombre}
                             </button>
                             <div class="text-[10px] text-slate-400 flex items-center gap-1.5 flex-wrap mt-0.5">
-                                <span class="px-1.5 py-0.2 rounded border font-bold ${badgeCls}">${c.diasSinComprar}d sin comprar</span>
+                                <span class="px-1.5 py-0.2 rounded border font-bold ${badgeCls}">${textoDiasTag}</span>
                                 <span>Últ: ${c.ultimaFechaStr}</span>
                                 <span class="text-emerald-400 font-mono font-bold">$${(Number(c.totalCompras) || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
                                 ${avisoContactoHtml}
@@ -26413,6 +26485,11 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 `;
             };
 
+            if (elSemList) {
+                elSemList.innerHTML = ultimaSemana.length > 0
+                    ? ultimaSemana.slice(0, 6).map(c => construirItemNotif(c, 'emerald')).join('')
+                    : '<div class="text-slate-500 italic py-2 text-center">Sin clientes en los últimos 7 días.</div>';
+            }
             if (elInacList) {
                 elInacList.innerHTML = inactivos.length > 0
                     ? inactivos.slice(0, 6).map(c => construirItemNotif(c, 'rose')).join('')
