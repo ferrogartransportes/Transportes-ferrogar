@@ -1756,6 +1756,13 @@
                                 <p class="text-xs text-slate-400 mt-1">Consulte el rendimiento de cada camión/equipo, cuántos viajes ha hecho, quién lo ha operado y su desglose completo por calendario.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
+                                <span id="camionesUltimaActBadge" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold flex items-center gap-1.5" title="Datos sincronizados en tiempo real">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    <span>En vivo</span>
+                                </span>
+                                <button type="button" id="btnRefrescarCamionesVivo" onclick="actualizarCamionesEnTiempoReal()" class="px-3 py-2 bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-300 border border-cyan-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors" title="Traer últimos viajes de Google Sheets y recalcular al instante">
+                                    <i class="fa-solid fa-rotate"></i> <span>Actualizar</span>
+                                </button>
                                 <select id="camionesCalTipo" onchange="cambiarTipoCalendarioCamiones()" class="bg-slate-900 border border-orange-500/40 rounded-xl px-3 py-2 text-xs text-orange-200 font-bold focus:outline-none focus:border-orange-400 cursor-pointer">
                                     <option value="todos">♾️ Todo el Historial</option>
                                     <option value="dia">📅 Por Día</option>
@@ -29701,7 +29708,13 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             if (!raw || raw.toUpperCase() === 'N/A' || raw.toLowerCase() === 'sin asignar' || raw.toLowerCase() === 'unidad n/a') {
                 return 'Sin Equipo';
             }
-            return raw;
+            // Unificar variantes como "EQ-07", "EQ 7", "eq7", "EQ-7" -> "EQ-7" para no dividir viajes del mismo equipo
+            const mEq = raw.match(/^EQ[\s-]*0*(\d+)(.*)$/i);
+            if (mEq) {
+                const resto = String(mEq[2] || '').trim();
+                return `EQ-${parseInt(mEq[1], 10)}${resto ? ' ' + resto : ''}`;
+            }
+            return raw.replace(/\s+/g, ' ');
         }
 
         function obtenerSemanaIsoActualStr(fecha = new Date()) {
@@ -30819,9 +30832,41 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             irActualCalendarioPanelGenerico('camiones', renderVistaCamionesFlota);
         }
 
+        async function actualizarCamionesEnTiempoReal() {
+            const btn = document.getElementById('btnRefrescarCamionesVivo');
+            const orig = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Actualizando...</span>`;
+            }
+            try {
+                if (typeof cargarDatosDesdeGoogleSheets === 'function') {
+                    await cargarDatosDesdeGoogleSheets(true);
+                }
+                renderVistaCamionesFlota();
+                if (typeof showToast === 'function') showToast('Flota Actualizada', 'Viajes y conductores de cada camión sincronizados en tiempo real.', 'success');
+            } catch (err) {
+                renderVistaCamionesFlota();
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = orig || `<i class="fa-solid fa-rotate"></i> <span>Actualizar</span>`;
+                }
+            }
+        }
+
         function renderVistaCamionesFlota() {
             const grid = document.getElementById('camionesFlotaKpiGrid');
             if (!grid) return;
+
+            const badgeVivo = document.getElementById('camionesUltimaActBadge');
+            if (badgeVivo) {
+                const ahora = new Date();
+                const hh = String(ahora.getHours()).padStart(2, '0');
+                const mm = String(ahora.getMinutes()).padStart(2, '0');
+                const ss = String(ahora.getSeconds()).padStart(2, '0');
+                badgeVivo.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>En vivo ${hh}:${mm}:${ss}</span>`;
+            }
 
             const todosValidos = (Array.isArray(registrosGlobales) ? registrosGlobales : []).filter(r => r && r.estado !== 'Cancelado');
             const resCal = filtrarViajesCalendarioGenerico(todosValidos, 'camiones');
@@ -30934,8 +30979,13 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
 
         function toggleFiltroConductorEnCamion360(encodedCond) {
             const cond = decodeURIComponent(encodedCond || '');
-            _camion360ConductorFiltro = (_camion360ConductorFiltro === cond) ? '' : cond;
+            const normSel = normalizarTextoClave(cond);
+            _camion360ConductorFiltro = (normalizarTextoClave(_camion360ConductorFiltro) === normSel) ? '' : cond;
             renderDetalle360Camion();
+            if (_camion360ConductorFiltro) {
+                const inpBusq = document.getElementById('camion360BuscarViaje');
+                if (inpBusq) setTimeout(() => inpBusq.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+            }
         }
 
         function cambiarOrdenViajesCamion360(nuevoOrden) {
@@ -30976,12 +31026,13 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             const diasActivosSet = new Set();
 
             viajes.forEach(r => {
-                const cn = String(r.conductor || 'Sin asignar').trim();
-                if (!conductoresMap[cn]) conductoresMap[cn] = { conductor: cn, viajes: [], ventas: 0, traslados: 0, entregados: 0, fletes: 0, facturado: 0 };
-                conductoresMap[cn].viajes.push(r);
-                if (esRegistroTraslado(r)) conductoresMap[cn].traslados++; else conductoresMap[cn].ventas++;
-                if (esRegistroEntregado(r)) conductoresMap[cn].entregados++;
-                conductoresMap[cn].fletes += (parseFloat(r.transporte) || 0);
+                const cnRaw = String(r.conductor || 'Sin asignar').replace(/\s+/g, ' ').trim();
+                const cnKey = normalizarTextoClave(cnRaw || 'Sin asignar');
+                if (!conductoresMap[cnKey]) conductoresMap[cnKey] = { conductor: cnRaw || 'Sin asignar', key: cnKey, viajes: [], ventas: 0, traslados: 0, entregados: 0, fletes: 0, facturado: 0 };
+                conductoresMap[cnKey].viajes.push(r);
+                if (esRegistroTraslado(r)) conductoresMap[cnKey].traslados++; else conductoresMap[cnKey].ventas++;
+                if (esRegistroEntregado(r)) conductoresMap[cnKey].entregados++;
+                conductoresMap[cnKey].fletes += (parseFloat(r.transporte) || 0);
 
                 const orig = normalizarSucursalOrigenOficial(r.origen, 'Sin Sucursal');
                 if (!sucursalesMap[orig]) sucursalesMap[orig] = { sucursal: orig, count: 0 };
@@ -31026,10 +31077,11 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             const diasActivos = diasActivosSet.size;
             const promViajesDia = diasActivos > 0 ? (totalViajes / diasActivos).toFixed(1) : '0.0';
 
-            // Filtrar tabla de viajes por conductor tocado + buscador + orden
+            // Filtrar tabla de viajes por conductor tocado (clave normalizada sin tildes/mayúsculas) + buscador + orden
             const qBusq = (document.getElementById('camion360BuscarViaje')?.value || '').toLowerCase().trim();
-            let viajesTabla = _camion360ConductorFiltro
-                ? viajes.filter(r => String(r.conductor || 'Sin asignar').trim() === _camion360ConductorFiltro)
+            const normCondFiltro = _camion360ConductorFiltro ? normalizarTextoClave(_camion360ConductorFiltro) : '';
+            let viajesTabla = normCondFiltro
+                ? viajes.filter(r => normalizarTextoClave(String(r.conductor || 'Sin asignar').replace(/\s+/g, ' ').trim()) === normCondFiltro)
                 : [...viajes];
 
             if (qBusq) {
@@ -31053,7 +31105,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
 
             const condCardsHtml = conductoresArr.length > 0
                 ? conductoresArr.map(c => {
-                    const activo = (_camion360ConductorFiltro === c.conductor);
+                    const activo = Boolean(normCondFiltro && normalizarTextoClave(c.conductor) === normCondFiltro);
                     const encC = encodeURIComponent(c.conductor);
                     return `
                         <div onclick="toggleFiltroConductorEnCamion360('${encC}')" class="cursor-pointer rounded-xl p-3 space-y-2 transition-all border ${activo ? 'bg-cyan-950/50 border-cyan-400 ring-2 ring-cyan-400/50 shadow-lg' : 'bg-slate-950/80 border-slate-800 hover:border-cyan-500/60 hover:bg-slate-900'}">
