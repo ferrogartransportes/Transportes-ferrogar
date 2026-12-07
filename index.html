@@ -38111,16 +38111,14 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
             if (_mapaCapaBaseActual) {
                 _mapaLeafletSV.removeLayer(_mapaCapaBaseActual);
             }
-            const qKey = CARTO_MAPA_API_KEY ? `?api_key=${encodeURIComponent(CARTO_MAPA_API_KEY)}` : '';
+            const qKey = CARTO_MAPA_API_KEY ? `?key=${encodeURIComponent(CARTO_MAPA_API_KEY)}` : '';
             if (estilo === 'calles') {
-                _mapaCapaBaseActual = L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png${qKey}`, {
-                    subdomains: 'abcd',
+                _mapaCapaBaseActual = L.tileLayer(`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png${qKey}`, {
                     maxZoom: 20,
                     attribution: '&copy; OpenStreetMap &copy; CARTO'
                 }).addTo(_mapaLeafletSV);
             } else if (estilo === 'claro') {
-                _mapaCapaBaseActual = L.tileLayer(`https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png${qKey}`, {
-                    subdomains: 'abcd',
+                _mapaCapaBaseActual = L.tileLayer(`https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png${qKey}`, {
                     maxZoom: 20,
                     attribution: '&copy; OpenStreetMap &copy; CARTO'
                 }).addTo(_mapaLeafletSV);
@@ -38130,8 +38128,7 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
                     attribution: '&copy; Esri Satellite'
                 }).addTo(_mapaLeafletSV);
             } else {
-                _mapaCapaBaseActual = L.tileLayer(`https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png${qKey}`, {
-                    subdomains: 'abcd',
+                _mapaCapaBaseActual = L.tileLayer(`https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png${qKey}`, {
                     maxZoom: 20,
                     attribution: '&copy; OpenStreetMap &copy; CARTO'
                 }).addTo(_mapaLeafletSV);
