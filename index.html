@@ -1912,8 +1912,9 @@
                                 <option value="puntos">📍 Solo Puntos</option>
                             </select>
                             <select id="mapaEstiloBase" onchange="cambiarEstiloBaseMapaSV()" class="bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-slate-200 font-semibold focus:outline-none cursor-pointer">
-                                <option value="oscuro">🌙 Mapa Oscuro</option>
-                                <option value="calles">🗺️ Calles (Clásico)</option>
+                                <option value="oscuro">🌙 CARTO Oscuro</option>
+                                <option value="calles">🗺️ CARTO Voyager (Calles)</option>
+                                <option value="claro">☀️ CARTO Claro</option>
                                 <option value="satelite">🛰️ Satélite</option>
                             </select>
                         </div>
@@ -38102,16 +38103,26 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
             return _mapaLeafletSV;
         }
 
+        const CARTO_MAPA_API_KEY = 'cb1_5mni_1_118306161e031b63516b0a0e';
+
         function cambiarEstiloBaseMapaSV() {
             if (!_mapaLeafletSV || typeof L === 'undefined') return;
             const estilo = document.getElementById('mapaEstiloBase')?.value || 'oscuro';
             if (_mapaCapaBaseActual) {
                 _mapaLeafletSV.removeLayer(_mapaCapaBaseActual);
             }
+            const qKey = CARTO_MAPA_API_KEY ? `?api_key=${encodeURIComponent(CARTO_MAPA_API_KEY)}` : '';
             if (estilo === 'calles') {
-                _mapaCapaBaseActual = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19,
-                    attribution: '&copy; OpenStreetMap'
+                _mapaCapaBaseActual = L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png${qKey}`, {
+                    subdomains: 'abcd',
+                    maxZoom: 20,
+                    attribution: '&copy; OpenStreetMap &copy; CARTO'
+                }).addTo(_mapaLeafletSV);
+            } else if (estilo === 'claro') {
+                _mapaCapaBaseActual = L.tileLayer(`https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png${qKey}`, {
+                    subdomains: 'abcd',
+                    maxZoom: 20,
+                    attribution: '&copy; OpenStreetMap &copy; CARTO'
                 }).addTo(_mapaLeafletSV);
             } else if (estilo === 'satelite') {
                 _mapaCapaBaseActual = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -38119,8 +38130,9 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
                     attribution: '&copy; Esri Satellite'
                 }).addTo(_mapaLeafletSV);
             } else {
-                _mapaCapaBaseActual = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                    maxZoom: 19,
+                _mapaCapaBaseActual = L.tileLayer(`https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png${qKey}`, {
+                    subdomains: 'abcd',
+                    maxZoom: 20,
                     attribution: '&copy; OpenStreetMap &copy; CARTO'
                 }).addTo(_mapaLeafletSV);
             }
