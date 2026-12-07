@@ -4448,8 +4448,8 @@
 
         <!-- ================= MODAL: SUGERENCIA DE CLIENTE Y TELÉFONO DESDE JSON (AL VINCULAR) ================= -->
         <div id="modalSugerenciaClienteDrive" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[130] hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-            <div class="bg-darkCard border border-emerald-500/50 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative space-y-4">
-                <div class="flex items-start justify-between border-b border-slate-800 pb-3 gap-3">
+            <div class="bg-darkCard border border-emerald-500/50 rounded-3xl max-w-xl w-full max-h-[92vh] flex flex-col p-5 sm:p-6 shadow-2xl relative space-y-3.5 overflow-hidden">
+                <div class="flex items-start justify-between border-b border-slate-800 pb-3 gap-3 shrink-0">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center text-lg shadow-lg shrink-0">
                             <i class="fa-solid fa-user-check"></i>
@@ -4464,41 +4464,58 @@
                     </button>
                 </div>
 
-                <div id="driveConfirmarSugerenciaClienteWrap" class="p-3.5 rounded-2xl bg-emerald-950/25 border border-emerald-500/40 space-y-3">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <span id="driveConfirmarSugerenciaMatchBadge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"></span>
-                        <div class="flex items-center gap-1.5 ml-auto flex-wrap">
-                            <button type="button" id="btnSugDriveNoModificar" onclick="toggleAceptarSugerenciaDrive(false)" class="px-2.5 py-1 rounded-lg bg-slate-700 text-white border border-emerald-400 ring-2 ring-emerald-500/40 text-[11px] font-bold cursor-pointer transition-all">
-                                ✓ No modificar
-                            </button>
-                            <button type="button" id="btnSugDriveAceptarAmbos" onclick="toggleAceptarSugerenciaDrive(true)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold cursor-pointer transition-all">
-                                Aceptar ambos
-                            </button>
+                <div id="driveConfirmarSugerenciaClienteWrap" class="flex-1 overflow-y-auto pr-1 space-y-3">
+                    <!-- Comparativa Catálogo vs JSON -->
+                    <div id="driveConfirmarComparativaBox" class="p-3 rounded-2xl bg-slate-950/90 border border-slate-700/80 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span id="driveConfirmarSugerenciaMatchBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Analizando...</span>
+                            <div class="flex items-center gap-1.5 ml-auto flex-wrap">
+                                <button type="button" id="btnSugDriveNoModificar" onclick="toggleAceptarSugerenciaDrive(false)" class="px-2.5 py-1 rounded-lg bg-slate-700 text-white border border-emerald-400 ring-2 ring-emerald-500/40 text-[11px] font-bold cursor-pointer transition-all">
+                                    ✓ No modificar
+                                </button>
+                                <button type="button" id="btnSugDriveAceptarAmbos" onclick="toggleAceptarSugerenciaDrive(true)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold cursor-pointer transition-all">
+                                    Aceptar ambos
+                                </button>
+                            </div>
                         </div>
+
+                        <div id="driveConfirmarComparativaGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]"></div>
+
+                        <!-- Enlace manual a un cliente existente (por si compran bajo otro nombre / alias) -->
+                        <div class="pt-1.5 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center gap-1.5">
+                            <span class="text-[10px] text-slate-400 shrink-0"><i class="fa-solid fa-link text-cyan-400 mr-1"></i>¿Comparar con otro cliente existente?</span>
+                            <div class="flex items-center gap-1.5 flex-1">
+                                <input type="text" id="driveSugerenciaBuscarClienteExistente" list="listaClientesAutocompletar" placeholder="Escribir cliente del catálogo..." class="flex-1 bg-slate-900 border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-lg px-2.5 py-1 text-[11px] text-white">
+                                <button type="button" onclick="compararSugerenciaDriveConClienteManual()" class="px-2.5 py-1 bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/40 rounded-lg text-[10px] font-bold cursor-pointer shrink-0">Comparar</button>
+                            </div>
+                        </div>
+
+                        <!-- Opciones de Catálogo: Agregar nuevo, 2do Teléfono o Alias -->
+                        <div id="driveConfirmarAccionesCatalogoBox" class="space-y-1.5 pt-1"></div>
                     </div>
 
-                    <div class="grid grid-cols-1 gap-2.5">
-                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                    <div class="p-3 rounded-2xl bg-emerald-950/20 border border-emerald-500/35 grid grid-cols-1 gap-2.5">
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
                             <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer select-none">
                                 <input type="checkbox" id="driveConfirmarChkAceptarCliente" onchange="actualizarEstiloBotonesSugerenciaDrive()" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer">
-                                <span>Rellenar Cliente con este nombre:</span>
+                                <span>Rellenar Cliente en la factura con:</span>
                             </label>
-                            <input type="text" id="driveConfirmarInputCliente" list="listaClientesAutocompletar" placeholder="Nombre del cliente del JSON..." class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-lg px-3 py-2 text-xs text-white font-semibold">
+                            <input type="text" id="driveConfirmarInputCliente" list="listaClientesAutocompletar" placeholder="Nombre del cliente del JSON..." class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-lg px-3 py-1.5 text-xs text-white font-semibold">
                             <div id="driveConfirmarSugerenciaCatalogoChip" class="hidden text-[11px] text-cyan-300"></div>
                         </div>
 
-                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
                             <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer select-none">
                                 <input type="checkbox" id="driveConfirmarChkAceptarTelefono" onchange="actualizarEstiloBotonesSugerenciaDrive()" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer">
-                                <span>Rellenar Teléfono del cliente:</span>
+                                <span>Rellenar Teléfono en la factura con:</span>
                             </label>
-                            <input type="text" id="driveConfirmarInputTelefono" placeholder="Teléfono del JSON / Catálogo..." class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-lg px-3 py-2 text-xs text-emerald-300 font-mono font-semibold">
+                            <input type="text" id="driveConfirmarInputTelefono" placeholder="Teléfono del JSON / Catálogo..." class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-lg px-3 py-1.5 text-xs text-emerald-300 font-mono font-semibold">
                             <div id="driveConfirmarSugerenciaTelOrigen" class="text-[10px] text-slate-400"></div>
                         </div>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800">
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800 shrink-0">
                     <button type="button" onclick="cerrarModalSugerenciaClienteDrive(true)" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold cursor-pointer transition-colors">
                         Volver
                     </button>
@@ -14082,61 +14099,78 @@
                 telActual = String(driveMatchPendiente.ctxRef.telefonoCliente || '').trim();
             }
 
-            // Buscar coincidencia en catalogoClientes (para sugerir nombre guardado o teléfono guardado si el JSON no lo trae)
+            // Helpers para Extras de Clientes (2do Teléfono y Alias de compra)
+            let _sugerenciaDriveContexto = { cliJson: '', telJson: '', matchCat: null, matchVia: '' };
+
+            const cargarExtrasClientesLocal = () => {
+                try { return JSON.parse(localStorage.getItem('logiflow_clientes_extras_v1') || '{}') || {}; } catch (e) { return {}; }
+            };
+
+            const extrasTodos = cargarExtrasClientesLocal();
+
+            // Buscar coincidencia en catalogoClientes (por nombre exacto, parcial, teléfono o alias guardado)
             let matchCat = null;
-            if (cliJsonValido && typeof catalogoClientes !== 'undefined' && Array.isArray(catalogoClientes)) {
-                const normJ = normalizarTextoClave(cliJson);
-                matchCat = catalogoClientes.find(c => normalizarTextoClave(c.nombre) === normJ)
-                    || catalogoClientes.find(c => {
-                        const nc = normalizarTextoClave(c.nombre);
-                        return nc.length >= 5 && normJ.length >= 5 && (nc.includes(normJ) || normJ.includes(nc));
+            let matchVia = '';
+            if (typeof catalogoClientes !== 'undefined' && Array.isArray(catalogoClientes)) {
+                const normJ = cliJsonValido ? normalizarTextoClave(cliJson) : '';
+                const telJClean = telJson.replace(/\D/g, '');
+
+                if (normJ) {
+                    matchCat = catalogoClientes.find(c => normalizarTextoClave(c.nombre) === normJ);
+                    if (matchCat) matchVia = 'Nombre exacto';
+                }
+                if (!matchCat && normJ) {
+                    matchCat = catalogoClientes.find(c => {
+                        const ext = extrasTodos[normalizarTextoClave(c.nombre)] || {};
+                        const aliases = Array.isArray(ext.aliases) ? ext.aliases : [];
+                        return aliases.some(al => normalizarTextoClave(al) === normJ);
                     });
+                    if (matchCat) matchVia = 'Alias registrado';
+                }
+                if (!matchCat && normJ && normJ.length >= 5) {
+                    matchCat = catalogoClientes.find(c => {
+                        const nc = normalizarTextoClave(c.nombre);
+                        return nc.length >= 5 && (nc.includes(normJ) || normJ.includes(nc));
+                    });
+                    if (matchCat) matchVia = 'Nombre similar';
+                }
+                if (!matchCat && telJClean.length >= 7) {
+                    matchCat = catalogoClientes.find(c => {
+                        const t1 = String(c.telefono || '').replace(/\D/g, '');
+                        const ext = extrasTodos[normalizarTextoClave(c.nombre)] || {};
+                        const t2 = String(ext.telefono2 || '').replace(/\D/g, '');
+                        return (t1.length >= 7 && (t1.includes(telJClean) || telJClean.includes(t1))) || (t2.length >= 7 && (t2.includes(telJClean) || telJClean.includes(t2)));
+                    });
+                    if (matchCat) matchVia = 'Mismo teléfono';
+                }
             }
+
+            window._sugerenciaDriveContexto = { cliJson: cliJsonValido ? cliJson : '', telJson, matchCat, matchVia };
 
             const telSugerido = telJson || (matchCat && matchCat.telefono ? String(matchCat.telefono).trim() : '');
             const cliSugerido = cliJsonValido ? cliJson : (matchCat ? matchCat.nombre : '');
 
             const elActual = document.getElementById('driveConfirmarSugerenciaActualTxt');
-            const elBadge = document.getElementById('driveConfirmarSugerenciaMatchBadge');
-            const elChip = document.getElementById('driveConfirmarSugerenciaCatalogoChip');
             const elTelOri = document.getElementById('driveConfirmarSugerenciaTelOrigen');
             const inpC = document.getElementById('driveConfirmarInputCliente');
             const inpT = document.getElementById('driveConfirmarInputTelefono');
             const chkC = document.getElementById('driveConfirmarChkAceptarCliente');
             const chkT = document.getElementById('driveConfirmarChkAceptarTelefono');
+            const inpManual = document.getElementById('driveSugerenciaBuscarClienteExistente');
 
             if (elActual) {
-                elActual.textContent = `Actual: ${cliActual || 'Sin cliente'} • Tel: ${telActual || 'Sin teléfono'}`;
+                elActual.textContent = `En factura actual: ${cliActual || 'Sin cliente'} • Tel: ${telActual || 'Sin teléfono'}`;
             }
             if (inpC) inpC.value = cliSugerido;
             if (inpT) inpT.value = telSugerido;
+            if (inpManual) inpManual.value = '';
 
             // SIEMPRE iniciar en "No modificar" (ambos desmarcados) para que el usuario escoja si desea rellenar cliente o teléfono
             if (chkC) chkC.checked = false;
             if (chkT) chkT.checked = false;
             actualizarEstiloBotonesSugerenciaDrive();
 
-            if (elBadge) {
-                if (matchCat) {
-                    elBadge.classList.remove('hidden');
-                    elBadge.textContent = '✓ Cliente en Catálogo';
-                    elBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
-                } else {
-                    elBadge.classList.remove('hidden');
-                    elBadge.textContent = '★ Nuevo desde JSON';
-                    elBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
-                }
-            }
-
-            if (elChip) {
-                if (matchCat && (normalizarTextoClave(matchCat.nombre) !== normalizarTextoClave(cliSugerido) || (matchCat.telefono && matchCat.telefono !== telSugerido))) {
-                    elChip.classList.remove('hidden');
-                    elChip.innerHTML = `En catálogo: <button type="button" onclick="usarSugerenciaCatalogoDrive('${encodeURIComponent(matchCat.nombre)}','${encodeURIComponent(matchCat.telefono || '')}')" class="underline font-bold text-cyan-200 hover:text-white cursor-pointer">${escTxtDrive(matchCat.nombre)}${matchCat.telefono ? ' (' + escTxtDrive(matchCat.telefono) + ')' : ''}</button>`;
-                } else {
-                    elChip.classList.add('hidden');
-                    elChip.innerHTML = '';
-                }
-            }
+            renderizarComparativaSugerenciaClienteDrive(matchCat, matchVia, cliJsonValido ? cliJson : '', telJson);
 
             if (elTelOri) {
                 if (telJson) elTelOri.textContent = 'Origen: extraído directamente del JSON (DTE)';
@@ -14144,6 +14178,193 @@
                 else elTelOri.textContent = 'El JSON no incluye teléfono; puede escribirlo si desea.';
             }
             return true;
+        }
+
+        function renderizarComparativaSugerenciaClienteDrive(matchCat, matchVia, cliJson, telJson) {
+            const elBadge = document.getElementById('driveConfirmarSugerenciaMatchBadge');
+            const elGrid = document.getElementById('driveConfirmarComparativaGrid');
+            const elAcc = document.getElementById('driveConfirmarAccionesCatalogoBox');
+            const elChip = document.getElementById('driveConfirmarSugerenciaCatalogoChip');
+
+            let extrasTodos = {};
+            try { extrasTodos = JSON.parse(localStorage.getItem('logiflow_clientes_extras_v1') || '{}') || {}; } catch (e) {}
+            const extMatch = matchCat ? (extrasTodos[normalizarTextoClave(matchCat.nombre)] || {}) : {};
+            const telCat1 = matchCat ? String(matchCat.telefono || '').trim() : '';
+            const telCat2 = String(extMatch.telefono2 || '').trim();
+            const aliasesCat = Array.isArray(extMatch.aliases) ? extMatch.aliases : [];
+
+            const telJClean = String(telJson || '').replace(/\D/g, '');
+            const tel1Clean = telCat1.replace(/\D/g, '');
+            const tel2Clean = telCat2.replace(/\D/g, '');
+            const telJsonEsNuevoParaCat = Boolean(matchCat && telJClean.length >= 7 && telJClean !== tel1Clean && telJClean !== tel2Clean);
+            const nombreEsDistinto = Boolean(matchCat && cliJson && normalizarTextoClave(matchCat.nombre) !== normalizarTextoClave(cliJson));
+            const aliasYaExiste = Boolean(cliJson && aliasesCat.some(a => normalizarTextoClave(a) === normalizarTextoClave(cliJson)));
+
+            if (elBadge) {
+                elBadge.classList.remove('hidden');
+                if (matchCat) {
+                    elBadge.textContent = `✓ YA EXISTE EN CATÁLOGO (${matchVia || 'Coincidencia'})`;
+                    elBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-cyan-500/20 text-cyan-200 border border-cyan-400/50';
+                } else {
+                    elBadge.textContent = '★ CLIENTE NUEVO (No existe en catálogo)';
+                    elBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-200 border border-amber-400/50';
+                }
+            }
+
+            if (elGrid) {
+                const colCatalogo = matchCat ? `
+                    <div class="p-2.5 rounded-xl bg-cyan-950/35 border border-cyan-500/40 space-y-1">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 flex items-center justify-between">
+                            <span><i class="fa-solid fa-address-book mr-1"></i>En Catálogo</span>
+                            <span class="text-[9px] text-emerald-300">Existe</span>
+                        </div>
+                        <div class="font-bold text-white truncate" title="${escTxtDrive(matchCat.nombre)}">${escTxtDrive(matchCat.nombre)}</div>
+                        <div class="text-[10px] text-slate-300 font-mono">Tel 1: ${escTxtDrive(telCat1 || 'Sin tel.')}</div>
+                        ${telCat2 ? `<div class="text-[10px] text-emerald-300 font-mono">Tel 2: ${escTxtDrive(telCat2)}</div>` : ''}
+                        ${aliasesCat.length > 0 ? `<div class="text-[10px] text-amber-200 truncate" title="${escTxtDrive(aliasesCat.join(', '))}">Alias: ${escTxtDrive(aliasesCat.join(', '))}</div>` : ''}
+                    </div>
+                ` : `
+                    <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-700 space-y-1">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300"><i class="fa-solid fa-user-plus mr-1"></i>En Catálogo</div>
+                        <div class="font-bold text-slate-300">No registrado todavía</div>
+                        <div class="text-[10px] text-slate-400">Puedes agregarlo como nuevo o compararlo abajo si es un alias de otro cliente.</div>
+                    </div>
+                `;
+
+                const colJson = `
+                    <div class="p-2.5 rounded-xl bg-emerald-950/30 border border-emerald-500/40 space-y-1">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300"><i class="fa-solid fa-file-code mr-1"></i>En JSON (DTE)</div>
+                        <div class="font-bold text-white truncate" title="${escTxtDrive(cliJson || 'Sin nombre')}">${escTxtDrive(cliJson || 'Sin nombre')}</div>
+                        <div class="text-[10px] text-emerald-300 font-mono">Tel: ${escTxtDrive(telJson || 'No incluido')}</div>
+                        ${matchCat ? `<div class="text-[10px] ${nombreEsDistinto || telJsonEsNuevoParaCat ? 'text-amber-300 font-semibold' : 'text-emerald-300'}">${nombreEsDistinto ? '⚡ Nombre diferente (posible Alias)' : (telJsonEsNuevoParaCat ? '📞 Número distinto al guardado' : '✓ Datos coinciden')}</div>` : ''}
+                    </div>
+                `;
+                elGrid.innerHTML = colCatalogo + colJson;
+            }
+
+            if (elAcc) {
+                if (matchCat) {
+                    const opcionesHtml = [];
+                    if (telJsonEsNuevoParaCat) {
+                        opcionesHtml.push(`
+                            <label class="flex items-center gap-2 p-2 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-[11px] text-emerald-200 cursor-pointer select-none">
+                                <input type="checkbox" id="chkDriveGuardarSegundoTel" class="w-4 h-4 accent-emerald-500 rounded cursor-pointer">
+                                <span>📞 Agregar <strong class="font-mono text-white">${escTxtDrive(telJson)}</strong> como <strong>2do teléfono</strong> de <strong>${escTxtDrive(matchCat.nombre)}</strong></span>
+                            </label>
+                        `);
+                    }
+                    opcionesHtml.push(`
+                        <div class="p-2 rounded-xl bg-amber-950/35 border border-amber-500/40 space-y-1.5">
+                            <label class="flex items-center gap-2 text-[11px] text-amber-200 cursor-pointer select-none">
+                                <input type="checkbox" id="chkDriveGuardarAlias" class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
+                                <span>🏷️ Guardar <strong>Alias</strong> (nombre alterno por el cual compra) en <strong>${escTxtDrive(matchCat.nombre)}</strong>:</span>
+                            </label>
+                            <input type="text" id="inpDriveAliasCliente" value="${escTxtDrive((nombreEsDistinto && !aliasYaExiste) ? cliJson : '')}" placeholder="Ej. nombre comercial, apodo o razón social alterna..." class="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-lg px-2.5 py-1 text-[11px] text-amber-100">
+                        </div>
+                    `);
+                    elAcc.innerHTML = opcionesHtml.join('');
+                } else {
+                    elAcc.innerHTML = `
+                        <label class="flex items-center gap-2 p-2 rounded-xl bg-cyan-950/35 border border-cyan-500/40 text-[11px] text-cyan-200 cursor-pointer select-none">
+                            <input type="checkbox" id="chkDriveAgregarNuevoCatalogo" class="w-4 h-4 accent-cyan-500 rounded cursor-pointer">
+                            <span>➕ Agregar a <strong class="text-white">${escTxtDrive(cliJson || 'este cliente')}</strong> al Catálogo de Clientes${telJson ? ` (Tel: ${escTxtDrive(telJson)})` : ''}</span>
+                        </label>
+                    `;
+                }
+            }
+
+            if (elChip) {
+                if (matchCat && (nombreEsDistinto || (telCat1 && telCat1 !== telJson))) {
+                    elChip.classList.remove('hidden');
+                    elChip.innerHTML = `Usar datos del catálogo: <button type="button" onclick="usarSugerenciaCatalogoDrive('${encodeURIComponent(matchCat.nombre)}','${encodeURIComponent(telCat1 || telCat2 || '')}')" class="underline font-bold text-cyan-200 hover:text-white cursor-pointer">${escTxtDrive(matchCat.nombre)}${telCat1 ? ' (' + escTxtDrive(telCat1) + ')' : ''}</button>`;
+                } else {
+                    elChip.classList.add('hidden');
+                    elChip.innerHTML = '';
+                }
+            }
+        }
+
+        function compararSugerenciaDriveConClienteManual() {
+            const inp = document.getElementById('driveSugerenciaBuscarClienteExistente');
+            const nom = String(inp ? inp.value : '').trim();
+            if (!nom || typeof catalogoClientes === 'undefined' || !Array.isArray(catalogoClientes)) return;
+            const normBusq = normalizarTextoClave(nom);
+            const found = catalogoClientes.find(c => normalizarTextoClave(c.nombre) === normBusq)
+                || catalogoClientes.find(c => normalizarTextoClave(c.nombre).includes(normBusq));
+            if (!found) {
+                if (typeof showToast === 'function') showToast('No encontrado', `No existe "${nom}" en el Catálogo de Clientes.`, 'warning');
+                return;
+            }
+            const ctx = window._sugerenciaDriveContexto || { cliJson: '', telJson: '' };
+            ctx.matchCat = found;
+            ctx.matchVia = 'Selección manual';
+            window._sugerenciaDriveContexto = ctx;
+            renderizarComparativaSugerenciaClienteDrive(found, 'Selección manual', ctx.cliJson, ctx.telJson);
+        }
+
+        function guardarAccionesCatalogoDesdeSugerenciaDrive() {
+            const ctx = window._sugerenciaDriveContexto || {};
+            const matchCat = ctx.matchCat;
+            const chkTel2 = document.getElementById('chkDriveGuardarSegundoTel');
+            const chkAlias = document.getElementById('chkDriveGuardarAlias');
+            const inpAlias = document.getElementById('inpDriveAliasCliente');
+            const chkNuevo = document.getElementById('chkDriveAgregarNuevoCatalogo');
+
+            let cambios = [];
+            let extrasTodos = {};
+            try { extrasTodos = JSON.parse(localStorage.getItem('logiflow_clientes_extras_v1') || '{}') || {}; } catch (e) {}
+
+            if (matchCat) {
+                const clave = normalizarTextoClave(matchCat.nombre);
+                if (!extrasTodos[clave]) extrasTodos[clave] = { telefono2: '', aliases: [] };
+
+                if (chkTel2 && chkTel2.checked && ctx.telJson) {
+                    extrasTodos[clave].telefono2 = ctx.telJson;
+                    matchCat.telefono2 = ctx.telJson;
+                    if (!matchCat.telefono) {
+                        matchCat.telefono = ctx.telJson;
+                    } else if (!String(matchCat.telefono).includes(ctx.telJson)) {
+                        matchCat.telefono = `${matchCat.telefono} / ${ctx.telJson}`;
+                    }
+                    cambios.push(`2do teléfono (${ctx.telJson})`);
+                }
+
+                if (chkAlias && chkAlias.checked) {
+                    const aliasVal = String(inpAlias ? inpAlias.value : '').trim() || ctx.cliJson;
+                    if (aliasVal) {
+                        if (!Array.isArray(extrasTodos[clave].aliases)) extrasTodos[clave].aliases = [];
+                        const ya = extrasTodos[clave].aliases.some(a => normalizarTextoClave(a) === normalizarTextoClave(aliasVal));
+                        if (!ya) extrasTodos[clave].aliases.push(aliasVal);
+                        matchCat.aliases = extrasTodos[clave].aliases;
+                        cambios.push(`Alias "${aliasVal}"`);
+                    }
+                }
+
+                if (cambios.length > 0) {
+                    try { localStorage.setItem('logiflow_clientes_extras_v1', JSON.stringify(extrasTodos)); } catch (e) {}
+                    if (typeof guardarCatalogoClientesEnLocalStorage === 'function') guardarCatalogoClientesEnLocalStorage();
+                    if (typeof renderClientesTable === 'function') renderClientesTable();
+                    if (typeof showToast === 'function') showToast('Catálogo Actualizado', `Se guardó ${cambios.join(' y ')} en ${matchCat.nombre}.`, 'success');
+                }
+            } else if (chkNuevo && chkNuevo.checked) {
+                const nomNuevo = String(document.getElementById('driveConfirmarInputCliente')?.value || ctx.cliJson || '').trim();
+                const telNuevo = String(document.getElementById('driveConfirmarInputTelefono')?.value || ctx.telJson || '').trim();
+                if (nomNuevo && typeof catalogoClientes !== 'undefined' && Array.isArray(catalogoClientes)) {
+                    const existe = catalogoClientes.some(c => normalizarTextoClave(c.nombre) === normalizarTextoClave(nomNuevo));
+                    if (!existe) {
+                        catalogoClientes.push({
+                            nombre: nomNuevo,
+                            telefono: telNuevo,
+                            direccion: 'Sin dirección registrada',
+                            correo: ''
+                        });
+                        if (typeof guardarCatalogoClientesEnLocalStorage === 'function') guardarCatalogoClientesEnLocalStorage();
+                        if (typeof actualizarDatalistClientes === 'function') actualizarDatalistClientes();
+                        if (typeof renderClientesTable === 'function') renderClientesTable();
+                        if (typeof showToast === 'function') showToast('Cliente Agregado', `${nomNuevo} fue agregado al Catálogo de Clientes.`, 'success');
+                    }
+                }
+            }
         }
 
         function abrirModalSugerenciaClienteDrive() {
@@ -14199,6 +14420,11 @@
         async function confirmarSugerenciaClienteDriveYFinalizar(forzarSinModificar = false) {
             const modalSug = document.getElementById('modalSugerenciaClienteDrive');
             if (modalSug) modalSug.classList.add('hidden');
+
+            // Guardar 2do teléfono, Alias o Cliente Nuevo si el usuario los marcó
+            if (!forzarSinModificar && typeof guardarAccionesCatalogoDesdeSugerenciaDrive === 'function') {
+                guardarAccionesCatalogoDesdeSugerenciaDrive();
+            }
 
             const sugerenciaAceptada = forzarSinModificar
                 ? {
@@ -35688,17 +35914,20 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             modal.classList.remove('hidden');
             actualizarSubtituloEstadoJarvis();
 
+            actualizarEstadoBadgeGeminiJarvis();
+
             if (_historialChatIASistema.length === 0) {
+                const tieneGemini = Boolean(obtenerApiKeyJarvisGemini());
                 agregarMensajeChatIA('ia', `
                     <div class="space-y-2">
-                        <div class="font-extrabold text-cyan-300 text-sm flex items-center gap-2"><i class="fa-solid fa-microchip"></i> ¡Hola! Soy JARVIS</div>
-                        <p class="text-slate-300 text-xs leading-relaxed">Puedo cruzar y segmentar toda la información del sistema al instante. Puedes hacerme preguntas libres o encadenadas como:</p>
+                        <div class="font-extrabold text-cyan-300 text-sm flex items-center gap-2"><i class="fa-solid fa-microchip"></i> ¡Hola! Soy JARVIS ${tieneGemini ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[9px]">GEMINI IA ACTIVO</span>' : ''}</div>
+                        <p class="text-slate-300 text-xs leading-relaxed">Analizo en tiempo real <strong>todo el sistema</strong> (ventas, clientes, retorno, zonas, productos JSON, facturas, flota, conductores y CRM). Puedes preguntarme lo que necesites en lenguaje natural:</p>
                         <ul class="text-[11px] text-slate-300 space-y-1 pl-3 list-disc">
-                            <li><strong>Por producto JSON:</strong> <em>"¿Cuáles clientes han comprado láminas?"</em>, <em>"clientes que compraron cemento o hierro"</em></li>
-                            <li><strong>Combinadas + memoria:</strong> <em>"¿Cuáles de esos clientes regresaron?"</em>, <em>"¿cuáles son de San Marcos?"</em>, <em>"dame sus teléfonos"</em></li>
-                            <li><strong>Por área / zona:</strong> <em>"Dame todos los clientes de San Marcos"</em>, <em>"clientes cerca de Soyapango"</em>, <em>"¿qué zonas compran más?"</em></li>
-                            <li><strong>Operación y ventas:</strong> <em>"Ventas FG MATRIZ este mes"</em>, <em>"factura 815"</em>, <em>"clientes con compras arriba de $1,000"</em>, <em>"inactivos de láminas"</em></li>
+                            <li><strong>Segmentación por producto / zona:</strong> <em>"¿Cuáles clientes han comprado láminas?"</em>, <em>"Dame todos los clientes de San Marcos"</em></li>
+                            <li><strong>Comparativas y seguimiento:</strong> <em>"Clientes de este mes que han regresado y quiénes no han regresado"</em>, <em>"¿cuáles de esos tienen teléfono?"</em></li>
+                            <li><strong>Análisis y estrategia:</strong> <em>"¿Qué sucursal rinde mejor?"</em>, <em>"¿A qué clientes inactivos debería llamar hoy?"</em>, <em>"factura 815"</em></li>
                         </ul>
+                        ${!tieneGemini ? `<div class="p-2 rounded-xl bg-amber-950/50 border border-amber-500/35 text-[11px] text-amber-200 flex items-center justify-between gap-2 flex-wrap"><span><i class="fa-solid fa-brain mr-1 text-amber-300"></i>¿Quieres que JARVIS entienda <strong>cualquier pregunta libre</strong>? Activa <strong>Gemini IA</strong> (gratis).</span><button type="button" onclick="togglePanelConfigJarvisGemini(true)" class="px-2.5 py-1 bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 border border-amber-400/40 rounded-lg font-bold cursor-pointer">Activar ahora</button></div>` : ''}
                     </div>
                 `);
             }
@@ -35717,8 +35946,275 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             if (modal) modal.classList.add('hidden');
         }
 
+        let _jarvisHistorialLLM = [];
+        const JARVIS_GEMINI_API_KEY_DEFAULT = 'AQ.Ab8RN6IwFISYhR7aIA_fNGIpk56r96V6C5mA6-mdwK4Mba7WVg';
+
+        function obtenerApiKeyJarvisGemini() {
+            try {
+                const desactivada = localStorage.getItem('jarvis_gemini_disabled') === '1';
+                if (desactivada) return '';
+                const guardada = String(localStorage.getItem('jarvis_gemini_api_key') || '').trim();
+                return guardada || JARVIS_GEMINI_API_KEY_DEFAULT;
+            } catch (e) {
+                return JARVIS_GEMINI_API_KEY_DEFAULT;
+            }
+        }
+
+        function obtenerModeloJarvisGemini() {
+            try { return String(localStorage.getItem('jarvis_gemini_model') || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash'; } catch (e) { return 'gemini-2.5-flash'; }
+        }
+
+        function actualizarEstadoBadgeGeminiJarvis() {
+            const btn = document.getElementById('btnConfigJarvisGemini');
+            const lbl = document.getElementById('lblConfigJarvisGemini');
+            const key = obtenerApiKeyJarvisGemini();
+            if (!btn || !lbl) return;
+            if (key) {
+                btn.className = 'px-2.5 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-400/40 rounded-xl text-[11px] font-bold cursor-pointer transition-colors flex items-center gap-1.5';
+                lbl.textContent = 'Gemini IA Activo';
+            } else {
+                btn.className = 'px-2.5 py-1.5 bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 rounded-xl text-[11px] font-bold cursor-pointer transition-colors flex items-center gap-1.5';
+                lbl.textContent = 'Activar IA Total';
+            }
+        }
+
+        function togglePanelConfigJarvisGemini(forzarAbrir = null) {
+            const panel = document.getElementById('panelConfigJarvisGemini');
+            if (!panel) return;
+            const abrir = (forzarAbrir === true) ? true : (forzarAbrir === false ? false : panel.classList.contains('hidden'));
+            if (abrir) {
+                panel.classList.remove('hidden');
+                const inpKey = document.getElementById('inputJarvisGeminiKey');
+                const selMod = document.getElementById('selectJarvisGeminiModel');
+                if (inpKey) inpKey.value = obtenerApiKeyJarvisGemini();
+                if (selMod) selMod.value = obtenerModeloJarvisGemini();
+                setTimeout(() => inpKey?.focus(), 60);
+            } else {
+                panel.classList.add('hidden');
+            }
+        }
+
+        function guardarConfigJarvisGemini() {
+            const inpKey = document.getElementById('inputJarvisGeminiKey');
+            const selMod = document.getElementById('selectJarvisGeminiModel');
+            const key = String(inpKey ? inpKey.value : '').trim();
+            const mod = String(selMod ? selMod.value : 'gemini-2.5-flash').trim();
+            if (!key || key.length < 15) {
+                if (typeof showToast === 'function') showToast('API Key Inválida', 'Pega una API Key válida de Google AI Studio (AIza...).', 'warning');
+                return;
+            }
+            try {
+                localStorage.removeItem('jarvis_gemini_disabled');
+                localStorage.setItem('jarvis_gemini_api_key', key);
+                localStorage.setItem('jarvis_gemini_model', mod);
+            } catch (e) {}
+            actualizarEstadoBadgeGeminiJarvis();
+            togglePanelConfigJarvisGemini(false);
+            agregarMensajeChatIA('ia', `<div class="text-emerald-300 font-bold"><i class="fa-solid fa-bolt mr-1"></i>¡JARVIS conectado con Google Gemini (${escTxtDrive(mod)})!</div><div class="text-slate-300 text-[11px]">Ahora puedes preguntarme <strong>lo que quieras y como quieras</strong> sobre todo el sistema en tiempo real.</div>`);
+            if (typeof showToast === 'function') showToast('JARVIS IA Activado', 'Google Gemini conectado correctamente.', 'success');
+        }
+
+        function eliminarConfigJarvisGemini() {
+            try {
+                localStorage.removeItem('jarvis_gemini_api_key');
+                localStorage.setItem('jarvis_gemini_disabled', '1');
+            } catch (e) {}
+            actualizarEstadoBadgeGeminiJarvis();
+            togglePanelConfigJarvisGemini(false);
+            agregarMensajeChatIA('ia', `<div class="text-amber-300 font-semibold">Se desactivó Gemini IA. JARVIS seguirá funcionando en modo local instantáneo.</div>`);
+        }
+
+        function construirContextoCompletoSistemaParaJarvis(pregunta) {
+            const fmtN = (n) => (Number(n) || 0).toFixed(2);
+            const hoy = new Date();
+            const hoyStr = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+            const todosReg = (typeof registrosGlobales !== 'undefined' && Array.isArray(registrosGlobales)) ? registrosGlobales : [];
+            const todosClientesBase = (typeof calcularMetricasCompletasClientes === 'function') ? calcularMetricasCompletasClientes() : [];
+            const clientesIndice = construirIndiceClientesJarvis(todosReg, todosClientesBase);
+
+            // 1. Resumen por períodos y sucursales
+            const pHoy = detectarPeriodoEnPreguntaIA('hoy').filtrar(todosReg);
+            const pSem = detectarPeriodoEnPreguntaIA('esta semana').filtrar(todosReg);
+            const pMes = detectarPeriodoEnPreguntaIA('este mes').filtrar(todosReg);
+            const pAnio = detectarPeriodoEnPreguntaIA('este ano').filtrar(todosReg);
+            const pendientes = todosReg.filter(r => typeof esRegistroEntregado === 'function' ? !esRegistroEntregado(r) : r.estado !== 'Entregado');
+            const porCobrar = todosReg.filter(r => String(r.estadoFactura || '').toLowerCase().includes('cobrar'));
+            const sinJson = todosReg.filter(r => !(r.jsonData || r.jsonRaw) && !String(r.factura || '').toLowerCase().startsWith('traslado'));
+
+            const sucMap = {};
+            todosReg.forEach(r => {
+                const s = (typeof normalizarSucursalOrigenOficial === 'function') ? normalizarSucursalOrigenOficial(r.origen, 'FG MATRIZ') : (r.origen || 'FG MATRIZ');
+                if (!sucMap[s]) sucMap[s] = [];
+                sucMap[s].push(r);
+            });
+            const sucResumen = Object.keys(sucMap).map(s => `${s}: ${sucMap[s].length} viajes, $${fmtN(sumarMontoFacturadoUnico(sucMap[s]))}, flete $${fmtN(sucMap[s].reduce((a, x) => a + (Number(x.transporte) || 0), 0))}`).join('\n');
+
+            // 2. Catálogo completo de clientes (compacto)
+            const cliOrd = [...clientesIndice].sort((a, b) => (b.totalCompras || 0) - (a.totalCompras || 0));
+            const lineasClientes = cliOrd.slice(0, 650).map(c => {
+                const prodsC = Array.from(new Set((c.itemsJson || []).map(i => i.descripcion))).slice(0, 6).join('; ') || (c.materialesHabituales || []).slice(0, 4).join('; ');
+                const ubicC = (c.ubicacionesLista || []).slice(0, 2).join(' / ') || '-';
+                const fechasC = (c.fechasUnicasRegreso || []).slice(0, 6).join(',');
+                const notasC = String(c.notasSeguimiento || '').replace(/\s+/g, ' ').slice(0, 60);
+                return `${c.nombre}|Tel:${c.telefono || '-'}|Suc:${c.sucursalPrincipal}|Zonas:${ubicC}|$${fmtN(c.totalCompras)}|Viajes:${c.totalViajes}|Fechas:${fechasC}|Regreso:${c.esClienteRegreso ? ('SI(' + (c.diasAntesDeRegresar || 1) + 'd)') : 'NO'}|Ult:${c.ultimaFechaStr}|SinComprar:${c.diasSinComprar < 9999 ? c.diasSinComprar + 'd' : 'N/A'}|Rango:${c.rango}|CRM:${c.estadoSeguimiento}|Prods:${prodsC}${notasC ? '|Nota:' + notasC : ''}`;
+            }).join('\n');
+
+            // 3. Productos JSON top
+            const analisisP = (typeof analizarDemandaProductosYCategorias === 'function') ? analizarDemandaProductosYCategorias(todosReg) : { productosLista: [] };
+            const lineasProds = (analisisP.productosLista || []).slice(0, 100).map(p => `${p.nombre} [${p.categoria}]: ${p.cantidadTotal} u., $${fmtN(p.montoTotal)}, ${p.pedidosCount} fact`).join('\n');
+
+            // 4. Conductores y camiones
+            const condMap = {};
+            const camMap = {};
+            todosReg.forEach(r => {
+                const cn = String(r.conductor || 'Sin Asignar').trim();
+                const cm = String(r.camion || 'Sin Unidad').trim();
+                if (!condMap[cn]) condMap[cn] = { v: 0, f: 0 };
+                condMap[cn].v++;
+                condMap[cn].f += (Number(r.transporte) || 0);
+                if (!camMap[cm]) camMap[cm] = { v: 0, f: 0 };
+                camMap[cm].v++;
+                camMap[cm].f += (Number(r.transporte) || 0);
+            });
+            const lineasCond = Object.keys(condMap).map(k => `${k}: ${condMap[k].v} viajes, flete $${fmtN(condMap[k].f)}`).join(' | ');
+            const lineasCam = Object.keys(camMap).map(k => `${k}: ${camMap[k].v} viajes, flete $${fmtN(camMap[k].f)}`).join(' | ');
+
+            // 5. Envíos recientes + envíos que coincidan con palabras de la pregunta
+            const normP = normalizarTextoJarvis(pregunta);
+            const tokensP = normP.split(/[^a-z0-9]+/).filter(w => w.length >= 3);
+            const envMatch = todosReg.filter(r => {
+                const txt = normalizarTextoJarvis(`${r.factura || ''} ${r.cliente || ''} ${r.destino || ''} ${r.conductor || ''} ${r.camion || ''} ${r.descripcion || ''}`);
+                return tokensP.some(t => txt.includes(t));
+            }).slice(0, 60);
+            const envRec = todosReg.slice(-80).reverse();
+            const envUnicos = [];
+            const envSeen = new Set();
+            [...envMatch, ...envRec].forEach(r => {
+                const idK = String(r.id || r.factura || '') + '_' + String(r.fecha || '');
+                if (!envSeen.has(idK)) {
+                    envSeen.add(idK);
+                    envUnicos.push(r);
+                }
+            });
+            const lineasEnv = envUnicos.slice(0, 120).map(r => {
+                const mR = (typeof calcularMontoOficialConsolidadoRegistro === 'function') ? calcularMontoOficialConsolidadoRegistro(r) : (Number(r.monto) || 0);
+                return `${r.factura}|${r.fechaProgramada || r.fecha || '-'}|${r.cliente || '-'}|${r.origen || '-'}|Dest:${r.destino || '-'}|$${fmtN(mR)}|Flete:$${fmtN(r.transporte)}|${r.estado || 'Pendiente'}|${r.estadoFactura || '-'}|Cond:${r.conductor || '-'}(${r.camion || '-'})`;
+            }).join('\n');
+
+            return [
+                `FECHA_ACTUAL: ${hoyStr}`,
+                `SISTEMA: LogiFlow / Ferretería Ferrogar (Gestión de Transportes, Envíos, Facturas/CCF DTE JSON de Google Drive por Sucursal, CRM de Clientes con Retorno/Recompra, Expediente 360°, WhatsApp Seguimiento con Nota Automática, Multiviajes, Flete vs SERVICIO DE TRANS, Flota y Conductores).`,
+                `RESUMEN_GLOBAL: TotalEnvios=${todosReg.length} | TotalFacturado=$${fmtN(sumarMontoFacturadoUnico(todosReg))} | Hoy=${pHoy.length} env ($${fmtN(sumarMontoFacturadoUnico(pHoy))}) | EstaSemana=${pSem.length} env ($${fmtN(sumarMontoFacturadoUnico(pSem))}) | EsteMes=${pMes.length} env ($${fmtN(sumarMontoFacturadoUnico(pMes))}) | EsteAnio=${pAnio.length} env ($${fmtN(sumarMontoFacturadoUnico(pAnio))}) | Pendientes=${pendientes.length} | PorCobrar=${porCobrar.length} | SinJSON=${sinJson.length} | TotalClientes=${clientesIndice.length}`,
+                `SUCURSALES:\n${sucResumen}`,
+                `CONDUCTORES: ${lineasCond}`,
+                `CAMIONES: ${lineasCam}`,
+                `TOP_PRODUCTOS_JSON:\n${lineasProds}`,
+                `CLIENTES_COMPLETOS (${Math.min(650, cliOrd.length)} de ${cliOrd.length}):\n${lineasClientes}`,
+                `ENVIOS_RELEVANTES_Y_RECIENTES (${envUnicos.slice(0, 120).length}):\n${lineasEnv}`
+            ].join('\n\n');
+        }
+
+        function renderizarMarkdownJarvis(texto) {
+            let safe = escTxtDrive(String(texto || ''));
+            // Encabezados ### / ##
+            safe = safe.replace(/^###\s+(.+)$/gm, '<div class="font-extrabold text-cyan-300 text-xs mt-2 mb-1">$1</div>');
+            safe = safe.replace(/^##\s+(.+)$/gm, '<div class="font-extrabold text-cyan-200 text-sm mt-2 mb-1">$1</div>');
+            // Negritas e itálicas
+            safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white font-bold">$1</strong>');
+            safe = safe.replace(/\*([^*\n]+)\*/g, '<em class="text-cyan-200">$1</em>');
+            // Código inline
+            safe = safe.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-[11px]">$1</code>');
+            // Listas con viñetas
+            safe = safe.replace(/^[\-\*•]\s+(.+)$/gm, '<div class="pl-3 relative before:content-[\'•\'] before:absolute before:left-0 before:text-cyan-400">$1</div>');
+            // Saltos de línea
+            safe = safe.replace(/\n\n+/g, '<div class="h-1.5"></div>').replace(/\n/g, '<br>');
+            return `<div class="space-y-1 leading-relaxed text-slate-200 text-xs">${safe}</div>`;
+        }
+
+        async function consultarJarvisConGemini(pregunta) {
+            const apiKey = obtenerApiKeyJarvisGemini();
+            const modelo = obtenerModeloJarvisGemini();
+            if (!apiKey) return null;
+
+            const contextoSistema = construirContextoCompletoSistemaParaJarvis(pregunta);
+            const systemInstruction = `Eres JARVIS, el asistente de inteligencia artificial experto del sistema LogiFlow de Ferretería Ferrogar (El Salvador).
+REGLAS ESTRICTAS:
+1. Responde SIEMPRE en español, de forma clara, directa, ordenada y profesional.
+2. Usa ÚNICAMENTE los datos reales del sistema proporcionados en el contexto. NUNCA inventes clientes, montos, facturas ni fechas.
+3. Si el usuario pide nombres de clientes (ej. "quiénes compraron este mes", "quiénes regresaron y quiénes no", "clientes de láminas", "clientes de San Marcos", etc.), da TODOS los nombres encontrados con sus datos clave (monto, teléfono, sucursal, fechas/retorno), agrupados claramente.
+4. Si el usuario hace una pregunta de seguimiento ("¿cuáles de esos...?", "dame sus teléfonos", "¿cuánto suman?"), usa el historial de la conversación.
+5. Si el usuario pide recomendaciones comerciales, análisis, mensajes de WhatsApp o preguntas sobre cómo funciona el sistema LogiFlow, respóndelas con precisión y criterio comercial.
+6. Usa formato limpio con negritas (**texto**), viñetas y emojis sutiles para que sea muy fácil de leer.`;
+
+            const contents = [];
+            const ultimosTurnos = _jarvisHistorialLLM.slice(-10);
+            ultimosTurnos.forEach(t => {
+                contents.push({ role: t.role, parts: [{ text: t.text }] });
+            });
+            contents.push({
+                role: 'user',
+                parts: [{ text: `=== DATOS EN VIVO DEL SISTEMA ===\n${contextoSistema}\n\n=== PREGUNTA DEL USUARIO ===\n${pregunta}` }]
+            });
+
+            const esVertexExpressKey = apiKey.startsWith('AQ.');
+            const modelosAProbar = Array.from(new Set([modelo, 'gemini-2.5-flash', 'gemini-2.0-flash']));
+            const payload = {
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                contents,
+                generationConfig: { temperature: 0.25, maxOutputTokens: 4096 }
+            };
+
+            const endpointsAProbar = [];
+            modelosAProbar.forEach(m => {
+                if (esVertexExpressKey) {
+                    endpointsAProbar.push(`https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`);
+                    endpointsAProbar.push(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`);
+                } else {
+                    endpointsAProbar.push(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`);
+                    endpointsAProbar.push(`https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`);
+                }
+            });
+
+            let textoIA = '';
+            let ultimoError = '';
+            for (let i = 0; i < endpointsAProbar.length; i++) {
+                try {
+                    const resp = await fetch(endpointsAProbar[i], {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const json = await resp.json();
+                    if (resp.ok && !json.error) {
+                        const cand = json?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+                        if (cand.trim()) {
+                            textoIA = cand;
+                            break;
+                        }
+                    } else {
+                        ultimoError = json?.error?.message || `Error HTTP ${resp.status}`;
+                    }
+                } catch (errNet) {
+                    ultimoError = errNet.message || 'Error de red';
+                }
+            }
+            if (!textoIA.trim()) throw new Error(ultimoError || 'Gemini no devolvió respuesta.');
+
+            _jarvisHistorialLLM.push({ role: 'user', text: pregunta });
+            _jarvisHistorialLLM.push({ role: 'model', text: textoIA });
+            if (_jarvisHistorialLLM.length > 20) _jarvisHistorialLLM = _jarvisHistorialLLM.slice(-20);
+
+            return `
+                <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-800/80 mb-1">
+                    <span class="text-[10px] font-extrabold text-emerald-300 uppercase tracking-wider"><i class="fa-solid fa-bolt mr-1 text-amber-300"></i>JARVIS • Gemini IA</span>
+                </div>
+                ${renderizarMarkdownJarvis(textoIA)}
+            `;
+        }
+
         function limpiarChatAsistenteIA() {
             _historialChatIASistema = [];
+            _jarvisHistorialLLM = [];
             _jarvisMemoria = { clientes: [], titulo: '', filtros: {}, ts: 0 };
             _jarvisListasCache = {};
             const cont = document.getElementById('chatMensajesIASistema');
@@ -35729,7 +36225,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
         function agregarMensajeChatIA(rol, htmlContenido) {
             _historialChatIASistema.push({ rol, html: htmlContenido, ts: Date.now() });
             const cont = document.getElementById('chatMensajesIASistema');
-            if (!cont) return;
+            if (!cont) return null;
             const esUser = rol === 'user';
             const burbuja = document.createElement('div');
             burbuja.className = esUser ? 'flex justify-end' : 'flex justify-start';
@@ -35738,6 +36234,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 : `<div class="max-w-[96%] w-full sm:w-auto rounded-2xl rounded-tl-sm bg-slate-900/95 border border-slate-700/80 text-slate-200 px-3.5 py-3 text-xs shadow-md space-y-2 break-words">${htmlContenido}</div>`;
             cont.appendChild(burbuja);
             cont.scrollTop = cont.scrollHeight;
+            return burbuja;
         }
 
         function enviarPreguntaRapidaIA(texto) {
@@ -35746,7 +36243,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             enviarPreguntaAsistenteIA();
         }
 
-        function enviarPreguntaAsistenteIA(ev) {
+        async function enviarPreguntaAsistenteIA(ev) {
             if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
             const inp = document.getElementById('inputPreguntaIASistema');
             const pregunta = String(inp ? inp.value : '').trim();
@@ -35754,6 +36251,30 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             if (inp) inp.value = '';
 
             agregarMensajeChatIA('user', pregunta);
+
+            const apiKey = obtenerApiKeyJarvisGemini();
+            if (apiKey) {
+                const burbujaCargando = agregarMensajeChatIA('ia', `<div class="flex items-center gap-2 text-cyan-300 text-xs font-semibold"><i class="fa-solid fa-microchip fa-spin"></i><span>JARVIS está analizando todo el sistema...</span></div>`);
+                try {
+                    const respGemini = await consultarJarvisConGemini(pregunta);
+                    if (burbujaCargando) burbujaCargando.remove();
+                    agregarMensajeChatIA('ia', respGemini);
+                    return;
+                } catch (errGem) {
+                    if (burbujaCargando) burbujaCargando.remove();
+                    // Respaldo automático al motor local si falla la red o la API key
+                    let respLocal = '';
+                    try { respLocal = procesarPreguntaAsistenteIASistema(pregunta); } catch (e2) { respLocal = ''; }
+                    agregarMensajeChatIA('ia', `
+                        <div class="p-2 rounded-lg bg-amber-950/60 border border-amber-500/40 text-[11px] text-amber-200 mb-2">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i>No se pudo conectar con Gemini (${escTxtDrive(errGem.message)}). Respuesta con motor local:
+                        </div>
+                        ${respLocal || '<span class="text-slate-400">Verifica tu API Key en "Gemini IA Activo".</span>'}
+                    `);
+                    return;
+                }
+            }
+
             try {
                 const respHtml = procesarPreguntaAsistenteIASistema(pregunta);
                 agregarMensajeChatIA('ia', respHtml);
@@ -35964,7 +36485,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             // Detección libre para CUALQUIER producto en JSON (ej. "clientes que compraron cal", "quienes compraron yeso")
             const mLibre = normQ.match(/(?:compraron|compro|han comprado|llevan|llevo|piden|pidieron|productos?\s+de|clientes?\s+de)\s+([a-z0-9]{3,22})(?:\s+([a-z0-9]{3,18}))?/);
             if (mLibre) {
-                const stopProd = new Set(['hoy', 'ayer', 'esta', 'este', 'semana', 'mes', 'ano', 'mas', 'menos', 'mucho', 'poco', 'todos', 'todo', 'nada', 'algo', 'aqui', 'alla', 'san', 'santa', 'soyapango', 'ilopango', 'apopa', 'mejicanos', 'lourdes', 'comalapa', 'matriz', 'aguila', 'autopista', 'hierrogar', 'vinedo', 'marcos', 'tecla', 'salvador', 'miguel', 'ana', 'libertad', 'clientes', 'regresaron', 'volvieron', 'inactivos', 'activos', 'riesgo', 'notas', 'telefono', 'esos', 'ellos', 'que', 'con', 'sin', 'por', 'para', 'del', 'las', 'los']);
+                const stopProd = new Set(['hoy', 'ayer', 'esta', 'este', 'semana', 'mes', 'ano', 'mas', 'menos', 'mucho', 'poco', 'todos', 'todo', 'nada', 'algo', 'aqui', 'alla', 'san', 'santa', 'soyapango', 'ilopango', 'apopa', 'mejicanos', 'lourdes', 'comalapa', 'matriz', 'aguila', 'autopista', 'hierrogar', 'vinedo', 'marcos', 'tecla', 'salvador', 'miguel', 'ana', 'libertad', 'clientes', 'cliente', 'regresaron', 'regresado', 'volvieron', 'vuelto', 'inactivos', 'activos', 'riesgo', 'notas', 'telefono', 'esos', 'ellos', 'que', 'con', 'sin', 'por', 'para', 'del', 'las', 'los', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre', 'nombre', 'nombres', 'quienes', 'cuales', 'estan', 'tienen', 'fueron', 'sido', 'una', 'uno', 'ultimos', 'ultimas']);
                 const w1 = mLibre[1];
                 if (w1 && !stopProd.has(w1) && !/^\d+$/.test(w1)) {
                     const raiz1 = w1.length >= 5 ? w1.replace(/(es|s)$/, '') : w1;
@@ -36027,11 +36548,20 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
         }
 
         function detectarFiltrosCrmJarvis(normQ) {
+            const qSinNegacion = normQ.replace(/\bno\s+(?:han\s+)?(?:regres\w*|volvier\w*|volvio|vuelto)\b/g, ' ');
+            const tienePositivoRegreso = /\b(regres\w*|volvier\w*|volvio|vuelto|recompra\w*|recurrente\w*)\b/.test(qSinNegacion);
+            const tieneNegativoRegreso = /\b(no\s+(?:han\s+)?(?:regres\w*|volvier\w*|volvio|vuelto)|una\s+sola\s+compra|compra\s+unica|solo\s+una\s+vez)\b/.test(normQ);
+            const compararRegresoYNoRegreso = tienePositivoRegreso && tieneNegativoRegreso;
+            const tieneInactivos = /\b(inactiv\w*|sin\s+comprar|mas\s+de\s+30\s+dias)\b/.test(normQ);
+            const compararRegresoEInactivos = tienePositivoRegreso && tieneInactivos && /\b(y\s+cuales|y\s+quienes|vs|contra)\b/.test(normQ);
+
             const f = {
-                regresaron: /\b(regres\w*|volvier\w*|volvio|recompra\w*|recurrente\w*)\b/.test(normQ) && !/\b(no\s+regres\w*|no\s+han\s+regres\w*|no\s+volvier\w*)\b/.test(normQ),
-                noRegresaron: /\b(no\s+regres\w*|no\s+han\s+regres\w*|no\s+volvier\w*|una\s+sola\s+compra|compra\s+unica|solo\s+una\s+vez)\b/.test(normQ),
+                regresaron: tienePositivoRegreso && !compararRegresoYNoRegreso && !compararRegresoEInactivos,
+                noRegresaron: tieneNegativoRegreso && !compararRegresoYNoRegreso,
+                compararRegresoYNoRegreso,
+                compararRegresoEInactivos,
                 reactivados: /\breactivad\w*\b/.test(normQ),
-                inactivos: /\b(inactiv\w*|sin\s+comprar|mas\s+de\s+30\s+dias)\b/.test(normQ),
+                inactivos: tieneInactivos && !compararRegresoEInactivos,
                 enRiesgo: /\b(en\s+riesgo|riesgo)\b/.test(normQ),
                 recientes: /\b(reciente\w*|ultimos?\s+7\s+dias)\b/.test(normQ),
                 conNotas: /\b(con\s+nota\w*|notas?\s+comercial\w*)\b/.test(normQ),
@@ -36317,9 +36847,9 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 (crmFiltros.soloTelefonos)
             );
 
-            const pideClientesExplicito = /\b(clientes?|quienes?|cuales?|dame\s+todos|lista\s+de|buscame|muestrame|segmenta)\b/.test(normQ);
-            const tieneAlgunFiltroSegmento = Boolean(prodFiltro || zonaFiltro || crmFiltros.regresaron || crmFiltros.noRegresaron || crmFiltros.reactivados || crmFiltros.inactivos || crmFiltros.enRiesgo || crmFiltros.recientes || crmFiltros.conNotas || crmFiltros.conTelefono || crmFiltros.sinTelefono || crmFiltros.rango || crmFiltros.minMonto > 0 || crmFiltros.maxMonto > 0);
-            const esConsultaSoloVolumenProducto = prodFiltro && !pideClientesExplicito && !zonaFiltro && !crmFiltros.regresaron && !crmFiltros.inactivos && !crmFiltros.enRiesgo && /cuanto|vendio|vendieron|mas\s+vendido|ranking|demanda|utilidad|margen|costo/.test(normQ);
+            const pideClientesExplicito = /\b(clientes?|nombres?\s+de|quienes?|cuales?|dame\s+todos|lista\s+de|buscame|muestrame|segmenta)\b/.test(normQ);
+            const tieneAlgunFiltroSegmento = Boolean(prodFiltro || zonaFiltro || crmFiltros.regresaron || crmFiltros.noRegresaron || crmFiltros.compararRegresoYNoRegreso || crmFiltros.compararRegresoEInactivos || crmFiltros.reactivados || crmFiltros.inactivos || crmFiltros.enRiesgo || crmFiltros.recientes || crmFiltros.conNotas || crmFiltros.conTelefono || crmFiltros.sinTelefono || crmFiltros.rango || crmFiltros.minMonto > 0 || crmFiltros.maxMonto > 0 || (pideClientesExplicito && (periodo.clave !== 'todos' || Boolean(sucFiltro))));
+            const esConsultaSoloVolumenProducto = prodFiltro && !pideClientesExplicito && !zonaFiltro && !crmFiltros.regresaron && !crmFiltros.noRegresaron && !crmFiltros.compararRegresoYNoRegreso && !crmFiltros.inactivos && !crmFiltros.enRiesgo && /cuanto|vendio|vendieron|mas\s+vendido|ranking|demanda|utilidad|margen|costo/.test(normQ);
 
             if (esSeguimientoMemoria || (tieneAlgunFiltroSegmento && !esConsultaSoloVolumenProducto && !/pendiente|sin entregar|por cobrar|sin json|conductor|chofer|motorista|camion|flota/.test(normQ))) {
                 let pool = esSeguimientoMemoria ? [..._jarvisMemoria.clientes] : [...clientesIndice];
@@ -36333,7 +36863,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 }
 
                 // Filtro de período (si no es solo regreso, que tiene su propio filtro de período)
-                if (periodo.clave !== 'todos' && !crmFiltros.regresaron && !crmFiltros.reactivados) {
+                if (periodo.clave !== 'todos' && !crmFiltros.regresaron && !crmFiltros.reactivados && !crmFiltros.compararRegresoEInactivos) {
                     pool = pool.filter(c => (c.viajes || []).some(r => periodo.filtrar([r]).length > 0));
                     chips.push(`📅 ${periodo.etiqueta}`);
                 }
@@ -36358,6 +36888,100 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                         return { ...c, ubicacionMatch: dirMatch };
                     }).filter(Boolean);
                     chips.push(`📍 ${zonaFiltro.etiqueta}`);
+                }
+
+                // VISTA COMPARATIVA: REGRESARON vs NO HAN REGRESADO (en la misma pregunta)
+                if (crmFiltros.compararRegresoYNoRegreso) {
+                    const ordenados = [...pool].sort((a, b) => (b.totalCompras || 0) - (a.totalCompras || 0));
+                    const siReg = ordenados.filter(c => c.esClienteRegreso);
+                    const noReg = ordenados.filter(c => !c.esClienteRegreso);
+                    const totalMontoAll = ordenados.reduce((s, c) => s + (Number(c.totalCompras) || 0), 0);
+                    const pctRet = ordenados.length > 0 ? Math.round((siReg.length / ordenados.length) * 100) : 0;
+
+                    _jarvisMemoria = { clientes: ordenados, titulo: `Clientes (${periodo.etiqueta})`, filtros: { periodo: periodo.etiqueta }, ts: Date.now() };
+                    const idSi = ++_jarvisListaSeq;
+                    const idNo = ++_jarvisListaSeq;
+                    const renderFilaComp = (c, idx, esSi) => {
+                        const telClean = String(c.telefono || '').replace(/\D/g, '');
+                        const waUrl = telClean.length >= 7 ? `https://wa.me/${telClean.length === 8 ? '503' + telClean : telClean}` : '';
+                        return `
+                            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/80 last:border-0">
+                                <div class="min-w-0 flex-1">
+                                    <button type="button" onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" class="font-bold ${esSi ? 'text-indigo-300' : 'text-amber-300'} hover:underline text-left truncate block cursor-pointer">${idx + 1}. ${escTxtDrive(c.nombre)}</button>
+                                    <span class="text-[10px] text-slate-400 block truncate">${escTxtDrive(c.sucursalPrincipal)} • Últ: ${escTxtDrive(c.ultimaFechaStr)} • ${c.totalViajes} viajes${esSi ? ` • Volvió tras ${c.diasAntesDeRegresar || 1}d (${c.totalFechasCompra} días)` : ' • 1 sola fecha'}${c.telefono ? ' • 📞 ' + escTxtDrive(c.telefono) : ''}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="font-mono font-bold text-emerald-400 text-[11px]">${fmtUsd(c.totalCompras)}</span>
+                                    ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="px-1.5 py-0.5 rounded bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 text-[10px]"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    };
+
+                    _jarvisListasCache[idSi] = { clientes: siReg, titulo: `Regresaron_${periodo.etiqueta}`, filasHtmlCompleto: siReg.map((c, i) => renderFilaComp(c, i, true)).join('') };
+                    _jarvisListasCache[idNo] = { clientes: noReg, titulo: `No_Regresaron_${periodo.etiqueta}`, filasHtmlCompleto: noReg.map((c, i) => renderFilaComp(c, i, false)).join('') };
+
+                    return `
+                        <div class="font-extrabold text-cyan-300 text-xs sm:text-sm">🔄 Comparativa de Clientes: Regresaron vs No han Regresado (${periodo.etiqueta}${sucFiltro ? ' • ' + sucFiltro : ''})</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <div class="p-2 rounded-xl bg-slate-950 border border-cyan-500/30"><span class="text-[10px] text-slate-400 block">Total Clientes</span><strong class="text-base text-cyan-300">${ordenados.length}</strong></div>
+                            <div class="p-2 rounded-xl bg-slate-950 border border-indigo-500/40"><span class="text-[10px] text-indigo-300 block">🔄 SÍ Regresaron</span><strong class="text-base text-indigo-300">${siReg.length} <span class="text-[10px] font-normal">(${pctRet}%)</span></strong></div>
+                            <div class="p-2 rounded-xl bg-slate-950 border border-amber-500/40"><span class="text-[10px] text-amber-300 block">🆕 NO han Regresado</span><strong class="text-base text-amber-300">${noReg.length}</strong></div>
+                            <div class="p-2 rounded-xl bg-slate-950 border border-emerald-500/30"><span class="text-[10px] text-slate-400 block">Compra Total</span><strong class="text-sm text-emerald-400 font-mono">${fmtUsd(totalMontoAll)}</strong></div>
+                        </div>
+
+                        <div class="rounded-xl bg-slate-950/80 border border-indigo-500/35 p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-indigo-300 text-xs">🔄 SÍ Regresaron a Comprar (${siReg.length})</span>
+                                <div class="flex items-center gap-1">
+                                    ${siReg.length > 8 ? `<button type="button" id="jarvisBtnVerTodos_${idSi}" onclick="expandirListaJarvis(${idSi})" class="px-2 py-0.5 bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-400/40 rounded text-[10px] font-bold cursor-pointer">Ver todos (${siReg.length})</button>` : ''}
+                                    ${siReg.length > 0 ? `<button type="button" onclick="exportarListaJarvisExcel(${idSi})" class="px-2 py-0.5 bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/35 rounded text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-file-excel mr-1"></i>Excel</button>` : ''}
+                                </div>
+                            </div>
+                            <div id="jarvisListaCont_${idSi}" class="max-h-48 overflow-y-auto">${siReg.length > 0 ? siReg.slice(0, 8).map((c, i) => renderFilaComp(c, i, true)).join('') : '<p class="text-slate-400 text-[11px]">Ningún cliente recurrente en este período.</p>'}</div>
+                        </div>
+
+                        <div class="rounded-xl bg-slate-950/80 border border-amber-500/35 p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-amber-300 text-xs">🆕 NO han Regresado — 1 sola fecha (${noReg.length})</span>
+                                <div class="flex items-center gap-1">
+                                    ${noReg.length > 8 ? `<button type="button" id="jarvisBtnVerTodos_${idNo}" onclick="expandirListaJarvis(${idNo})" class="px-2 py-0.5 bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-400/40 rounded text-[10px] font-bold cursor-pointer">Ver todos (${noReg.length})</button>` : ''}
+                                    ${noReg.length > 0 ? `<button type="button" onclick="exportarListaJarvisExcel(${idNo})" class="px-2 py-0.5 bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/35 rounded text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-file-excel mr-1"></i>Excel</button>` : ''}
+                                </div>
+                            </div>
+                            <div id="jarvisListaCont_${idNo}" class="max-h-48 overflow-y-auto">${noReg.length > 0 ? noReg.slice(0, 8).map((c, i) => renderFilaComp(c, i, false)).join('') : '<p class="text-emerald-300 text-[11px]">¡Todos los clientes de este período ya han regresado!</p>'}</div>
+                        </div>
+                    `;
+                }
+
+                // VISTA COMPARATIVA: REGRESARON vs INACTIVOS (>30d)
+                if (crmFiltros.compararRegresoEInactivos) {
+                    const regLista = (periodo.clave !== 'todos' && typeof clienteRegresoEnPeriodo === 'function')
+                        ? pool.filter(c => clienteRegresoEnPeriodo(c, periodo.subRegreso || 'regresaron_semana'))
+                        : pool.filter(c => c.esClienteRegreso);
+                    const inactLista = pool.filter(c => c.totalViajes > 0 && c.diasSinComprar > 30).sort((a, b) => (b.totalCompras || 0) - (a.totalCompras || 0));
+                    regLista.sort((a, b) => (b.totalCompras || 0) - (a.totalCompras || 0));
+                    _jarvisMemoria = { clientes: regLista, titulo: `Regresaron (${periodo.etiqueta})`, filtros: {}, ts: Date.now() };
+                    const idR = ++_jarvisListaSeq;
+                    const idI = ++_jarvisListaSeq;
+                    const rf = (c, i, col) => `<div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0"><button type="button" onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" class="font-bold ${col} hover:underline text-left truncate cursor-pointer">${i + 1}. ${escTxtDrive(c.nombre)} <span class="text-[10px] text-slate-400 font-normal">(${c.ultimaFechaStr})</span></button><span class="font-mono font-bold text-emerald-400 shrink-0">${fmtUsd(c.totalCompras)}</span></div>`;
+                    _jarvisListasCache[idR] = { clientes: regLista, titulo: 'Regresaron', filasHtmlCompleto: regLista.map((c, i) => rf(c, i, 'text-indigo-300')).join('') };
+                    _jarvisListasCache[idI] = { clientes: inactLista, titulo: 'Inactivos_30d', filasHtmlCompleto: inactLista.map((c, i) => rf(c, i, 'text-rose-300')).join('') };
+                    return `
+                        <div class="font-extrabold text-cyan-300 text-xs sm:text-sm">📊 Resumen CRM: Regresaron (${periodo.etiqueta}) vs Inactivos (&gt;30d)</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="p-2 rounded-xl bg-slate-950 border border-indigo-500/40"><span class="text-[10px] text-indigo-300 block">🔄 Regresaron (${periodo.etiqueta})</span><strong class="text-base text-indigo-300">${regLista.length}</strong></div>
+                            <div class="p-2 rounded-xl bg-slate-950 border border-rose-500/40"><span class="text-[10px] text-rose-300 block">🚨 Inactivos (&gt;30 días)</span><strong class="text-base text-rose-400">${inactLista.length}</strong></div>
+                        </div>
+                        <div class="rounded-xl bg-slate-950/80 border border-indigo-500/30 p-2.5 space-y-1">
+                            <div class="flex items-center justify-between"><span class="font-bold text-indigo-300 text-xs">🔄 Regresaron (${regLista.length})</span>${regLista.length > 6 ? `<button type="button" id="jarvisBtnVerTodos_${idR}" onclick="expandirListaJarvis(${idR})" class="px-2 py-0.5 bg-indigo-600/25 text-indigo-200 rounded text-[10px] font-bold cursor-pointer">Ver todos</button>` : ''}</div>
+                            <div id="jarvisListaCont_${idR}" class="max-h-40 overflow-y-auto">${regLista.slice(0, 6).map((c, i) => rf(c, i, 'text-indigo-300')).join('') || '<span class="text-slate-400 text-[11px]">Sin registros.</span>'}</div>
+                        </div>
+                        <div class="rounded-xl bg-slate-950/80 border border-rose-500/30 p-2.5 space-y-1">
+                            <div class="flex items-center justify-between"><span class="font-bold text-rose-300 text-xs">🚨 Inactivos &gt;30d (${inactLista.length})</span>${inactLista.length > 6 ? `<button type="button" id="jarvisBtnVerTodos_${idI}" onclick="expandirListaJarvis(${idI})" class="px-2 py-0.5 bg-rose-600/25 text-rose-200 rounded text-[10px] font-bold cursor-pointer">Ver todos</button>` : ''}</div>
+                            <div id="jarvisListaCont_${idI}" class="max-h-40 overflow-y-auto">${inactLista.slice(0, 6).map((c, i) => rf(c, i, 'text-rose-300')).join('') || '<span class="text-slate-400 text-[11px]">Sin inactivos.</span>'}</div>
+                        </div>
+                    `;
                 }
 
                 // Filtros CRM / Retorno
@@ -36674,11 +37298,40 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="btnConfigJarvisGemini" onclick="togglePanelConfigJarvisGemini()" class="px-2.5 py-1.5 bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 rounded-xl text-[11px] font-bold cursor-pointer transition-colors flex items-center gap-1.5" title="Conectar IA Real (Google Gemini) para responder cualquier pregunta libre sobre todo el sistema">
+                        <i class="fa-solid fa-brain"></i> <span id="lblConfigJarvisGemini">Activar IA Total</span>
+                    </button>
                     <button type="button" onclick="limpiarChatAsistenteIA()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-[11px] font-bold cursor-pointer transition-colors" title="Nueva conversación y reiniciar memoria">
                         <i class="fa-solid fa-rotate-right mr-1"></i>Nuevo
                     </button>
                     <button type="button" onclick="cerrarModalAsistenteIASistema()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors">
                         <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel Configuración de Gemini IA Real (Opcional / Gratis en Google AI Studio) -->
+            <div id="panelConfigJarvisGemini" class="hidden px-4 py-3 bg-slate-900/95 border-b border-cyan-500/35 space-y-2 shrink-0">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt text-amber-300"></i> Conectar Motor de IA Real (Google Gemini)
+                    </div>
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] text-amber-300 hover:underline font-semibold">
+                        <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Obtener API Key gratis en Google AI Studio
+                    </a>
+                </div>
+                <p class="text-[11px] text-slate-400">Al conectar tu API Key de Gemini, <strong>JARVIS</strong> analiza en tiempo real <strong>todo el sistema</strong> (ventas, todos los clientes, retorno, zonas, productos JSON, facturas, flota y funcionamiento) y responde <strong>cualquier pregunta sin importar cómo la formules</strong>.</p>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <input type="password" id="inputJarvisGeminiKey" autocomplete="off" placeholder="Pega aquí tu Gemini API Key (AIza...)" class="flex-1 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none">
+                    <select id="selectJarvisGeminiModel" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none">
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Recomendado)</option>
+                        <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                    </select>
+                    <button type="button" onclick="guardarConfigJarvisGemini()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold cursor-pointer transition-colors shrink-0">
+                        <i class="fa-solid fa-check mr-1"></i>Guardar
+                    </button>
+                    <button type="button" onclick="eliminarConfigJarvisGemini()" class="px-2.5 py-2 bg-slate-800 hover:bg-rose-600/30 text-slate-300 hover:text-rose-200 rounded-xl text-xs font-bold cursor-pointer transition-colors shrink-0" title="Desactivar Gemini y usar solo motor local">
+                        <i class="fa-solid fa-trash-can"></i>
                     </button>
                 </div>
             </div>
