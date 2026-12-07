@@ -2474,34 +2474,58 @@
                     </div>
 
                     <!-- ================= SUB-VISTA 3: LISTA DE SEGUIMIENTO Y FIDELIZACIÓN (CRM) ================= -->
-                    <div id="subViewClientesSeguimiento" class="hidden bg-darkCard border border-slate-700/60 rounded-2xl p-6 space-y-6 shadow-xl">
-                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-                            <div>
-                                <h3 class="font-bold text-base flex items-center gap-2 text-amber-400">
-                                    <i class="fa-solid fa-user-tag"></i> Lista de Seguimiento Comercial & Fidelización (CRM)
-                                </h3>
-                                <p class="text-xs text-slate-400 mt-1">Contacte a sus clientes, ofrézcales materiales según lo que suelen llevar y recupere clientes inactivos con mensajes inteligentes por WhatsApp.</p>
+                    <div id="subViewClientesSeguimiento" class="hidden bg-darkCard border border-slate-700/60 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+                        <div class="space-y-3 border-b border-slate-800 pb-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-base flex items-center gap-2 text-amber-400">
+                                        <i class="fa-solid fa-user-tag"></i> Lista de Seguimiento Comercial & Fidelización (CRM)
+                                    </h3>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Contacte clientes, mida quiénes regresaron a comprar y gestione notas comerciales sin salir de pantalla.</p>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                                    <button type="button" onclick="abrirModalAsistenteIASistema('¿Qué clientes regresaron a comprar esta semana y cuáles están inactivos?')" class="px-3 py-1.5 bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white rounded-xl text-xs transition-all flex items-center gap-1.5 font-bold cursor-pointer shadow-md">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Consultar IA</span>
+                                    </button>
+                                    <button onclick="exportarSeguimientoExcel()" title="Descargar lista de seguimiento en Excel" class="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs transition-all flex items-center gap-1.5 font-bold cursor-pointer">
+                                        <i class="fa-solid fa-file-excel"></i> <span>Excel</span>
+                                    </button>
+                                    <button onclick="exportarSeguimientoPDF()" title="Descargar lista de seguimiento en PDF" class="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 rounded-xl text-xs transition-all flex items-center gap-1.5 font-bold cursor-pointer">
+                                        <i class="fa-solid fa-file-pdf"></i> <span>PDF</span>
+                                    </button>
+                                </div>
                             </div>
-                            
-                            <div class="flex flex-wrap items-center gap-2">
-                                <div class="relative w-full sm:w-48">
-                                    <input type="text" id="seguimientoSearchInput" oninput="renderSeguimientoClientes()" placeholder="Buscar cliente..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
+
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                                <div class="relative">
+                                    <input type="text" id="seguimientoSearchInput" oninput="renderSeguimientoClientes()" placeholder="Buscar cliente..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
                                     <span class="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-500"><i class="fa-solid fa-magnifying-glass text-xs"></i></span>
                                 </div>
-                                <select id="seguimientoFiltroSegmento" onchange="renderSeguimientoClientes()" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-medium">
+                                <select id="seguimientoFiltroSegmento" onchange="renderSeguimientoClientes()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-medium">
                                     <option value="todos">Todos los Clientes</option>
-                                    <option value="activos_semana">✅ Activos esta semana (≤7 días)</option>
-                                    <option value="activos_2_semanas">⏱️ Activos hace 2 semanas (8 a 14 días)</option>
-                                    <option value="activos_14">📅 Activos últimas 2 semanas (≤14 días)</option>
-                                    <option value="inactivos_15">⚠️ En riesgo (15 a 30 días sin comprar)</option>
-                                    <option value="inactivos_30">🚨 Inactivos por reactivar (&gt;30 días)</option>
-                                    <option value="vip">⭐ Clientes VIP / Excelentes (3★)</option>
-                                    <option value="sin_compras">🆕 Prospectos sin compras aún</option>
-                                    <option value="cerrado">💼 Ventas cerradas</option>
-                                    <option value="cotizacion">📋 Cotizaciones en curso</option>
-                                    <option value="con_notas">💬 Con Notas Comerciales / Contactados</option>
+                                    <optgroup label="🔄 Regresaron a Comprar">
+                                        <option value="regresaron_hoy">🔄 Regresaron Hoy (Por Día)</option>
+                                        <option value="regresaron_semana">🔄 Regresaron Esta Semana (≤7d)</option>
+                                        <option value="regresaron_2_semanas">🔄 Regresaron Hace 2 Semanas (8-14d)</option>
+                                        <option value="regresaron_3_semanas">🔄 Regresaron Hace 3 Semanas (15-21d)</option>
+                                        <option value="regresaron_mes">🔄 Regresaron Este Mes</option>
+                                        <option value="regresaron_anio">🔄 Regresaron Este Año</option>
+                                        <option value="regresaron_todos">🔄 Todos los que Regresaron (Histórico)</option>
+                                    </optgroup>
+                                    <optgroup label="📊 Actividad y Seguimiento">
+                                        <option value="activos_semana">✅ Activos esta semana (≤7 días)</option>
+                                        <option value="activos_2_semanas">⏱️ Activos hace 2 semanas (8 a 14 días)</option>
+                                        <option value="activos_14">📅 Activos últimas 2 semanas (≤14 días)</option>
+                                        <option value="inactivos_15">⚠️ En riesgo (15 a 30 días sin comprar)</option>
+                                        <option value="inactivos_30">🚨 Inactivos por reactivar (&gt;30 días)</option>
+                                        <option value="vip">⭐ Clientes VIP / Excelentes (3★)</option>
+                                        <option value="sin_compras">🆕 Prospectos sin compras aún</option>
+                                        <option value="cerrado">💼 Ventas cerradas</option>
+                                        <option value="cotizacion">📋 Cotizaciones en curso</option>
+                                        <option value="con_notas">💬 Con Notas Comerciales / Contactados</option>
+                                    </optgroup>
                                 </select>
-                                <select id="seguimientoFiltroMaterial" onchange="renderSeguimientoClientes()" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-medium">
+                                <select id="seguimientoFiltroMaterial" onchange="renderSeguimientoClientes()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-medium">
                                     <option value="todos">Todos los Materiales</option>
                                     <option value="Cemento y Concreto">🏗️ Cemento y Concreto</option>
                                     <option value="Pétreos">🏔️ Pétreos (Arena, Grava, Piedrín, Polvillo)</option>
@@ -2522,7 +2546,7 @@
                                     <option value="Seguridad Industrial y EPP">🦺 Seguridad Industrial y EPP</option>
                                     <option value="Jardinería, Cercos y Agro">🌿 Jardinería, Cercos y Agro</option>
                                 </select>
-                                <select id="seguimientoFiltroSucursal" onchange="renderSeguimientoClientes()" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-medium">
+                                <select id="seguimientoFiltroSucursal" onchange="renderSeguimientoClientes()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-medium">
                                     <option value="todos">Todas las Sucursales</option>
                                     <option value="FG MATRIZ">FG MATRIZ</option>
                                     <option value="FG HIERROGAR">FG HIERROGAR</option>
@@ -2532,7 +2556,7 @@
                                     <option value="CONSTRUGAR AUTOPISTA">CONSTRUGAR AUTOPISTA</option>
                                     <option value="Local L6">Local L6</option>
                                 </select>
-                                <select id="seguimientoFiltroEstado" onchange="renderSeguimientoClientes()" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-medium">
+                                <select id="seguimientoFiltroEstado" onchange="renderSeguimientoClientes()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-medium">
                                     <option value="todos">Todos los Estados</option>
                                     <option value="pendiente">🟡 Pendientes de contactar</option>
                                     <option value="llamar_hoy">📞 Llamar hoy</option>
@@ -2541,18 +2565,12 @@
                                     <option value="cerrado">✅ Ventas cerradas</option>
                                     <option value="pausa">⏸️ No necesita material por ahora</option>
                                 </select>
-                                <select id="seguimientoSortSelect" onchange="renderSeguimientoClientes()" title="Ordenar lista de seguimiento" class="bg-slate-900 border border-cyan-500/40 rounded-xl px-2.5 py-2 text-xs text-cyan-200 focus:outline-none focus:border-cyan-400 font-semibold cursor-pointer">
-                                    <option value="monto_desc">💰 Orden: Mayor Compra ($)</option>
-                                    <option value="fecha_desc">📅 Fecha: Mayor a Menor (Más reciente)</option>
-                                    <option value="fecha_asc">📅 Fecha: Menor a Mayor (Más antigua)</option>
+                                <select id="seguimientoSortSelect" onchange="renderSeguimientoClientes()" title="Ordenar lista de seguimiento" class="w-full bg-slate-900 border border-cyan-500/40 rounded-xl px-2.5 py-2 text-xs text-cyan-200 focus:outline-none focus:border-cyan-400 font-semibold cursor-pointer">
+                                    <option value="monto_desc">💰 Mayor Compra ($)</option>
+                                    <option value="fecha_desc">📅 Fecha: Más reciente</option>
+                                    <option value="fecha_asc">📅 Fecha: Más antigua</option>
                                     <option value="inactividad_desc">🚨 Más Días Sin Comprar</option>
                                 </select>
-                                <button onclick="exportarSeguimientoExcel()" title="Descargar lista de seguimiento en Excel" class="px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs transition-all flex items-center gap-1.5 font-bold cursor-pointer">
-                                    <i class="fa-solid fa-file-excel"></i> <span>Excel</span>
-                                </button>
-                                <button onclick="exportarSeguimientoPDF()" title="Descargar lista de seguimiento en PDF" class="px-3 py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 rounded-xl text-xs transition-all flex items-center gap-1.5 font-bold cursor-pointer">
-                                    <i class="fa-solid fa-file-pdf"></i> <span>PDF</span>
-                                </button>
                             </div>
                         </div>
 
@@ -2649,6 +2667,79 @@
                             </div>
                         </div>
 
+                        <!-- 6 KPIS INTERACTIVOS: CLIENTES QUE REGRESARON A COMPRAR (POR DÍA, SEMANAS, MES, AÑO) -->
+                        <div class="bg-slate-900/50 border border-indigo-500/30 rounded-2xl p-3 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 flex items-center justify-center text-xs"><i class="fa-solid fa-arrows-rotate"></i></span>
+                                    <span class="text-xs font-extrabold text-indigo-200 uppercase tracking-wider">Clientes que Regresaron a Comprar (Recompra / Reactivación)</span>
+                                </div>
+                                <span class="text-[10px] text-slate-400">Toque cualquier período para ver el detalle completo y cambiar de filtro</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                                <div id="cardKpiCrm_regresaron_hoy" onclick="tocarKpiSeguimientoCRM('regresaron_hoy')" title="Clientes que ya habían comprado antes y regresaron HOY" class="bg-slate-950/80 border border-emerald-500/30 hover:border-emerald-400 hover:bg-emerald-950/25 rounded-xl p-2.5 cursor-pointer group transition-all shadow-xs flex flex-col justify-between">
+                                    <div class="flex items-center justify-between text-emerald-400">
+                                        <span class="text-[10px] uppercase font-bold tracking-wider">Por Día (Hoy)</span>
+                                        <span class="text-[9px] bg-emerald-500/20 text-emerald-300 font-bold px-1.5 py-0.2 rounded">Hoy</span>
+                                    </div>
+                                    <h4 id="seguimientoKpiRegresaronHoy" class="text-xl font-black text-emerald-300 mt-1">0</h4>
+                                    <div class="mt-1.5 pt-1 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 group-hover:text-emerald-300">
+                                        <span>Ver detalle</span><i class="fa-solid fa-arrow-right text-[8px]"></i>
+                                    </div>
+                                </div>
+                                <div id="cardKpiCrm_regresaron_semana" onclick="tocarKpiSeguimientoCRM('regresaron_semana')" title="Clientes que regresaron a comprar esta semana (≤7 días)" class="bg-slate-950/80 border border-teal-500/30 hover:border-teal-400 hover:bg-teal-950/25 rounded-xl p-2.5 cursor-pointer group transition-all shadow-xs flex flex-col justify-between">
+                                    <div class="flex items-center justify-between text-teal-400">
+                                        <span class="text-[10px] uppercase font-bold tracking-wider">Esta Semana</span>
+                                        <span class="text-[9px] bg-teal-500/20 text-teal-300 font-bold px-1.5 py-0.2 rounded">≤7d</span>
+                                    </div>
+                                    <h4 id="seguimientoKpiRegresaronSemana" class="text-xl font-black text-teal-300 mt-1">0</h4>
+                                    <div class="mt-1.5 pt-1 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 group-hover:text-teal-300">
+                                        <span>Ver detalle</span><i class="fa-solid fa-arrow-right text-[8px]"></i>
+                                    </div>
+                                </div>
+                                <div id="cardKpiCrm_regresaron_2_semanas" onclick="tocarKpiSeguimientoCRM('regresaron_2_semanas')" title="Clientes que regresaron a comprar hace 2 semanas (8 a 14 días)" class="bg-slate-950/80 border border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-950/25 rounded-xl p-2.5 cursor-pointer group transition-all shadow-xs flex flex-col justify-between">
+                                    <div class="flex items-center justify-between text-cyan-400">
+                                        <span class="text-[10px] uppercase font-bold tracking-wider">Hace 2 Sem.</span>
+                                        <span class="text-[9px] bg-cyan-500/20 text-cyan-300 font-bold px-1.5 py-0.2 rounded">8-14d</span>
+                                    </div>
+                                    <h4 id="seguimientoKpiRegresaron2Sem" class="text-xl font-black text-cyan-300 mt-1">0</h4>
+                                    <div class="mt-1.5 pt-1 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 group-hover:text-cyan-300">
+                                        <span>Ver detalle</span><i class="fa-solid fa-arrow-right text-[8px]"></i>
+                                    </div>
+                                </div>
+                                <div id="cardKpiCrm_regresaron_3_semanas" onclick="tocarKpiSeguimientoCRM('regresaron_3_semanas')" title="Clientes que regresaron a comprar hace 3 semanas (15 a 21 días)" class="bg-slate-950/80 border border-sky-500/30 hover:border-sky-400 hover:bg-sky-950/25 rounded-xl p-2.5 cursor-pointer group transition-all shadow-xs flex flex-col justify-between">
+                                    <div class="flex items-center justify-between text-sky-400">
+                                        <span class="text-[10px] uppercase font-bold tracking-wider">Hace 3 Sem.</span>
+                                        <span class="text-[9px] bg-sky-500/20 text-sky-300 font-bold px-1.5 py-0.2 rounded">15-21d</span>
+                                    </div>
+                                    <h4 id="seguimientoKpiRegresaron3Sem" class="text-xl font-black text-sky-300 mt-1">0</h4>
+                                    <div class="mt-1.5 pt-1 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 group-hover:text-sky-300">
+                                        <span>Ver detalle</span><i class="fa-solid fa-arrow-right text-[8px]"></i>
+                                    </div>
+                                </div>
+                                <div id="cardKpiCrm_regresaron_mes" onclick="tocarKpiSeguimientoCRM('regresaron_mes')" title="Clientes que regresaron a comprar este mes" class="bg-slate-950/80 border border-indigo-500/30 hover:border-indigo-400 hover:bg-indigo-950/25 rounded-xl p-2.5 cursor-pointer group transition-all shadow-xs flex flex-col justify-between">
+                                    <div class="flex items-center justify-between text-indigo-300">
+                                        <span class="text-[10px] uppercase font-bold tracking-wider">Este Mes</span>
+                                        <span class="text-[9px] bg-indigo-500/20 text-indigo-200 font-bold px-1.5 py-0.2 rounded">Mes</span>
+                                    </div>
+                                    <h4 id="seguimientoKpiRegresaronMes" class="text-xl font-black text-indigo-300 mt-1">0</h4>
+                                    <div class="mt-1.5 pt-1 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 group-hover:text-indigo-200">
+                                        <span>Ver detalle</span><i class="fa-solid fa-arrow-right text-[8px]"></i>
+                                    </div>
+                                </div>
+                                <div id="cardKpiCrm_regresaron_anio" onclick="tocarKpiSeguimientoCRM('regresaron_anio')" title="Clientes que regresaron a comprar este año" class="bg-slate-950/80 border border-purple-500/30 hover:border-purple-400 hover:bg-purple-950/25 rounded-xl p-2.5 cursor-pointer group transition-all shadow-xs flex flex-col justify-between">
+                                    <div class="flex items-center justify-between text-purple-300">
+                                        <span class="text-[10px] uppercase font-bold tracking-wider">Este Año</span>
+                                        <span class="text-[9px] bg-purple-500/20 text-purple-200 font-bold px-1.5 py-0.2 rounded">Año</span>
+                                    </div>
+                                    <h4 id="seguimientoKpiRegresaronAnio" class="text-xl font-black text-purple-300 mt-1">0</h4>
+                                    <div class="mt-1.5 pt-1 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-400 group-hover:text-purple-200">
+                                        <span>Ver detalle</span><i class="fa-solid fa-arrow-right text-[8px]"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- BANNER DINÁMICO DE FILTRADO ACTIVO POR KPI -->
                         <div id="seguimientoBannerFiltroActivo" class="hidden p-3 bg-slate-900/90 border border-amber-500/40 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-md">
                             <div class="flex items-center gap-2.5">
@@ -2671,19 +2762,17 @@
                             </div>
                         </div>
 
-                        <!-- TABLA DINÁMICA DE SEGUIMIENTO Y PROSPECCIÓN -->
-                        <div class="overflow-x-auto pt-2">
-                            <table class="w-full text-left text-xs">
-                                <thead class="bg-slate-900/80 text-slate-300 uppercase tracking-wider border-b border-slate-800 text-[11px]">
+                        <!-- TABLA DINÁMICA DE SEGUIMIENTO Y PROSPECCIÓN (AJUSTADA 100% A PANTALLA SIN DESBORDAMIENTO) -->
+                        <div class="overflow-x-auto lg:overflow-x-hidden pt-1">
+                            <table class="w-full table-fixed text-left text-xs">
+                                <thead class="bg-slate-900/80 text-slate-300 uppercase tracking-wider border-b border-slate-800 text-[10px]">
                                     <tr>
-                                        <th class="py-3 px-3 rounded-l-xl w-10 text-center text-slate-500">#</th>
-                                        <th class="py-3 px-3 font-bold text-slate-200">Cliente & Teléfono</th>
-                                        <th class="py-3 px-3 font-bold text-amber-400 text-center">Rango / Sucursal</th>
-                                        <th class="py-3 px-3 font-bold text-cyan-400">Lo que Suele Llevar (Materiales)</th>
-                                        <th class="py-3 px-3 font-bold text-slate-300">Última Compra & Tiempo</th>
-                                        <th class="py-3 px-3 font-bold text-slate-200">Estado de Seguimiento</th>
-                                        <th class="py-3 px-3 font-bold text-slate-200">Notas Comerciales</th>
-                                        <th class="py-3 px-3 rounded-r-xl text-right">Contactar</th>
+                                        <th class="py-2.5 px-2.5 rounded-l-xl w-[26%] font-bold text-slate-200">Cliente, Teléfono & Sucursal</th>
+                                        <th class="py-2.5 px-2 w-[20%] font-bold text-cyan-400">Materiales Habituales</th>
+                                        <th class="py-2.5 px-2 w-[16%] font-bold text-slate-300">Última Compra</th>
+                                        <th class="py-2.5 px-2 w-[14%] font-bold text-slate-200">Seguimiento</th>
+                                        <th class="py-2.5 px-2 w-[14%] font-bold text-amber-300">Notas CRM</th>
+                                        <th class="py-2.5 px-2 rounded-r-xl w-[10%] text-right">Acción</th>
                                     </tr>
                                 </thead>
                                 <tbody id="seguimientoTableBody" class="divide-y divide-slate-800/60"></tbody>
@@ -4418,6 +4507,39 @@
                     </button>
                     <button type="button" onclick="confirmarSugerenciaClienteDriveYFinalizar(false)" class="px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-bold cursor-pointer transition-all shadow-lg flex items-center gap-1.5">
                         <i class="fa-solid fa-check"></i> <span>Confirmar y Vincular</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL: SELECCIONAR SUCURSAL PARA BUSCAR EN GOOGLE DRIVE ================= -->
+        <div id="modalSeleccionarSucursalDrive" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[135] hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+            <div class="bg-darkCard border border-amber-500/50 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative space-y-4">
+                <div class="flex items-start justify-between border-b border-slate-800 pb-3 gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 text-slate-950 flex items-center justify-center text-lg shadow-lg shrink-0">
+                            <i class="fa-brands fa-google-drive"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-white">¿En qué Sucursal buscar en Drive?</h3>
+                            <p class="text-[11px] text-slate-400">Documento: <span id="selSucDriveNumeroBadge" class="font-mono font-bold text-amber-300">#---</span> • Busca solo en las carpetas de esa sucursal</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="cerrarModalSeleccionarSucursalDrive()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors shrink-0">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <div id="gridSucursalesDrivePicker" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <!-- Generado dinámicamente con las 6 sucursales y sugerencia resaltada -->
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                    <button type="button" onclick="elegirSucursalBusquedaDrive('')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-[11px] font-semibold cursor-pointer transition-colors inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-globe text-slate-400"></i> <span>Buscar en todas (12 carpetas)</span>
+                    </button>
+                    <button type="button" onclick="cerrarModalSeleccionarSucursalDrive()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold cursor-pointer transition-colors">
+                        Cancelar
                     </button>
                 </div>
             </div>
@@ -11427,12 +11549,90 @@
          * Consulta rápida a Google Drive por Número + Fecha de Emisión con caché local (0 ms en repetidas)
          * y deduplicación de peticiones simultáneas. Nunca cachea resultados negativos (no encontrados).
          */
-        async function consultarDriveFacturaRapido(numero, tipoEsperado = '', fechaEmision = '', forzarSinCache = false) {
+        const SUCURSALES_DRIVE_CONFIG = [
+            { nombre: 'FG MATRIZ', carpetas: 3, icono: 'fa-building' },
+            { nombre: 'FG HIERROGAR', carpetas: 2, icono: 'fa-warehouse' },
+            { nombre: 'FG COMALAPA', carpetas: 2, icono: 'fa-store' },
+            { nombre: 'CONSTRUGAR AGUILA', carpetas: 2, icono: 'fa-hard-hat' },
+            { nombre: 'CONSTRUGAR AUTOPISTA', carpetas: 2, icono: 'fa-road' },
+            { nombre: 'FG VIÑEDO', carpetas: 1, icono: 'fa-shop' }
+        ];
+
+        let _cbSeleccionSucursalDrive = null;
+        window._ultimaSucursalBuscadaDrive = '';
+
+        function normalizarNombreSucursalDriveCliente(suc) {
+            const raw = String(suc || '').trim();
+            if (!raw) return '';
+            const norm = raw.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            if (norm.includes('MATRIZ')) return 'FG MATRIZ';
+            if (norm.includes('HIERROGAR')) return 'FG HIERROGAR';
+            if (norm.includes('COMALAPA')) return 'FG COMALAPA';
+            if (norm.includes('AGUILA')) return 'CONSTRUGAR AGUILA';
+            if (norm.includes('AUTOPISTA')) return 'CONSTRUGAR AUTOPISTA';
+            if (norm.includes('VINEDO')) return 'FG VIÑEDO';
+            return '';
+        }
+
+        function solicitarSucursalParaBusquedaDrive(numeroLabel, sucursalSugerida, callbackEjecutar) {
+            const modal = document.getElementById('modalSeleccionarSucursalDrive');
+            const grid = document.getElementById('gridSucursalesDrivePicker');
+            const badgeNum = document.getElementById('selSucDriveNumeroBadge');
+            if (!modal || !grid) {
+                callbackEjecutar(normalizarNombreSucursalDriveCliente(sucursalSugerida));
+                return;
+            }
+
+            _cbSeleccionSucursalDrive = callbackEjecutar;
+            if (badgeNum) badgeNum.textContent = numeroLabel ? `#${numeroLabel}` : '#Documento';
+
+            const sugNorm = normalizarNombreSucursalDriveCliente(sucursalSugerida);
+            grid.innerHTML = SUCURSALES_DRIVE_CONFIG.map(s => {
+                const esSug = Boolean(sugNorm && s.nombre === sugNorm);
+                const nomEsc = s.nombre.replace(/'/g, "\\'");
+                return `
+                    <button type="button" onclick="elegirSucursalBusquedaDrive('${nomEsc}')" class="text-left p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-2.5 group ${esSug ? 'bg-amber-500/20 hover:bg-amber-500/30 border-amber-400 ring-2 ring-amber-400/30 shadow-md' : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 hover:border-amber-400/60'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-9 h-9 rounded-xl ${esSug ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-amber-400 group-hover:bg-amber-500/20'} flex items-center justify-center text-sm shrink-0 transition-colors">
+                                <i class="fa-solid ${s.icono}"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-extrabold text-white truncate">${escTxtDrive(s.nombre)}</div>
+                                <div class="text-[10px] ${esSug ? 'text-amber-200 font-bold' : 'text-slate-400'}">${esSug ? '★ Sucursal del envío • ' : ''}${s.carpetas} carpeta${s.carpetas !== 1 ? 's' : ''}</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs ${esSug ? 'text-amber-300' : 'text-slate-500 group-hover:text-amber-300'} shrink-0"></i>
+                    </button>
+                `;
+            }).join('');
+
+            elevarModalAlFrente(modal);
+            modal.classList.remove('hidden');
+        }
+
+        function cerrarModalSeleccionarSucursalDrive() {
+            const modal = document.getElementById('modalSeleccionarSucursalDrive');
+            if (modal) modal.classList.add('hidden');
+            _cbSeleccionSucursalDrive = null;
+        }
+
+        function elegirSucursalBusquedaDrive(sucursalNombre) {
+            const cb = _cbSeleccionSucursalDrive;
+            cerrarModalSeleccionarSucursalDrive();
+            const sucNorm = normalizarNombreSucursalDriveCliente(sucursalNombre);
+            window._ultimaSucursalBuscadaDrive = sucNorm;
+            if (typeof cb === 'function') {
+                cb(sucNorm);
+            }
+        }
+
+        async function consultarDriveFacturaRapido(numero, tipoEsperado = '', fechaEmision = '', forzarSinCache = false, sucursalBuscada = '') {
             const numLimpioBusq = (typeof limpiarSufijoViajeFactura === 'function' ? limpiarSufijoViajeFactura(numero) : String(numero || '').trim()) || String(numero || '').trim();
             const numDig = (typeof extraerNumeroLimpioFactura === 'function') ? extraerNumeroLimpioFactura(numLimpioBusq) : numLimpioBusq.replace(/\D/g, '');
             const tipoNorm = String(tipoEsperado || '').trim().toUpperCase();
             const fechaNorm = normalizarFechaIsoCliente(fechaEmision);
-            const cacheKey = `${tipoNorm || 'ALL'}_${numDig || numLimpioBusq.toLowerCase()}_${fechaNorm || 'ANY'}`;
+            const sucNorm = normalizarNombreSucursalDriveCliente(sucursalBuscada);
+            const cacheKey = `${sucNorm || 'ALL'}_${tipoNorm || 'ALL'}_${numDig || numLimpioBusq.toLowerCase()}_${fechaNorm || 'ANY'}`;
 
             if (!forzarSinCache && _cacheDriveBusquedaLocal.has(cacheKey)) {
                 const entry = _cacheDriveBusquedaLocal.get(cacheKey);
@@ -11448,6 +11648,7 @@
 
             let url = `${scriptEndpoint}?action=searchDriveInvoice&numero=${encodeURIComponent(numLimpioBusq)}&tipo=${encodeURIComponent(tipoNorm)}`;
             if (fechaNorm) url += `&fecha=${encodeURIComponent(fechaNorm)}`;
+            if (sucNorm) url += `&sucursal=${encodeURIComponent(sucNorm)}`;
             if (forzarSinCache) url += '&nocache=1';
 
             const prom = (async () => {
@@ -11558,7 +11759,7 @@
             return docs;
         }
 
-        async function buscarDocumentoEnGoogleDrive(optNumero, forzarSinCache = false, sinFecha = false) {
+        async function buscarDocumentoEnGoogleDrive(optNumero, forzarSinCache = false, sinFecha = false, sucursalElegida = null) {
             const inpFactura = document.getElementById('manInputFactura');
             let num = (optNumero || (inpFactura ? inpFactura.value : '') || '').trim();
             if (!num) {
@@ -11567,8 +11768,26 @@
                 return;
             }
 
+            if (!scriptEndpoint) {
+                showToast('Configuración Requerida', 'El enlace de Google Apps Script no está configurado.', 'error');
+                return;
+            }
+
+            // Pedir al usuario en qué Sucursal buscar para acelerar la búsqueda y revisar solo sus carpetas
+            if (sucursalElegida === null) {
+                const sucSugAsig = document.getElementById('manInputOrigen')?.value || '';
+                solicitarSucursalParaBusquedaDrive(num, sucSugAsig, (sucSel) => {
+                    const selOrig = document.getElementById('manInputOrigen');
+                    if (sucSel && selOrig && !selOrig.value) {
+                        selOrig.value = sucSel;
+                    }
+                    buscarDocumentoEnGoogleDrive(num, forzarSinCache, sinFecha, sucSel);
+                });
+                return;
+            }
+
             // Si el usuario escribió dos números juntos (ej. "815 + 816" o "CCF-815, CCF-816"), detectarlo automáticamente y buscar ambos en Drive!
-            if (!optNumero) {
+            if (!optNumero || dividirNumerosMultiDocumentoTexto(num).length >= 2) {
                 const partesNum = dividirNumerosMultiDocumentoTexto(num);
                 if (partesNum.length >= 2) {
                     num = partesNum[0];
@@ -11588,14 +11807,9 @@
                         selTipo2.value = (t2Hint === 'CCF' || t2Hint === 'FACTURA') ? t2Hint : selTipo1.value;
                     }
                     actualizarUiBotonSegundoJsonAsignacion();
-                    await buscarAmbosDocumentosDriveAsignacion();
+                    await buscarAmbosDocumentosDriveAsignacion(sucursalElegida);
                     return;
                 }
-            }
-
-            if (!scriptEndpoint) {
-                showToast('Configuración Requerida', 'El enlace de Google Apps Script no está configurado.', 'error');
-                return;
             }
 
             const fechaDriveVal = sinFecha
@@ -11612,12 +11826,12 @@
             }
             if (statusEl) {
                 statusEl.classList.remove('hidden');
-                statusEl.innerHTML = `<div class="p-2.5 rounded-xl bg-slate-900 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-amber-400"></i><span>Buscando <strong>#${escTxtDrive(num)}</strong>${fechaDriveVal ? ` (Fecha: <strong>${escTxtDrive(fechaDriveVal)}</strong>)` : ''} en Google Drive...</span></div>`;
+                statusEl.innerHTML = `<div class="p-2.5 rounded-xl bg-slate-900 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-amber-400"></i><span>Buscando <strong>#${escTxtDrive(num)}</strong>${sucursalElegida ? ` en <strong>${escTxtDrive(sucursalElegida)}</strong>` : ' en todas las sucursales'}${fechaDriveVal ? ` (Fecha: <strong>${escTxtDrive(fechaDriveVal)}</strong>)` : ''}...</span></div>`;
             }
 
             try {
                 const tipoDocSel = document.getElementById('manInputTipoDocumento')?.value || document.getElementById('manInputTipoDoc')?.value || detectarTipoPrefijoFactura(num) || '';
-                const data = await consultarDriveFacturaRapido(num, tipoDocSel, fechaDriveVal, forzarSinCache);
+                const data = await consultarDriveFacturaRapido(num, tipoDocSel, fechaDriveVal, forzarSinCache, sucursalElegida);
 
                 if (data && data.encontrado) {
                     const listaCoinc = Array.isArray(data.coincidencias) ? data.coincidencias : [];
@@ -11660,12 +11874,15 @@
                                     </div>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-1.5 pl-8">
+                                    <button type="button" onclick="buscarDocumentoEnGoogleDrive('${numEsc}', true, false, null)" class="px-2.5 py-1 bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-200 border border-indigo-400/40 rounded-lg text-[11px] font-bold cursor-pointer transition-colors">
+                                        <i class="fa-solid fa-building mr-1"></i>Cambiar Sucursal
+                                    </button>
                                     ${fechaDriveVal ? `
-                                    <button type="button" onclick="buscarDocumentoEnGoogleDrive('${numEsc}', true, true)" class="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 rounded-lg text-[11px] font-bold cursor-pointer transition-colors">
+                                    <button type="button" onclick="buscarDocumentoEnGoogleDrive('${numEsc}', true, true, '${String(sucursalElegida || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 rounded-lg text-[11px] font-bold cursor-pointer transition-colors">
                                         <i class="fa-solid fa-magnifying-glass mr-1"></i>Buscar sin filtro de fecha
                                     </button>
                                     ` : ''}
-                                    <button type="button" onclick="buscarDocumentoEnGoogleDrive('${numEsc}', true, false)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 rounded-lg text-[11px] font-bold cursor-pointer transition-colors">
+                                    <button type="button" onclick="buscarDocumentoEnGoogleDrive('${numEsc}', true, false, '${String(sucursalElegida || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 rounded-lg text-[11px] font-bold cursor-pointer transition-colors">
                                         <i class="fa-solid fa-rotate mr-1"></i>Reintentar
                                     </button>
                                 </div>
@@ -12181,26 +12398,33 @@
             recalcularConsolidadoDosJsonAsignacion();
         }
 
-        async function buscarAmbosDocumentosDriveAsignacion() {
+        async function buscarAmbosDocumentosDriveAsignacion(sucursalElegida = null) {
             const n1 = (document.getElementById('manInputFactura')?.value || '').trim();
             const n2 = (document.getElementById('manInputFactura2')?.value || '').trim();
             if (!n1 && !n2) {
                 showToast('Números Requeridos', 'Ingrese los números del 1er y 2do documento para buscarlos en Google Drive.', 'warning');
                 return;
             }
+            if (sucursalElegida === null) {
+                const sucSug = document.getElementById('manInputOrigen')?.value || '';
+                solicitarSucursalParaBusquedaDrive(`${n1 || ''}${n1 && n2 ? ' + ' : ''}${n2 || ''}`, sucSug, (sucSel) => {
+                    buscarAmbosDocumentosDriveAsignacion(sucSel);
+                });
+                return;
+            }
             if (n1) {
-                await buscarDocumentoEnGoogleDrive(n1, false, false);
+                await buscarDocumentoEnGoogleDrive(n1, false, false, sucursalElegida);
                 // Si quedó un JSON 1 pendiente de vincular con 1 sola coincidencia, vincularlo directo para consolidar ambos rápido
                 if (window._datosDriveJsonPendiente && !window.ultimoJsonImportadoAsignacion && (!window._ultimasCoincidenciasDriveAsignacion || window._ultimasCoincidenciasDriveAsignacion.length <= 1)) {
                     aplicarVinculacionJsonAsignacion();
                 }
             }
             if (n2) {
-                await buscarSegundoDocumentoEnGoogleDrive(n2, false, false);
+                await buscarSegundoDocumentoEnGoogleDrive(n2, false, false, sucursalElegida);
             }
         }
 
-        async function buscarSegundoDocumentoEnGoogleDrive(optNumero, forzarSinCache = false, sinFecha = false) {
+        async function buscarSegundoDocumentoEnGoogleDrive(optNumero, forzarSinCache = false, sinFecha = false, sucursalElegida = null) {
             const inp2 = document.getElementById('manInputFactura2');
             const num2 = (optNumero || (inp2 ? inp2.value : '') || '').trim();
             if (!num2) {
@@ -12210,6 +12434,13 @@
             }
             if (!scriptEndpoint) {
                 showToast('Configuración Requerida', 'El enlace de Google Apps Script no está configurado.', 'error');
+                return;
+            }
+            if (sucursalElegida === null) {
+                const sucSug = document.getElementById('manInputOrigen')?.value || window._ultimaSucursalBuscadaDrive || '';
+                solicitarSucursalParaBusquedaDrive(num2, sucSug, (sucSel) => {
+                    buscarSegundoDocumentoEnGoogleDrive(num2, forzarSinCache, sinFecha, sucSel);
+                });
                 return;
             }
 
@@ -12227,11 +12458,11 @@
             }
             if (st2) {
                 st2.classList.remove('hidden');
-                st2.innerHTML = `<div class="p-2.5 rounded-xl bg-slate-950 border border-indigo-500/40 text-indigo-200 text-xs flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-amber-400"></i><span>Buscando 2do documento <strong>#${escTxtDrive(num2)}</strong> en Google Drive...</span></div>`;
+                st2.innerHTML = `<div class="p-2.5 rounded-xl bg-slate-950 border border-indigo-500/40 text-indigo-200 text-xs flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-amber-400"></i><span>Buscando 2do documento <strong>#${escTxtDrive(num2)}</strong>${sucursalElegida ? ` en <strong>${escTxtDrive(sucursalElegida)}</strong>` : ''}...</span></div>`;
             }
 
             try {
-                const data = await consultarDriveFacturaRapido(num2, tipoDoc2, fechaDriveVal, forzarSinCache);
+                const data = await consultarDriveFacturaRapido(num2, tipoDoc2, fechaDriveVal, forzarSinCache, sucursalElegida);
                 if (data && data.encontrado) {
                     const listaCoinc = Array.isArray(data.coincidencias) ? data.coincidencias : [];
                     window._ultimaRespuestaDriveSegundoAsignacion = data;
@@ -12463,7 +12694,7 @@
             showToast('JSON Vinculado', `Se completaron el monto ($${(datos?.monto || 0).toFixed(2)}) y ${datos?.itemsCount || 0} artículos del JSON con éxito.`, 'success');
         }
 
-        async function buscarFilaFacturaEnGoogleDrive(filaId) {
+        async function buscarFilaFacturaEnGoogleDrive(filaId, sucursalElegida = null) {
             const fila = filasFacturasAgrupadas.find(f => f.id === filaId);
             if (!fila) return;
 
@@ -12478,12 +12709,20 @@
                 return;
             }
 
-            showToast('Buscando en Drive', `Buscando documento #${num} en Google Drive...`, 'info');
+            if (sucursalElegida === null) {
+                const sucSug = document.getElementById('manInputOrigen')?.value || window._ultimaSucursalBuscadaDrive || '';
+                solicitarSucursalParaBusquedaDrive(num, sucSug, (sucSel) => {
+                    buscarFilaFacturaEnGoogleDrive(filaId, sucSel);
+                });
+                return;
+            }
+
+            showToast('Buscando en Drive', `Buscando documento #${num}${sucursalElegida ? ` en ${sucursalElegida}` : ''}...`, 'info');
 
             try {
                 const tipoFila = fila.tipo || detectarTipoPrefijoFactura(num) || '';
                 const fechaFila = (document.getElementById('manInputFechaEmisionDrive')?.value || document.getElementById('manInputFechaProgramada')?.value || '').trim();
-                const data = await consultarDriveFacturaRapido(num, tipoFila, fechaFila);
+                const data = await consultarDriveFacturaRapido(num, tipoFila, fechaFila, false, sucursalElegida);
 
                 if (data && data.encontrado) {
                     const listaCoinc = Array.isArray(data.coincidencias) ? data.coincidencias : [];
@@ -12582,9 +12821,12 @@
                 showToast('Números Requeridos', 'Ingrese primero los números de Factura o CCF en las filas para buscarlos en Google Drive.', 'warning');
                 return;
             }
-            for (const fila of conNumero) {
-                await buscarFilaFacturaEnGoogleDrive(fila.id);
-            }
+            const sucSug = document.getElementById('manInputOrigen')?.value || '';
+            solicitarSucursalParaBusquedaDrive(conNumero.map(f => f.numero).join(' + '), sucSug, async (sucSel) => {
+                for (const fila of conNumero) {
+                    await buscarFilaFacturaEnGoogleDrive(fila.id, sucSel);
+                }
+            });
         }
 
         window._colaMultiJsonDriveSheet = [];
@@ -12605,7 +12847,7 @@
             return true;
         }
 
-        async function buscarSubFacturaIndividualEnDriveDesdeSheet(numeroCodificado, tipoHint = '') {
+        async function buscarSubFacturaIndividualEnDriveDesdeSheet(numeroCodificado, tipoHint = '', sucursalElegida = null) {
             if (!facturaActualPrevisualizada) return;
             const numBusq = decodeURIComponent(numeroCodificado || '').trim();
             if (!numBusq) return;
@@ -12613,28 +12855,45 @@
                 showToast('Configuración Requerida', 'Google Apps Script no está configurado.', 'error');
                 return;
             }
+            if (sucursalElegida === null) {
+                solicitarSucursalParaBusquedaDrive(numBusq, facturaActualPrevisualizada.origen || '', (sucSel) => {
+                    buscarSubFacturaIndividualEnDriveDesdeSheet(numeroCodificado, tipoHint, sucSel);
+                });
+                return;
+            }
             const fechaRef = normalizarFechaIsoCliente((facturaActualPrevisualizada.datosDte && facturaActualPrevisualizada.datosDte.fecEmi) || facturaActualPrevisualizada.fechaProgramada || facturaActualPrevisualizada.fecha || '');
             const tEsp = tipoHint || detectarTipoPrefijoFactura(numBusq) || facturaActualPrevisualizada.tipoDocumento || '';
-            showToast('Buscando en Drive', `Buscando JSON de #${numBusq} en Google Drive...`, 'info');
+            showToast('Buscando en Drive', `Buscando JSON de #${numBusq}${sucursalElegida ? ` en ${sucursalElegida}` : ''}...`, 'info');
             try {
-                const data = await consultarDriveFacturaRapido(numBusq, tEsp, fechaRef, false);
+                const data = await consultarDriveFacturaRapido(numBusq, tEsp, fechaRef, false, sucursalElegida);
                 if (data && data.encontrado) {
                     abrirModalConfirmarVinculacionDrive(numBusq, data, 'sheet_segundo_json', facturaActualPrevisualizada.factura);
                 } else {
-                    showToast('No Encontrado en Drive', `No se encontró #${numBusq} en Google Drive.`, 'warning');
+                    showToast('No Encontrado en Drive', `No se encontró #${numBusq}${sucursalElegida ? ` en ${sucursalElegida}` : ''}.`, 'warning');
                 }
             } catch (err) {
                 showToast('Error Drive', 'Error al consultar Drive: ' + err.message, 'error');
             }
         }
 
-        async function iniciarBusquedaDriveDesdeSheet() {
+        async function iniciarBusquedaDriveDesdeSheet(sucursalElegida = null) {
             if (!facturaActualPrevisualizada || !facturaActualPrevisualizada.factura) {
                 showToast('Error', 'No se ha detectado el número de factura para buscar.', 'error');
                 return;
             }
-            window._colaMultiJsonDriveSheet = [];
             const docsDetectados = detectarDocumentosDeFacturaParaDrive(facturaActualPrevisualizada);
+
+            if (sucursalElegida === null) {
+                const lblDocs = docsDetectados.length >= 2
+                    ? docsDetectados.map(d => d.label).join(' + ')
+                    : limpiarSufijoViajeFactura(facturaActualPrevisualizada.factura);
+                solicitarSucursalParaBusquedaDrive(lblDocs, facturaActualPrevisualizada.origen || '', (sucSel) => {
+                    iniciarBusquedaDriveDesdeSheet(sucSel);
+                });
+                return;
+            }
+
+            window._colaMultiJsonDriveSheet = [];
             const fechaEmSheet = normalizarFechaIsoCliente(
                 (facturaActualPrevisualizada.datosDte && facturaActualPrevisualizada.datosDte.fecEmi)
                 || facturaActualPrevisualizada.fechaProgramada
@@ -12643,7 +12902,7 @@
             );
 
             // DETECCIÓN AUTOMÁTICA DE MULTIVIAJE CON 2 O MÁS FACTURAS / CCF:
-            // Si detecta 2+ documentos en el envío, busca TODOS sus JSONs en Google Drive automáticamente!
+            // Si detecta 2+ documentos en el envío, busca TODOS sus JSONs en Google Drive automáticamente solo en la sucursal escogida!
             if (docsDetectados.length >= 2) {
                 if (!scriptEndpoint) {
                     showToast('Configuración Requerida', 'El enlace de Google Apps Script no está configurado.', 'error');
@@ -12658,12 +12917,12 @@
                 if (labelTop) labelTop.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Buscando ${listaABuscar.length} JSONs...`;
                 if (btnTop) btnTop.disabled = true;
 
-                showToast('Multiviaje Detectado', `Buscando automáticamente ${listaABuscar.length} documentos (${listaABuscar.map(d => d.label).join(' y ')}) en Google Drive...`, 'info');
+                showToast('Multiviaje Detectado', `Buscando ${listaABuscar.length} documentos (${listaABuscar.map(d => d.label).join(' y ')})${sucursalElegida ? ` en ${sucursalElegida}` : ''}...`, 'info');
 
                 try {
                     const consultas = await Promise.all(listaABuscar.map(async (docItem) => {
                         try {
-                            const res = await consultarDriveFacturaRapido(docItem.numero, docItem.tipo, fechaEmSheet, false);
+                            const res = await consultarDriveFacturaRapido(docItem.numero, docItem.tipo, fechaEmSheet, false, sucursalElegida);
                             return { docItem, res };
                         } catch (eInd) {
                             return { docItem, res: null };
@@ -12674,7 +12933,7 @@
                     const noEncontrados = consultas.filter(c => !c.res || !c.res.encontrado);
 
                     if (encontrados.length === 0) {
-                        showToast('No Encontrados en Drive', `No se encontraron archivos JSON ni PDF en Drive para ${listaABuscar.map(d => d.label).join(', ')}.`, 'warning');
+                        showToast('No Encontrados en Drive', `No se encontraron archivos JSON ni PDF${sucursalElegida ? ` en ${sucursalElegida}` : ''} para ${listaABuscar.map(d => d.label).join(', ')}.`, 'warning');
                         abrirBuscadorSegundoJsonEnSheet(listaABuscar[0]?.numero || '');
                         return;
                     }
@@ -12699,7 +12958,7 @@
             }
 
             const numDoc = docsDetectados[0]?.numero || String(facturaActualPrevisualizada.factura).trim();
-            await buscarDocumentoDriveParaFacturaExistente(numDoc, facturaActualPrevisualizada.tipoDocumento || '', fechaEmSheet, false);
+            await buscarDocumentoDriveParaFacturaExistente(numDoc, facturaActualPrevisualizada.tipoDocumento || '', fechaEmSheet, false, sucursalElegida);
         }
 
         // =========================================================================
@@ -12764,7 +13023,7 @@
             setTimeout(() => document.getElementById('sheetInputNumeroSegundoJson')?.focus(), 60);
         }
 
-        async function ejecutarBusquedaSegundoJsonEnSheet(sinFecha = false) {
+        async function ejecutarBusquedaSegundoJsonEnSheet(sinFecha = false, sucursalElegida = null) {
             if (!facturaActualPrevisualizada) return;
             const num2 = (document.getElementById('sheetInputNumeroSegundoJson')?.value || '').trim();
             const tipo2 = document.getElementById('sheetInputTipoSegundoJson')?.value || 'CCF';
@@ -12781,6 +13040,12 @@
                 showToast('Error', 'Google Apps Script no está configurado.', 'error');
                 return;
             }
+            if (sucursalElegida === null) {
+                solicitarSucursalParaBusquedaDrive(num2, facturaActualPrevisualizada.origen || '', (sucSel) => {
+                    ejecutarBusquedaSegundoJsonEnSheet(sinFecha, sucSel);
+                });
+                return;
+            }
 
             const origHtml = btnEl ? btnEl.innerHTML : '';
             if (btnEl) {
@@ -12789,11 +13054,11 @@
             }
             if (stEl) {
                 stEl.classList.remove('hidden');
-                stEl.innerHTML = `<div class="p-2 rounded-lg bg-white border border-indigo-200 text-indigo-800 text-[11px] font-semibold"><i class="fa-solid fa-spinner fa-spin mr-1 text-amber-500"></i>Buscando #${escTxtDrive(num2)} en Google Drive...</div>`;
+                stEl.innerHTML = `<div class="p-2 rounded-lg bg-white border border-indigo-200 text-indigo-800 text-[11px] font-semibold"><i class="fa-solid fa-spinner fa-spin mr-1 text-amber-500"></i>Buscando #${escTxtDrive(num2)}${sucursalElegida ? ` en ${escTxtDrive(sucursalElegida)}` : ''}...</div>`;
             }
 
             try {
-                const data = await consultarDriveFacturaRapido(num2, tipo2, fecha2, sinFecha);
+                const data = await consultarDriveFacturaRapido(num2, tipo2, fecha2, sinFecha, sucursalElegida);
                 if (data && data.encontrado) {
                     abrirModalConfirmarVinculacionDrive(num2, data, 'sheet_segundo_json', facturaActualPrevisualizada.factura);
                 } else {
@@ -13090,7 +13355,7 @@
             showToast('JSON Quitado', `Se desvinculó ${quitado?.factura || quitado?.numero || 'el documento secundario'} correctamente.`, 'info');
         }
 
-        async function buscarDocumentoDriveParaFacturaExistente(facturaId, tipoDocumentoHint = '', fechaEmisionHint = '', forzarSinCache = false) {
+        async function buscarDocumentoDriveParaFacturaExistente(facturaId, tipoDocumentoHint = '', fechaEmisionHint = '', forzarSinCache = false, sucursalElegida = '') {
             const decId = decodeURIComponent(facturaId || '').trim();
             if (!decId) return;
 
@@ -13122,10 +13387,10 @@
             if (labelTop) labelTop.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Buscando...';
             if (btnTop) btnTop.disabled = true;
 
-            showToast('Buscando en Drive', `Buscando #${numParaBuscarDrive}${fechaNormSheet ? ` (Fecha: ${fechaNormSheet})` : ''} en Google Drive...`, 'info');
+            showToast('Buscando en Drive', `Buscando #${numParaBuscarDrive}${sucursalElegida ? ` en ${sucursalElegida}` : ''}${fechaNormSheet ? ` (Fecha: ${fechaNormSheet})` : ''}...`, 'info');
 
             try {
-                const data = await consultarDriveFacturaRapido(numParaBuscarDrive, tipoEsperado, fechaNormSheet, forzarSinCache);
+                const data = await consultarDriveFacturaRapido(numParaBuscarDrive, tipoEsperado, fechaNormSheet, forzarSinCache, sucursalElegida);
 
                 if (labelTop) labelTop.innerHTML = origLabel || 'Buscar en Drive';
                 if (btnTop) btnTop.disabled = false;
@@ -13158,10 +13423,13 @@
                                         <label for="prevDocFechaDriveRetry" class="text-[10px] font-bold text-amber-900">Fecha Emisión:</label>
                                         <input type="date" id="prevDocFechaDriveRetry" value="${escTxtDrive(fechaNormSheet)}" class="text-[11px] text-slate-800 font-semibold focus:outline-none">
                                     </div>
-                                    <button type="button" onclick="buscarDocumentoDriveParaFacturaExistente('${idEsc}', '${tipoEsc}', document.getElementById('prevDocFechaDriveRetry')?.value || '', true)" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors shadow-xs">
+                                    <button type="button" onclick="iniciarBusquedaDriveDesdeSheet(null)" class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors shadow-xs">
+                                        <i class="fa-solid fa-building"></i> <span>Cambiar Sucursal</span>
+                                    </button>
+                                    <button type="button" onclick="buscarDocumentoDriveParaFacturaExistente('${idEsc}', '${tipoEsc}', document.getElementById('prevDocFechaDriveRetry')?.value || '', true, '${String(sucursalElegida || '').replace(/'/g, "\\'")}')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors shadow-xs">
                                         <i class="fa-solid fa-magnifying-glass"></i> <span>Buscar con esta Fecha</span>
                                     </button>
-                                    <button type="button" onclick="buscarDocumentoDriveParaFacturaExistente('${idEsc}', '${tipoEsc}', null, true)" class="px-2.5 py-1.5 bg-white hover:bg-amber-100 text-amber-900 border border-amber-400 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors">
+                                    <button type="button" onclick="buscarDocumentoDriveParaFacturaExistente('${idEsc}', '${tipoEsc}', null, true, '${String(sucursalElegida || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 bg-white hover:bg-amber-100 text-amber-900 border border-amber-400 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors">
                                         <i class="fa-solid fa-globe"></i> <span>Buscar sin Fecha</span>
                                     </button>
                                     <button type="button" onclick="abrirModalAdjuntarJsonFacturaExistenteActual()" class="px-2.5 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors ml-auto">
@@ -19390,11 +19658,48 @@
         let _kpiModalSavedScrollTop = 0;
         let _kpiModalUltimoClienteVistoNorm = '';
 
+        let _kpiModalFechaDiaRegreso = '';
+
         function esHojaClientesConRetornoKpi(tipo) {
-            return tipo === 'crm_inactivos_15' || tipo === 'crm_inactivos_30' || tipo === 'crm_con_notas';
+            return tipo === 'crm_inactivos_15' || tipo === 'crm_inactivos_30' || tipo === 'crm_con_notas' || String(tipo || '').startsWith('crm_regresaron_');
         }
 
-        function obtenerClientesFiltradosParaSubTipoCrm(todosClientes, subTipo) {
+        function clienteRegresoEnPeriodo(c, subTipo, fechaDiaEspecifico = '') {
+            if (!c || !c.esClienteRegreso || c.totalViajes < 2) return false;
+            const hoy = new Date();
+            if (subTipo === 'regresaron_hoy') {
+                if (fechaDiaEspecifico) {
+                    return Array.isArray(c.fechasUnicasRegreso) && c.fechasUnicasRegreso.includes(fechaDiaEspecifico);
+                }
+                return c.diasSinComprar === 0;
+            }
+            if (subTipo === 'regresaron_semana') return c.diasSinComprar <= 7;
+            if (subTipo === 'regresaron_2_semanas') return c.diasSinComprar > 7 && c.diasSinComprar <= 14;
+            if (subTipo === 'regresaron_3_semanas') return c.diasSinComprar > 14 && c.diasSinComprar <= 21;
+            if (subTipo === 'regresaron_mes') {
+                return Boolean(c.ultimaFecha && c.ultimaFecha.getMonth() === hoy.getMonth() && c.ultimaFecha.getFullYear() === hoy.getFullYear());
+            }
+            if (subTipo === 'regresaron_anio') {
+                return Boolean(c.ultimaFecha && c.ultimaFecha.getFullYear() === hoy.getFullYear());
+            }
+            if (subTipo === 'regresaron_todos') return true;
+            return false;
+        }
+
+        function cambiarPeriodoRegresaronEnKpiModal(nuevoSubTipo, fechaDiaOpt = '') {
+            _kpiModalFechaDiaRegreso = fechaDiaOpt || '';
+            const selectSeg = document.getElementById('seguimientoFiltroSegmento');
+            if (selectSeg && selectSeg.querySelector(`option[value="${nuevoSubTipo}"]`)) {
+                selectSeg.value = nuevoSubTipo;
+                renderSeguimientoClientes();
+            }
+            abrirModalKpiDetalle('crm_' + nuevoSubTipo, _kpiModalFechaDiaRegreso);
+        }
+
+        function obtenerClientesFiltradosParaSubTipoCrm(todosClientes, subTipo, fechaDiaOpt = '') {
+            if (String(subTipo || '').startsWith('regresaron_')) {
+                return todosClientes.filter(c => clienteRegresoEnPeriodo(c, subTipo, fechaDiaOpt));
+            }
             if (subTipo === 'inactivos_30') return todosClientes.filter(c => c.diasSinComprar > 30 && c.totalViajes > 0);
             if (subTipo === 'activos_semana') return todosClientes.filter(c => c.diasSinComprar <= 7 && c.totalViajes > 0);
             if (subTipo === 'activos_2_semanas') return todosClientes.filter(c => c.diasSinComprar > 7 && c.diasSinComprar <= 14 && c.totalViajes > 0);
@@ -19501,6 +19806,51 @@
                     iconoCRM = 'fa-solid fa-comments';
                     iconColorCRM = 'bg-cyan-500/20 text-cyan-400';
                     clientesFiltrados = obtenerClientesFiltradosParaSubTipoCrm(todosClientes, subTipo);
+                } else if (subTipo.startsWith('regresaron_')) {
+                    const fechaDiaFilt = parametro || _kpiModalFechaDiaRegreso || '';
+                    const mapasReg = {
+                        'regresaron_hoy': {
+                            tit: fechaDiaFilt ? `Clientes que Regresaron a Comprar (${formatearFechaDisplay(fechaDiaFilt)})` : 'Clientes que Regresaron a Comprar Hoy (Por Día)',
+                            sub: 'Clientes recurrentes que ya habían comprado antes y volvieron a realizar compra este día',
+                            color: 'bg-emerald-500/20 text-emerald-300'
+                        },
+                        'regresaron_semana': {
+                            tit: 'Clientes que Regresaron a Comprar — Esta Semana (≤7 días)',
+                            sub: 'Clientes con historial previo que volvieron a comprar en los últimos 7 días',
+                            color: 'bg-teal-500/20 text-teal-300'
+                        },
+                        'regresaron_2_semanas': {
+                            tit: 'Clientes que Regresaron a Comprar — Hace 2 Semanas (8 a 14 días)',
+                            sub: 'Clientes recurrentes cuya recompra más reciente ocurrió hace 2 semanas',
+                            color: 'bg-cyan-500/20 text-cyan-300'
+                        },
+                        'regresaron_3_semanas': {
+                            tit: 'Clientes que Regresaron a Comprar — Hace 3 Semanas (15 a 21 días)',
+                            sub: 'Clientes recurrentes cuya recompra más reciente ocurrió hace 3 semanas',
+                            color: 'bg-sky-500/20 text-sky-300'
+                        },
+                        'regresaron_mes': {
+                            tit: 'Clientes que Regresaron a Comprar — Este Mes',
+                            sub: 'Todos los clientes con compras previas que volvieron a comprar durante el mes actual',
+                            color: 'bg-indigo-500/20 text-indigo-300'
+                        },
+                        'regresaron_anio': {
+                            tit: 'Clientes que Regresaron a Comprar — Este Año',
+                            sub: 'Clientes fidelizados y reactivados que regresaron a comprar durante el año en curso',
+                            color: 'bg-purple-500/20 text-purple-300'
+                        },
+                        'regresaron_todos': {
+                            tit: 'Todos los Clientes que Regresaron a Comprar (Histórico)',
+                            sub: 'Listado histórico completo de clientes que realizaron compras recurrentes en distintas fechas',
+                            color: 'bg-violet-500/20 text-violet-300'
+                        }
+                    };
+                    const cfgR = mapasReg[subTipo] || mapasReg['regresaron_todos'];
+                    tituloCRM = cfgR.tit;
+                    subtituloCRM = cfgR.sub;
+                    iconoCRM = 'fa-solid fa-arrows-rotate';
+                    iconColorCRM = cfgR.color;
+                    clientesFiltrados = obtenerClientesFiltradosParaSubTipoCrm(todosClientes, subTipo, fechaDiaFilt);
                 } else {
                     tituloCRM = 'Todos los Clientes en Seguimiento (CRM)';
                     subtituloCRM = 'Directorio completo de clientes comerciales registrados';
@@ -19888,8 +20238,36 @@
             const contenedor = document.getElementById('kpiModalContenido');
             if (!contenedor) return;
 
+            const esVistaRegresaron = String(kpiModalTipoActual || '').startsWith('crm_regresaron_');
+            const subActualReg = esVistaRegresaron ? String(kpiModalTipoActual).replace('crm_', '') : '';
+            const barraFiltrosRegresoHtml = esVistaRegresaron ? (() => {
+                const pills = [
+                    { k: 'regresaron_hoy', lbl: 'Por Día (Hoy)' },
+                    { k: 'regresaron_semana', lbl: 'Esta Semana' },
+                    { k: 'regresaron_2_semanas', lbl: 'Hace 2 Sem.' },
+                    { k: 'regresaron_3_semanas', lbl: 'Hace 3 Sem.' },
+                    { k: 'regresaron_mes', lbl: 'Este Mes' },
+                    { k: 'regresaron_anio', lbl: 'Este Año' },
+                    { k: 'regresaron_todos', lbl: 'Todos los Años' }
+                ];
+                return `
+                    <div class="p-3 mb-2 rounded-xl bg-slate-900/90 border border-indigo-500/35 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${pills.map(p => `
+                                <button type="button" onclick="cambiarPeriodoRegresaronEnKpiModal('${p.k}', '')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-all ${subActualReg === p.k && !_kpiModalFechaDiaRegreso ? 'bg-indigo-600 text-white shadow-sm ring-1 ring-indigo-300' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'}">${p.lbl}</button>
+                            `).join('')}
+                        </div>
+                        <div class="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-700">
+                            <label for="kpiModalFechaDiaRegresoInput" class="text-[10px] text-amber-300 font-bold whitespace-nowrap"><i class="fa-regular fa-calendar mr-1"></i>Día exacto:</label>
+                            <input type="date" id="kpiModalFechaDiaRegresoInput" value="${_kpiModalFechaDiaRegreso || ''}" onchange="cambiarPeriodoRegresaronEnKpiModal('regresaron_hoy', this.value)" class="bg-transparent text-[11px] text-slate-200 font-mono focus:outline-none">
+                            ${_kpiModalFechaDiaRegreso ? `<button type="button" onclick="cambiarPeriodoRegresaronEnKpiModal('regresaron_hoy', '')" class="text-rose-400 hover:text-rose-300 text-[10px] cursor-pointer" title="Quitar día"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                        </div>
+                    </div>
+                `;
+            })() : '';
+
             if (!clientesLista || clientesLista.length === 0) {
-                contenedor.innerHTML = '<div class="p-8 text-center text-slate-500 text-xs">No se encontraron clientes para este indicador comercial.</div>';
+                contenedor.innerHTML = barraFiltrosRegresoHtml + '<div class="p-8 text-center text-slate-500 text-xs">No se encontraron clientes para este indicador comercial.</div>';
                 return;
             }
 
@@ -19956,6 +20334,11 @@
                     inactividadBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35">⚠️ En riesgo (${c.diasSinComprar}d)</span>`;
                 } else {
                     inactividadBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/35">🚨 Inactivo (${c.diasSinComprar >= 9999 ? '+30' : c.diasSinComprar}d)</span>`;
+                }
+                if (esVistaRegresaron && c.esClienteRegreso) {
+                    const diasGap = Number(c.diasAntesDeRegresar) || 0;
+                    const esReactivado = diasGap >= 15;
+                    inactividadBadge += ` <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${esReactivado ? 'bg-purple-500/25 text-purple-200 border border-purple-400/50' : 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/40'}">🔄 ${esReactivado ? 'Reactivado' : 'Volvió'} (${diasGap > 0 ? 'tras ' + diasGap + 'd' : c.totalFechasCompra + ' compras'})</span>`;
                 }
 
                 // Bloque de Notificación de Seguimiento / Notas Comerciales
@@ -20066,6 +20449,7 @@
             });
 
             contenedor.innerHTML = `
+                ${barraFiltrosRegresoHtml}
                 <div class="space-y-2">
                     <div class="hidden lg:grid lg:grid-cols-12 gap-2.5 px-3 py-2 rounded-xl bg-slate-900/95 border border-slate-800 text-[10px] uppercase font-bold tracking-wider text-slate-400 sticky top-0 z-10">
                         <div class="lg:col-span-4">Cliente / Contacto / Sucursal</div>
@@ -22904,10 +23288,13 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 const materialesHabituales = matsArr.slice(0, 4);
                 const materialPrincipal = matsArr.length > 0 ? matsArr[0] : 'Materiales variados';
 
-                // Análisis de fechas y días sin comprar
+                // Análisis de fechas, días sin comprar y detección de Clientes que Regresaron a Comprar (recompra en distintas fechas)
                 let ultimaFecha = null;
                 let ultimaFechaStr = 'Sin compras';
                 let diasSinComprar = 9999;
+                const fechasUnicasRegreso = [];
+                const fechasSetCli = new Set();
+                let diasAntesDeRegresar = 0;
 
                 if (viajesCli.length > 0) {
                     const viajesConFecha = viajesCli.map(r => {
@@ -22920,6 +23307,22 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                         }
                         return { reg: r, date: parsedDate, timestamp: ts };
                     }).sort((a, b) => b.timestamp - a.timestamp);
+
+                    viajesConFecha.forEach(vf => {
+                        const dObj = vf.date || (vf.timestamp > 0 ? new Date(vf.timestamp) : null);
+                        if (dObj && !isNaN(dObj.getTime())) {
+                            const iso = `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, '0')}-${String(dObj.getDate()).padStart(2, '0')}`;
+                            if (!fechasSetCli.has(iso)) {
+                                fechasSetCli.add(iso);
+                                fechasUnicasRegreso.push(iso);
+                            }
+                        }
+                    });
+                    if (fechasUnicasRegreso.length >= 2) {
+                        const d0 = new Date(fechasUnicasRegreso[0] + 'T00:00:00');
+                        const d1 = new Date(fechasUnicasRegreso[1] + 'T00:00:00');
+                        diasAntesDeRegresar = Math.max(1, Math.round((d0.getTime() - d1.getTime()) / 86400000));
+                    }
 
                     const masReciente = viajesConFecha[0];
                     if (masReciente && masReciente.date) {
@@ -22978,6 +23381,10 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                     ultimaFecha,
                     ultimaFechaStr,
                     diasSinComprar,
+                    fechasUnicasRegreso,
+                    totalFechasCompra: fechasUnicasRegreso.length,
+                    esClienteRegreso: fechasUnicasRegreso.length >= 2,
+                    diasAntesDeRegresar,
                     segmento,
                     estadoSeguimiento,
                     notasSeguimiento,
@@ -27207,6 +27614,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
 
             // Filtrado por segmento comercial
             let filtrados = todosClientes.filter(c => {
+                if (String(filtroSegmento || '').startsWith('regresaron_')) return clienteRegresoEnPeriodo(c, filtroSegmento, '');
                 if (filtroSegmento === 'inactivos_30') return c.diasSinComprar > 30 && c.totalViajes > 0;
                 if (filtroSegmento === 'inactivos_15') return c.diasSinComprar > 15 && c.diasSinComprar <= 30 && c.totalViajes > 0;
                 if (filtroSegmento === 'activos_semana' || filtroSegmento === 'recientes_7') return c.diasSinComprar <= 7 && c.totalViajes > 0;
@@ -27277,6 +27685,20 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             if (kpiInactivos30) kpiInactivos30.innerText = todosClientes.filter(c => c.diasSinComprar > 30 && c.totalViajes > 0).length;
             if (kpiVentasCerradas) kpiVentasCerradas.innerText = todosClientes.filter(c => c.estadoSeguimiento === 'cerrado').length;
 
+            // Actualizar 6 KPIs de Clientes que Regresaron a Comprar (Por Día, Esta Semana, 2 Semanas, 3 Semanas, Mes, Año)
+            const elRegHoy = document.getElementById('seguimientoKpiRegresaronHoy');
+            const elRegSem = document.getElementById('seguimientoKpiRegresaronSemana');
+            const elReg2Sem = document.getElementById('seguimientoKpiRegresaron2Sem');
+            const elReg3Sem = document.getElementById('seguimientoKpiRegresaron3Sem');
+            const elRegMes = document.getElementById('seguimientoKpiRegresaronMes');
+            const elRegAnio = document.getElementById('seguimientoKpiRegresaronAnio');
+            if (elRegHoy) elRegHoy.innerText = todosClientes.filter(c => clienteRegresoEnPeriodo(c, 'regresaron_hoy')).length;
+            if (elRegSem) elRegSem.innerText = todosClientes.filter(c => clienteRegresoEnPeriodo(c, 'regresaron_semana')).length;
+            if (elReg2Sem) elReg2Sem.innerText = todosClientes.filter(c => clienteRegresoEnPeriodo(c, 'regresaron_2_semanas')).length;
+            if (elReg3Sem) elReg3Sem.innerText = todosClientes.filter(c => clienteRegresoEnPeriodo(c, 'regresaron_3_semanas')).length;
+            if (elRegMes) elRegMes.innerText = todosClientes.filter(c => clienteRegresoEnPeriodo(c, 'regresaron_mes')).length;
+            if (elRegAnio) elRegAnio.innerText = todosClientes.filter(c => clienteRegresoEnPeriodo(c, 'regresaron_anio')).length;
+
             // Destacar tarjeta de KPI activa si coincide con el filtro
             const cardsIds = {
                 'todos': 'cardKpiCrm_todos',
@@ -27284,7 +27706,13 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 'activos_2_semanas': 'cardKpiCrm_activos_2_semanas',
                 'inactivos_15': 'cardKpiCrm_inactivos_15',
                 'inactivos_30': 'cardKpiCrm_inactivos_30',
-                'cerrado': 'cardKpiCrm_cerrado'
+                'cerrado': 'cardKpiCrm_cerrado',
+                'regresaron_hoy': 'cardKpiCrm_regresaron_hoy',
+                'regresaron_semana': 'cardKpiCrm_regresaron_semana',
+                'regresaron_2_semanas': 'cardKpiCrm_regresaron_2_semanas',
+                'regresaron_3_semanas': 'cardKpiCrm_regresaron_3_semanas',
+                'regresaron_mes': 'cardKpiCrm_regresaron_mes',
+                'regresaron_anio': 'cardKpiCrm_regresaron_anio'
             };
 
             Object.keys(cardsIds).forEach(k => {
@@ -27308,6 +27736,13 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                     banner.classList.remove('hidden');
                     let desc = 'Todos los Clientes';
                     if (filtroSegmento === 'activos_semana') desc = 'Clientes Activos Esta Semana (≤7 días)';
+                    else if (filtroSegmento === 'regresaron_hoy') desc = 'Clientes que Regresaron a Comprar Hoy (Por Día)';
+                    else if (filtroSegmento === 'regresaron_semana') desc = 'Clientes que Regresaron a Comprar Esta Semana (≤7d)';
+                    else if (filtroSegmento === 'regresaron_2_semanas') desc = 'Clientes que Regresaron a Comprar Hace 2 Semanas (8-14d)';
+                    else if (filtroSegmento === 'regresaron_3_semanas') desc = 'Clientes que Regresaron a Comprar Hace 3 Semanas (15-21d)';
+                    else if (filtroSegmento === 'regresaron_mes') desc = 'Clientes que Regresaron a Comprar Este Mes';
+                    else if (filtroSegmento === 'regresaron_anio') desc = 'Clientes que Regresaron a Comprar Este Año';
+                    else if (filtroSegmento === 'regresaron_todos') desc = 'Todos los Clientes que Regresaron a Comprar';
                     else if (filtroSegmento === 'activos_2_semanas') desc = 'Clientes Activos Hace 2 Semanas (8 a 14 días)';
                     else if (filtroSegmento === 'activos_14') desc = 'Clientes Activos Últimas 2 Semanas (≤14 días)';
                     else if (filtroSegmento === 'inactivos_15') desc = 'Clientes en Riesgo (15 a 30 días sin comprar)';
@@ -27330,7 +27765,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             }
 
             if (filtrados.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-500 italic">No hay clientes que coincidan con los filtros de seguimiento comercial.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 italic">No hay clientes que coincidan con los filtros de seguimiento comercial.</td></tr>`;
                 return;
             }
 
@@ -27353,14 +27788,16 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                     `;
                 }
 
-                // Materiales que suele llevar
+                // Materiales que suele llevar (compacto para caber 100% en pantalla)
                 let matsHTML = '<span class="text-slate-500 italic text-[11px]">Sin historial</span>';
                 if (c.materialesHabituales && c.materialesHabituales.length > 0) {
-                    matsHTML = c.materialesHabituales.map(m => `
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-950/60 text-cyan-300 border border-cyan-800/50 inline-block mr-1 mb-1">
+                    const topM = c.materialesHabituales.slice(0, 3);
+                    const restoM = c.materialesHabituales.length - topM.length;
+                    matsHTML = `<div class="flex flex-wrap gap-1">${topM.map(m => `
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-950/60 text-cyan-300 border border-cyan-800/50 truncate max-w-full" title="${m}">
                             ${m}
                         </span>
-                    `).join('');
+                    `).join('')}${restoM > 0 ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">+${restoM}</span>` : ''}</div>`;
                 }
 
                 // Badge y cálculo de última compra e inactividad
@@ -27390,109 +27827,92 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 else if (st === 'cerrado') selectBorderColor = 'border-emerald-500 text-emerald-400 bg-emerald-950/40';
                 else if (st === 'pausa') selectBorderColor = 'border-slate-600 text-slate-400 bg-slate-900';
 
+                const sucsArr = c.sucursalesArr || [];
+                const sucsMap = c.sucursalesMap || {};
+                let sucCompactHTML = '';
+                if (sucsArr.length > 1) {
+                    sucCompactHTML = `<div class="flex flex-wrap items-center gap-1 mt-1">${sucsArr.slice(0, 2).map(s => `<span class="inline-flex items-center gap-0.5">${getBadgeSucursalHTML(s)}<span class="text-[9px] text-slate-400 font-mono">(${sucsMap[s]?.count || 0})</span></span>`).join('')}${sucsArr.length > 2 ? `<span class="text-[9px] text-purple-300 font-bold">+${sucsArr.length - 2}</span>` : ''}</div>`;
+                } else if (sucsArr.length === 1) {
+                    sucCompactHTML = `<div class="flex items-center gap-1 mt-1">${getBadgeSucursalHTML(sucsArr[0])}<span class="text-[9px] text-slate-400 font-mono">(${sucsMap[sucsArr[0]]?.count || c.totalViajes})</span></div>`;
+                } else {
+                    sucCompactHTML = `<span class="text-slate-500 text-[10px] italic block mt-0.5">${c.sucursal || 'Sin compras'}</span>`;
+                }
+                const badgeRegresoCrm = c.esClienteRegreso
+                    ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/35 mt-1">🔄 Volvió${c.diasAntesDeRegresar > 0 ? ` tras ${c.diasAntesDeRegresar}d` : ''}</span>`
+                    : '';
+
                 html += `
-                    <tr class="hover:bg-slate-900/40 transition-colors">
-                        <td class="py-3 px-3 text-center text-slate-500 font-mono">${i + 1}</td>
-                        <td class="py-3 px-3">
-                            <button onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" class="font-bold text-slate-100 hover:text-cyan-400 text-left transition-colors cursor-pointer block">
-                                ${c.nombre}
-                            </button>
-                            ${telHTML}
-                        </td>
-                        <td class="py-3 px-3 text-center">
-                            <div class="space-y-1.5 flex flex-col items-center">
-                                <div class="flex items-center gap-1 justify-center">
-                                    <span class="text-amber-400 font-bold text-xs">${c.estrellasTxt || '★'}</span>
-                                    <span class="text-[10px] text-slate-400">(${c.rango || 'Normal'})</span>
+                    <tr class="hover:bg-slate-900/40 transition-colors align-top">
+                        <td class="py-2.5 px-2.5">
+                            <div class="flex items-start gap-1.5 min-w-0">
+                                <span class="text-[10px] text-slate-500 font-mono mt-0.5 shrink-0">${i + 1}.</span>
+                                <div class="min-w-0 flex-1">
+                                    <button onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" class="font-bold text-slate-100 hover:text-cyan-400 text-left text-xs leading-snug break-words transition-colors cursor-pointer block w-full">
+                                        ${c.nombre}
+                                    </button>
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                        <span class="text-amber-400 font-bold text-[10px]">${c.estrellasTxt || '★'}</span>
+                                        ${telHTML}
+                                    </div>
+                                    ${sucCompactHTML}
                                 </div>
-                                ${(() => {
-                                    const sucsArr = c.sucursalesArr || [];
-                                    const sucsMap = c.sucursalesMap || {};
-                                    if (sucsArr.length > 1) {
-                                        const badges = sucsArr.map(s => {
-                                            const cnt = sucsMap[s] ? sucsMap[s].count : 0;
-                                            return `<span class="inline-flex items-center gap-1">${getBadgeSucursalHTML(s)}<span class="text-[10px] text-slate-300 font-mono font-bold">(${cnt})</span></span>`;
-                                        }).join(' ');
-                                        return `
-                                            <div class="space-y-1">
-                                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40 shadow-xs">
-                                                    <i class="fa-solid fa-code-branch text-[9px]"></i> Multi-Sucursal (${sucsArr.length})
-                                                </span>
-                                                <div class="flex flex-wrap items-center gap-1 justify-center max-w-[220px]">
-                                                    ${badges}
-                                                </div>
-                                            </div>
-                                        `;
-                                    } else if (sucsArr.length === 1) {
-                                        const s = sucsArr[0];
-                                        const cnt = sucsMap[s] ? sucsMap[s].count : c.totalViajes;
-                                        return `
-                                            <div class="flex items-center justify-center gap-1">
-                                                ${getBadgeSucursalHTML(s)}
-                                                <span class="text-[10px] text-slate-400 font-mono font-bold">(${cnt})</span>
-                                            </div>
-                                        `;
-                                    } else {
-                                        return `<span class="text-slate-500 text-xs italic">${c.sucursal || 'Sin compras'}</span>`;
-                                    }
-                                })()}
                             </div>
                         </td>
-                        <td class="py-3 px-3 max-w-xs">${matsHTML}</td>
-                        <td class="py-3 px-3 whitespace-nowrap">
-                            <div class="text-xs font-semibold text-slate-200">${c.ultimaFechaStr}</div>
-                            <div class="mt-1">${inactividadBadge}</div>
+                        <td class="py-2.5 px-2">${matsHTML}</td>
+                        <td class="py-2.5 px-2">
+                            <div class="text-[11px] font-semibold text-slate-200">${c.ultimaFechaStr}</div>
+                            <div class="text-[10px] font-mono font-bold text-emerald-400">$${(Number(c.totalCompras) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                            <div class="mt-1 flex flex-wrap gap-1">${inactividadBadge}${badgeRegresoCrm}</div>
                         </td>
-                        <td class="py-3 px-3 whitespace-nowrap">
-                            <select onchange="cambiarEstadoSeguimiento('${normKey}', this.value)" class="bg-slate-900 border rounded-xl px-2 py-1.5 text-xs font-bold focus:outline-none cursor-pointer ${selectBorderColor}">
+                        <td class="py-2.5 px-2">
+                            <select onchange="cambiarEstadoSeguimiento('${normKey}', this.value)" class="w-full bg-slate-900 border rounded-xl px-1.5 py-1.5 text-[11px] font-bold focus:outline-none cursor-pointer ${selectBorderColor}">
                                 <option value="pendiente" ${st === 'pendiente' ? 'selected' : ''}>🟡 Pendiente</option>
                                 <option value="llamar_hoy" ${st === 'llamar_hoy' ? 'selected' : ''}>📞 Llamar hoy</option>
                                 <option value="contactado" ${st === 'contactado' ? 'selected' : ''}>💬 Contactado</option>
-                                <option value="cotizacion" ${st === 'cotizacion' ? 'selected' : ''}>📋 Cotización enviada</option>
-                                <option value="cerrado" ${st === 'cerrado' ? 'selected' : ''}>✅ Venta cerrada</option>
-                                <option value="pausa" ${st === 'pausa' ? 'selected' : ''}>⏸️ No requiere material</option>
+                                <option value="cotizacion" ${st === 'cotizacion' ? 'selected' : ''}>📋 Cotización</option>
+                                <option value="cerrado" ${st === 'cerrado' ? 'selected' : ''}>✅ Cerrada</option>
+                                <option value="pausa" ${st === 'pausa' ? 'selected' : ''}>⏸️ En pausa</option>
                             </select>
                         </td>
-                        <td class="py-3 px-3">
+                        <td class="py-2.5 px-2">
                             ${(() => {
                                 const hist = c.historialNotas || [];
                                 const cant = hist.length;
                                 if (cant === 0) {
                                     return `
-                                        <button type="button" onclick="abrirModalNotasComerciales('${normKey}', '${encodeURIComponent(c.nombre)}')" class="px-3 py-1.5 bg-slate-900 hover:bg-amber-500/20 text-slate-300 hover:text-amber-300 border border-slate-700 hover:border-amber-500/50 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap shadow-sm">
+                                        <button type="button" onclick="abrirModalNotasComerciales('${normKey}', '${encodeURIComponent(c.nombre)}')" class="w-full px-2 py-1.5 bg-slate-900 hover:bg-amber-500/20 text-slate-300 hover:text-amber-300 border border-slate-700 hover:border-amber-500/50 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer shadow-xs">
                                             <i class="fa-solid fa-note-sticky text-amber-400"></i>
-                                            <span>+ Agregar Nota</span>
+                                            <span>+ Nota</span>
                                         </button>
                                     `;
                                 } else {
                                     const ult = hist[0];
                                     const rawTxt = (ult.texto || '').replace(/"/g, '&quot;');
-                                    const corto = rawTxt.length > 28 ? rawTxt.substring(0, 28) + '...' : rawTxt;
+                                    const corto = rawTxt.length > 22 ? rawTxt.substring(0, 22) + '...' : rawTxt;
                                     const convLen = Array.isArray(ult.conversacion) ? ult.conversacion.length : 0;
                                     return `
-                                        <button type="button" onclick="abrirModalNotasComerciales('${normKey}', '${encodeURIComponent(c.nombre)}', '${ult.id || ''}')" title="Tocar para ver TODA la nota completa y su conversación (${cant} notas)" class="text-left px-2.5 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:border-amber-500/60 rounded-xl text-xs font-medium transition-all cursor-pointer flex flex-col gap-0.5 min-w-[180px] max-w-[250px] shadow-sm">
-                                            <div class="w-full flex items-center justify-between gap-2">
-                                                <div class="truncate flex items-center gap-1.5 min-w-0">
-                                                    <i class="fa-solid fa-note-sticky text-amber-400 shrink-0 text-xs"></i>
-                                                    <span class="truncate text-slate-200 text-[11px]">${corto}</span>
-                                                </div>
-                                                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500/30 text-amber-300 shrink-0">
-                                                    ${cant}
-                                                </span>
+                                        <button type="button" onclick="abrirModalNotasComerciales('${normKey}', '${encodeURIComponent(c.nombre)}', '${ult.id || ''}')" title="Tocar para ver TODA la nota completa (${cant} notas)" class="w-full text-left px-2 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:border-amber-500/60 rounded-xl text-[10px] font-medium transition-all cursor-pointer flex flex-col gap-0.5 shadow-xs">
+                                            <div class="w-full flex items-center justify-between gap-1">
+                                                <span class="truncate text-slate-200">${corto}</span>
+                                                <span class="px-1.5 rounded-full text-[9px] font-bold bg-amber-500/30 text-amber-300 shrink-0">${cant}</span>
                                             </div>
-                                            <div class="flex items-center gap-2 text-[9px] text-cyan-300 font-semibold">
-                                                ${ult.telefonoContacto ? `<span class="text-emerald-300 font-mono">📱 ${ult.telefonoContacto}</span>` : ''}
-                                                ${convLen > 0 ? `<span class="text-sky-300">💬 ${convLen} resp.</span>` : '<span>Ver completa →</span>'}
+                                            <div class="flex items-center justify-between text-[9px] text-cyan-300 font-semibold">
+                                                <span>${convLen > 0 ? `💬 ${convLen} resp.` : 'Ver toda →'}</span>
                                             </div>
                                         </button>
                                     `;
                                 }
                             })()}
                         </td>
-                        <td class="py-3 px-3 text-right whitespace-nowrap">
-                            <button onclick="contactarClienteSeguimientoWhatsApp('${encodeURIComponent(c.nombre)}')" title="Enviar mensaje comercial personalizado por WhatsApp" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-600/20 inline-flex items-center gap-1.5 cursor-pointer">
-                                <i class="fa-brands fa-whatsapp text-sm"></i> <span>Hablar</span>
-                            </button>
+                        <td class="py-2.5 px-2 text-right">
+                            <div class="flex flex-col items-end gap-1">
+                                <button onclick="contactarClienteSeguimientoWhatsApp('${encodeURIComponent(c.nombre)}')" title="Enviar mensaje comercial por WhatsApp" class="w-full justify-center px-2 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[11px] font-bold transition-all shadow-sm inline-flex items-center gap-1 cursor-pointer">
+                                    <i class="fa-brands fa-whatsapp text-xs"></i> <span>Hablar</span>
+                                </button>
+                                <button onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" title="Ver Expediente 360°" class="w-full justify-center px-2 py-1 bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-500/35 rounded-lg text-[10px] font-bold transition-all inline-flex items-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-address-card text-[10px]"></i> <span>360°</span>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -27514,6 +27934,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             const filtroMaterial = document.getElementById('seguimientoFiltroMaterial') ? document.getElementById('seguimientoFiltroMaterial').value : 'todos';
 
             let list = todosClientes.filter(c => {
+                if (String(filtroSegmento || '').startsWith('regresaron_')) return clienteRegresoEnPeriodo(c, filtroSegmento, '');
                 if (filtroSegmento === 'inactivos_30') return c.diasSinComprar > 30 && c.totalViajes > 0;
                 if (filtroSegmento === 'inactivos_15') return c.diasSinComprar > 15 && c.diasSinComprar <= 30 && c.totalViajes > 0;
                 if (filtroSegmento === 'activos_semana' || filtroSegmento === 'recientes_7') return c.diasSinComprar <= 7 && c.totalViajes > 0;
@@ -27613,6 +28034,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             const filtroMaterial = document.getElementById('seguimientoFiltroMaterial') ? document.getElementById('seguimientoFiltroMaterial').value : 'todos';
 
             let list = todosClientes.filter(c => {
+                if (String(filtroSegmento || '').startsWith('regresaron_')) return clienteRegresoEnPeriodo(c, filtroSegmento, '');
                 if (filtroSegmento === 'inactivos_30') return c.diasSinComprar > 30 && c.totalViajes > 0;
                 if (filtroSegmento === 'inactivos_15') return c.diasSinComprar > 15 && c.diasSinComprar <= 30 && c.totalViajes > 0;
                 if (filtroSegmento === 'activos_semana' || filtroSegmento === 'recientes_7') return c.diasSinComprar <= 7 && c.totalViajes > 0;
@@ -35240,6 +35662,477 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
 
         // Ejecutar inmediatamente para configurar clases y atributos al cargar el DOM
         aplicarModoDispositivo();
+
+        // =========================================================================
+        // ASISTENTE IA DE CONSULTAS EN VIVO DEL SISTEMA (LOGIFLOW IA)
+        // Responde preguntas en lenguaje natural sobre ventas, clientes, productos,
+        // fletes, pendientes, conductores, camiones, facturas/CCF y CRM en tiempo real.
+        // =========================================================================
+        let _historialChatIASistema = [];
+
+        function abrirModalAsistenteIASistema(preguntaInicial = '') {
+            const modal = document.getElementById('modalAsistenteIASistema');
+            if (!modal) return;
+            elevarModalAlFrente(modal);
+            modal.classList.remove('hidden');
+
+            if (_historialChatIASistema.length === 0) {
+                agregarMensajeChatIA('ia', `
+                    <div class="space-y-1.5">
+                        <div class="font-bold text-cyan-300">¡Hola! Soy LogiFlow IA ✨</div>
+                        <p class="text-slate-300 text-xs leading-relaxed">Pregúnteme cualquier dato en tiempo real sobre <strong>ventas, sucursales, clientes, quiénes regresaron a comprar, inactivos, facturas/CCF, productos JSON, utilidad, pendientes, conductores o camiones</strong>.</p>
+                    </div>
+                `);
+            }
+
+            const inp = document.getElementById('inputPreguntaIASistema');
+            if (preguntaInicial && inp) {
+                inp.value = preguntaInicial;
+                enviarPreguntaAsistenteIA();
+            } else {
+                setTimeout(() => inp?.focus(), 80);
+            }
+        }
+
+        function cerrarModalAsistenteIASistema() {
+            const modal = document.getElementById('modalAsistenteIASistema');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function limpiarChatAsistenteIA() {
+            _historialChatIASistema = [];
+            const cont = document.getElementById('chatMensajesIASistema');
+            if (cont) cont.innerHTML = '';
+            abrirModalAsistenteIASistema();
+        }
+
+        function agregarMensajeChatIA(rol, htmlContenido) {
+            _historialChatIASistema.push({ rol, html: htmlContenido, ts: Date.now() });
+            const cont = document.getElementById('chatMensajesIASistema');
+            if (!cont) return;
+            const esUser = rol === 'user';
+            const burbuja = document.createElement('div');
+            burbuja.className = esUser ? 'flex justify-end' : 'flex justify-start';
+            burbuja.innerHTML = esUser
+                ? `<div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-3.5 py-2.5 text-xs font-semibold shadow-md break-words">${escTxtDrive(htmlContenido)}</div>`
+                : `<div class="max-w-[94%] rounded-2xl rounded-tl-sm bg-slate-900/95 border border-slate-700/80 text-slate-200 px-3.5 py-3 text-xs shadow-md space-y-2 break-words">${htmlContenido}</div>`;
+            cont.appendChild(burbuja);
+            cont.scrollTop = cont.scrollHeight;
+        }
+
+        function enviarPreguntaRapidaIA(texto) {
+            const inp = document.getElementById('inputPreguntaIASistema');
+            if (inp) inp.value = texto;
+            enviarPreguntaAsistenteIA();
+        }
+
+        function enviarPreguntaAsistenteIA(ev) {
+            if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+            const inp = document.getElementById('inputPreguntaIASistema');
+            const pregunta = String(inp ? inp.value : '').trim();
+            if (!pregunta) return;
+            if (inp) inp.value = '';
+
+            agregarMensajeChatIA('user', pregunta);
+            try {
+                const respHtml = procesarPreguntaAsistenteIASistema(pregunta);
+                agregarMensajeChatIA('ia', respHtml);
+            } catch (errIa) {
+                agregarMensajeChatIA('ia', `<span class="text-rose-300">Ocurrió un error al consultar los datos: ${escTxtDrive(errIa.message)}</span>`);
+            }
+        }
+
+        function detectarPeriodoEnPreguntaIA(normQ) {
+            const hoy = new Date();
+            const hoyMid = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+            const filtrarFechaReg = (r, fn) => {
+                const d = (typeof parsearFechaRegistro === 'function') ? parsearFechaRegistro(r) : null;
+                if (!d || isNaN(d.getTime())) return false;
+                const dMid = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+                const diffDias = Math.round((hoyMid.getTime() - dMid.getTime()) / 86400000);
+                return fn(dMid, diffDias);
+            };
+
+            if (/\bhoy\b|\bpor\s*dia\b|\beste\s*dia\b/.test(normQ)) {
+                return { clave: 'hoy', etiqueta: 'Hoy', subRegreso: 'regresaron_hoy', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d === 0)) };
+            }
+            if (/\bayer\b/.test(normQ)) {
+                return { clave: 'ayer', etiqueta: 'Ayer', subRegreso: 'regresaron_semana', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d === 1)) };
+            }
+            if (/hace\s*3\s*sem|3\s*semanas|tres\s*semanas/.test(normQ)) {
+                return { clave: '3_semanas', etiqueta: 'Hace 3 Semanas (15-21d)', subRegreso: 'regresaron_3_semanas', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d > 14 && d <= 21)) };
+            }
+            if (/hace\s*2\s*sem|2\s*semanas|dos\s*semanas/.test(normQ)) {
+                return { clave: '2_semanas', etiqueta: 'Hace 2 Semanas (8-14d)', subRegreso: 'regresaron_2_semanas', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d > 7 && d <= 14)) };
+            }
+            if (/esta\s*semana|ultima\s*semana|\bsemana\b/.test(normQ)) {
+                return { clave: 'semana', etiqueta: 'Esta Semana (≤7 días)', subRegreso: 'regresaron_semana', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d >= 0 && d <= 7)) };
+            }
+            if (/mes\s*pasado|mes\s*anterior/.test(normQ)) {
+                const mAnt = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
+                return { clave: 'mes_pasado', etiqueta: 'Mes Pasado', subRegreso: 'regresaron_anio', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (dt) => dt.getMonth() === mAnt.getMonth() && dt.getFullYear() === mAnt.getFullYear())) };
+            }
+            if (/este\s*mes|\bmes\b|mensual/.test(normQ)) {
+                return { clave: 'mes', etiqueta: 'Este Mes', subRegreso: 'regresaron_mes', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (dt) => dt.getMonth() === hoy.getMonth() && dt.getFullYear() === hoy.getFullYear())) };
+            }
+            if (/este\s*ano|\bano\b|\banos\b|anual/.test(normQ)) {
+                return { clave: 'anio', etiqueta: `Este Año (${hoy.getFullYear()})`, subRegreso: 'regresaron_anio', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (dt) => dt.getFullYear() === hoy.getFullYear())) };
+            }
+            return { clave: 'todos', etiqueta: 'Histórico Completo', subRegreso: 'regresaron_todos', filtrar: (arr) => arr };
+        }
+
+        function detectarSucursalEnPreguntaIA(normQ) {
+            if (normQ.includes('matriz')) return 'FG MATRIZ';
+            if (normQ.includes('hierrogar')) return 'FG HIERROGAR';
+            if (normQ.includes('comalapa')) return 'FG COMALAPA';
+            if (normQ.includes('aguila')) return 'CONSTRUGAR AGUILA';
+            if (normQ.includes('autopista')) return 'CONSTRUGAR AUTOPISTA';
+            if (normQ.includes('vinedo')) return 'FG VIÑEDO';
+            if (normQ.includes('local l6') || /\bl6\b/.test(normQ)) return 'Local L6';
+            return '';
+        }
+
+        function procesarPreguntaAsistenteIASistema(pregunta) {
+            const rawQ = String(pregunta || '').trim();
+            const normQ = rawQ.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const fmtUsd = (n) => `$${(Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            const todosReg = (typeof registrosGlobales !== 'undefined' && Array.isArray(registrosGlobales)) ? registrosGlobales : [];
+            const periodo = detectarPeriodoEnPreguntaIA(normQ);
+            const sucFiltro = detectarSucursalEnPreguntaIA(normQ);
+            let regBase = periodo.filtrar(todosReg);
+            if (sucFiltro) {
+                regBase = regBase.filter(r => {
+                    const o = (typeof normalizarSucursalOrigenOficial === 'function') ? normalizarSucursalOrigenOficial(r.origen, '') : String(r.origen || '');
+                    return o.toUpperCase() === sucFiltro.toUpperCase();
+                });
+            }
+
+            const todosClientes = (typeof calcularMetricasCompletasClientes === 'function') ? calcularMetricasCompletasClientes() : [];
+
+            // 1. BÚSQUEDA DIRECTA DE FACTURA / CCF POR NÚMERO (ej. "factura 12450", "ccf 815", "#428")
+            const matchFactNum = normQ.match(/(?:factura|fact|fac|ccf|credito\s*fiscal|#)\s*[-:#]?\s*0*(\d{2,10})\b/);
+            if (matchFactNum) {
+                const numBusq = matchFactNum[1];
+                const hits = todosReg.filter(r => {
+                    const f = String(r.factura || '').toLowerCase();
+                    return f.includes(numBusq) || (Array.isArray(r.subFacturas) && r.subFacturas.some(s => String(s.numero || s.factura || '').includes(numBusq)));
+                });
+                if (hits.length > 0) {
+                    const itemsHtml = hits.slice(0, 6).map(r => {
+                        const montoR = (typeof calcularMontoOficialConsolidadoRegistro === 'function') ? calcularMontoOficialConsolidadoRegistro(r) : (Number(r.monto) || 0);
+                        const ent = (typeof esRegistroEntregado === 'function' && esRegistroEntregado(r));
+                        const prods = (typeof extraerItemsJsonDeRegistro === 'function') ? extraerItemsJsonDeRegistro(r) : [];
+                        return `
+                            <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-700/80 space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-mono font-bold text-amber-300">${escTxtDrive(r.factura)}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ent ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${ent ? 'Entregado' : (r.estado || 'Pendiente')}</span>
+                                </div>
+                                <div class="text-slate-200 font-semibold">${escTxtDrive(r.cliente || 'Consumidor Final')} • <span class="text-cyan-300">${escTxtDrive(r.origen || 'FG MATRIZ')}</span></div>
+                                <div class="text-[11px] text-slate-400">Mercadería: <strong class="text-emerald-400">${fmtUsd(montoR)}</strong> • Flete: <strong class="text-blue-300">${fmtUsd(r.transporte)}</strong> • Fecha: ${escTxtDrive(formatearFechaDisplay(r.fechaProgramada || r.fecha))}</div>
+                                <div class="text-[11px] text-slate-400">Conductor: ${escTxtDrive(r.conductor || 'Sin asignar')} (${escTxtDrive(r.camion || '-')}) • ${prods.length > 0 ? `${prods.length} productos JSON` : 'Sin JSON'}</div>
+                                <div class="pt-1"><button type="button" onclick="abrirModalPrevisualizarFactura('${encodeURIComponent(r.factura)}')" class="px-2.5 py-1 bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/40 rounded-lg text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-file-invoice mr-1"></i>Abrir Hoja</button></div>
+                            </div>
+                        `;
+                    }).join('');
+                    return `<div class="font-bold text-emerald-300">Encontré ${hits.length} registro(s) con el número #${numBusq}:</div><div class="space-y-2">${itemsHtml}</div>`;
+                }
+                return `<div class="text-amber-300">No encontré ninguna Factura o CCF con el número <strong>#${numBusq}</strong> en los registros cargados.</div>`;
+            }
+
+            // 2. CLIENTES QUE REGRESARON A COMPRAR
+            if (/regres|volvier|volvio|recompra|reactivad/.test(normQ)) {
+                const subR = periodo.subRegreso || 'regresaron_semana';
+                const listaReg = obtenerClientesFiltradosParaSubTipoCrm(todosClientes, subR)
+                    .filter(c => !sucFiltro || c.sucursalesArr.includes(sucFiltro) || c.sucursalPrincipal === sucFiltro)
+                    .sort((a, b) => (b.totalCompras || 0) - (a.totalCompras || 0));
+                const montoSum = listaReg.reduce((s, c) => s + (Number(c.totalCompras) || 0), 0);
+                const topHtml = listaReg.slice(0, 8).map((c, idx) => `
+                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
+                        <div class="min-w-0">
+                            <button type="button" onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" class="font-bold text-cyan-300 hover:underline text-left truncate block cursor-pointer">${idx + 1}. ${escTxtDrive(c.nombre)}</button>
+                            <span class="text-[10px] text-slate-400">Últ. compra: ${c.ultimaFechaStr} • Volvió tras ${c.diasAntesDeRegresar || 1}d • ${c.totalFechasCompra} días con compra</span>
+                        </div>
+                        <span class="font-mono font-bold text-emerald-400 shrink-0">${fmtUsd(c.totalCompras)}</span>
+                    </div>
+                `).join('');
+                return `
+                    <div class="font-bold text-indigo-300">🔄 Clientes que Regresaron a Comprar (${periodo.etiqueta}${sucFiltro ? ' • ' + sucFiltro : ''})</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="p-2 rounded-xl bg-slate-950 border border-indigo-500/30"><span class="text-[10px] text-slate-400 block">Clientes que regresaron</span><strong class="text-base text-indigo-300">${listaReg.length}</strong></div>
+                        <div class="p-2 rounded-xl bg-slate-950 border border-emerald-500/30"><span class="text-[10px] text-slate-400 block">Compra acumulada</span><strong class="text-base text-emerald-400 font-mono">${fmtUsd(montoSum)}</strong></div>
+                    </div>
+                    ${listaReg.length > 0 ? `<div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">${topHtml}</div>` : '<p class="text-slate-400">No hay clientes recurrentes registrados en este período.</p>'}
+                    <button type="button" onclick="cerrarModalAsistenteIASistema(); abrirModalKpiDetalle('crm_${subR}')" class="px-3 py-1.5 bg-indigo-600/30 hover:bg-indigo-600/45 text-indigo-200 border border-indigo-400/40 rounded-lg text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-up-right-from-square mr-1"></i>Ver lista completa en ventana KPI</button>
+                `;
+            }
+
+            // 3. CLIENTES INACTIVOS / EN RIESGO / NOTAS COMERCIALES
+            if (/inactivo|en riesgo|sin comprar|notas comercial|seguimiento|contactad/.test(normQ)) {
+                const inact30 = todosClientes.filter(c => c.diasSinComprar > 30 && c.totalViajes > 0 && (!sucFiltro || c.sucursalesArr.includes(sucFiltro)));
+                const riesgo15 = todosClientes.filter(c => c.diasSinComprar > 15 && c.diasSinComprar <= 30 && c.totalViajes > 0 && (!sucFiltro || c.sucursalesArr.includes(sucFiltro)));
+                const conNotas = obtenerClientesFiltradosParaSubTipoCrm(todosClientes, 'con_notas');
+                const targetLista = /riesgo/.test(normQ) ? riesgo15 : (/nota|contact/.test(normQ) ? conNotas : inact30);
+                const targetKpi = /riesgo/.test(normQ) ? 'crm_inactivos_15' : (/nota|contact/.test(normQ) ? 'crm_con_notas' : 'crm_inactivos_30');
+                const topHtml = targetLista.sort((a, b) => (b.totalCompras || 0) - (a.totalCompras || 0)).slice(0, 6).map((c, idx) => `
+                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
+                        <button type="button" onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" class="font-bold text-amber-300 hover:underline text-left truncate cursor-pointer">${idx + 1}. ${escTxtDrive(c.nombre)} <span class="text-[10px] text-slate-400 font-normal">(${c.diasSinComprar}d)</span></button>
+                        <span class="font-mono font-bold text-emerald-400 shrink-0">${fmtUsd(c.totalCompras)}</span>
+                    </div>
+                `).join('');
+                return `
+                    <div class="font-bold text-amber-300">📊 Estado de Fidelización & Riesgo CRM${sucFiltro ? ' • ' + sucFiltro : ''}</div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="p-2 rounded-xl bg-slate-950 border border-rose-500/30"><span class="text-[10px] text-rose-300 block">Inactivos &gt;30d</span><strong class="text-base text-rose-400">${inact30.length}</strong></div>
+                        <div class="p-2 rounded-xl bg-slate-950 border border-amber-500/30"><span class="text-[10px] text-amber-300 block">En Riesgo 15-30d</span><strong class="text-base text-amber-300">${riesgo15.length}</strong></div>
+                        <div class="p-2 rounded-xl bg-slate-950 border border-cyan-500/30"><span class="text-[10px] text-cyan-300 block">Con Notas CRM</span><strong class="text-base text-cyan-300">${conNotas.length}</strong></div>
+                    </div>
+                    ${topHtml ? `<div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">${topHtml}</div>` : ''}
+                    <button type="button" onclick="cerrarModalAsistenteIASistema(); abrirModalKpiDetalle('${targetKpi}')" class="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 rounded-lg text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-users mr-1"></i>Abrir lista completa</button>
+                `;
+            }
+
+            // 4. PENDIENTES DE ENTREGA / POR COBRAR / SIN JSON / MULTIVIAJES
+            if (/pendiente|sin entregar|por cobrar|no cancelada|sin json|multiviaje/.test(normQ)) {
+                const pendientes = regBase.filter(r => typeof esRegistroEntregado === 'function' ? !esRegistroEntregado(r) : r.estado !== 'Entregado');
+                const porCobrar = regBase.filter(r => String(r.estadoFactura || '').toLowerCase().includes('cobrar'));
+                const sinJson = regBase.filter(r => !(r.jsonData || r.jsonRaw) && !String(r.factura || '').toLowerCase().startsWith('traslado'));
+                const listaMostrar = /cobrar|cancelada/.test(normQ) ? porCobrar : (/sin json/.test(normQ) ? sinJson : pendientes);
+                const montoMostrar = sumarMontoFacturadoUnico(listaMostrar);
+                const filasHtml = listaMostrar.slice(0, 6).map(r => `
+                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
+                        <div class="min-w-0">
+                            <button type="button" onclick="abrirModalPrevisualizarFactura('${encodeURIComponent(r.factura)}')" class="font-mono font-bold text-amber-300 hover:underline cursor-pointer">${escTxtDrive(r.factura)}</button>
+                            <span class="text-[11px] text-slate-300 ml-1">${escTxtDrive(r.cliente || 'Cliente')}</span>
+                            <span class="block text-[10px] text-slate-400">${escTxtDrive(r.origen || '')} • ${escTxtDrive(r.conductor || 'Sin asignar')} • ${formatearFechaDisplay(r.fechaProgramada || r.fecha)}</span>
+                        </div>
+                        <span class="font-mono font-bold text-emerald-400 shrink-0">${fmtUsd(calcularMontoOficialConsolidadoRegistro(r))}</span>
+                    </div>
+                `).join('');
+                return `
+                    <div class="font-bold text-amber-300">⏳ Control Operativo (${periodo.etiqueta}${sucFiltro ? ' • ' + sucFiltro : ''})</div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="p-2 rounded-xl bg-slate-950 border border-amber-500/30"><span class="text-[10px] text-slate-400 block">Pendientes</span><strong class="text-base text-amber-300">${pendientes.length}</strong></div>
+                        <div class="p-2 rounded-xl bg-slate-950 border border-rose-500/30"><span class="text-[10px] text-slate-400 block">Por Cobrar</span><strong class="text-base text-rose-400">${porCobrar.length}</strong></div>
+                        <div class="p-2 rounded-xl bg-slate-950 border border-slate-700"><span class="text-[10px] text-slate-400 block">Sin JSON</span><strong class="text-base text-slate-200">${sinJson.length}</strong></div>
+                    </div>
+                    <div class="text-[11px] text-slate-300">Monto facturado en este grupo: <strong class="text-emerald-400 font-mono">${fmtUsd(montoMostrar)}</strong></div>
+                    ${filasHtml ? `<div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">${filasHtml}</div>` : '<p class="text-emerald-400 font-semibold">¡Todo al día, 0 pendientes en este filtro!</p>'}
+                `;
+            }
+
+            // 5. CONDUCTORES / EMPLEADOS
+            if (/conductor|chofer|empleado|motorista|quien lleva mas viajes/.test(normQ)) {
+                const mapCond = {};
+                regBase.forEach(r => {
+                    const nom = String(r.conductor || 'Sin Asignar').trim();
+                    if (!mapCond[nom]) mapCond[nom] = { nombre: nom, viajes: 0, entregados: 0, flete: 0, lista: [] };
+                    mapCond[nom].viajes++;
+                    if (typeof esRegistroEntregado === 'function' && esRegistroEntregado(r)) mapCond[nom].entregados++;
+                    mapCond[nom].flete += (Number(r.transporte) || 0);
+                    mapCond[nom].lista.push(r);
+                });
+                const ranking = Object.values(mapCond).sort((a, b) => b.viajes - a.viajes);
+                const matchUno = ranking.find(x => x.nombre.length >= 4 && normQ.includes(x.nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
+                const mostrar = matchUno ? [matchUno] : ranking.slice(0, 8);
+                const htmlC = mostrar.map((d, idx) => `
+                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
+                        <div>
+                            <strong class="text-slate-100">${idx + 1}. ${escTxtDrive(d.nombre)}</strong>
+                            <span class="block text-[10px] text-slate-400">${d.viajes} viajes (${d.entregados} entregados) • Facturado: ${fmtUsd(sumarMontoFacturadoUnico(d.lista))}</span>
+                        </div>
+                        <span class="font-mono font-bold text-blue-300 shrink-0">Flete ${fmtUsd(d.flete)}</span>
+                    </div>
+                `).join('');
+                return `<div class="font-bold text-cyan-300">🚚 Rendimiento por Conductor (${periodo.etiqueta}${sucFiltro ? ' • ' + sucFiltro : ''})</div><div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">${htmlC || 'Sin registros de conductores.'}</div>`;
+            }
+
+            // 6. CAMIONES / FLOTA / EQUIPOS
+            if (/camion|flota|equipo|\beq\s*\d+/.test(normQ)) {
+                const mapCam = {};
+                regBase.forEach(r => {
+                    const cam = String(r.camion || 'Sin Unidad').trim();
+                    if (!mapCam[cam]) mapCam[cam] = { camion: cam, viajes: 0, flete: 0, lista: [] };
+                    mapCam[cam].viajes++;
+                    mapCam[cam].flete += (Number(r.transporte) || 0);
+                    mapCam[cam].lista.push(r);
+                });
+                const ranking = Object.values(mapCam).sort((a, b) => b.viajes - a.viajes);
+                const matchCam = ranking.find(x => normQ.includes(x.camion.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
+                const mostrar = matchCam ? [matchCam] : ranking.slice(0, 8);
+                const htmlCam = mostrar.map((u, idx) => `
+                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
+                        <div>
+                            <strong class="text-amber-300">${idx + 1}. ${escTxtDrive(u.camion)}</strong>
+                            <span class="block text-[10px] text-slate-400">${u.viajes} viajes • Mercadería: ${fmtUsd(sumarMontoFacturadoUnico(u.lista))}</span>
+                        </div>
+                        <span class="font-mono font-bold text-emerald-400 shrink-0">Flete ${fmtUsd(u.flete)}</span>
+                    </div>
+                `).join('');
+                return `<div class="font-bold text-amber-300">🚛 Flota / Camiones (${periodo.etiqueta}${sucFiltro ? ' • ' + sucFiltro : ''})</div><div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">${htmlCam || 'Sin registros de unidades.'}</div>`;
+            }
+
+            // 7. PRODUCTOS, CATEGORÍAS, COSTOS Y RENTABILIDAD (JSON)
+            if (/producto|mas vendido|utilidad|margen|costo|cemento|hierro|varilla|arena|grava|piedrin|petreo|lamina|techo|bloque|pintura|pvc|madera|ceramica/.test(normQ)) {
+                const analisis = (typeof analizarDemandaProductosYCategorias === 'function') ? analizarDemandaProductosYCategorias(regBase) : { productosLista: [], categoriasLista: [] };
+                const prods = analisis.productosLista || [];
+                const palabrasFiltro = normQ.split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !['producto', 'productos', 'vendido', 'vendidos', 'cuanto', 'vendio', 'quien', 'compro', 'margen', 'utilidad', 'costo', 'costos', 'categoria', 'este', 'esta', 'semana', 'mes', 'ano', 'para', 'sobre', 'dame', 'dato'].includes(w));
+                let filtradosP = prods;
+                if (palabrasFiltro.length > 0) {
+                    const sub = prods.filter(p => {
+                        const txt = `${p.nombre} ${p.categoria} ${p.codigo}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                        return palabrasFiltro.some(w => txt.includes(w));
+                    });
+                    if (sub.length > 0) filtradosP = sub;
+                }
+                const totalMontoP = filtradosP.reduce((s, p) => s + (Number(p.montoTotal) || 0), 0);
+                const totalUnidP = filtradosP.reduce((s, p) => s + (Number(p.cantidadTotal) || 0), 0);
+                const topHtml = filtradosP.slice(0, 7).map((p, idx) => `
+                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
+                        <div class="min-w-0">
+                            <strong class="text-slate-100 block truncate">${idx + 1}. ${escTxtDrive(p.nombre)}</strong>
+                            <span class="text-[10px] text-slate-400">${p.cantidadTotal.toLocaleString('en-US')} u. • ${p.pedidosCount} facturas • ${escTxtDrive(p.categoria)}</span>
+                        </div>
+                        <span class="font-mono font-bold text-emerald-400 shrink-0">${fmtUsd(p.montoTotal)}</span>
+                    </div>
+                `).join('');
+                return `
+                    <div class="font-bold text-cyan-300">📦 Análisis de Productos JSON (${periodo.etiqueta}${sucFiltro ? ' • ' + sucFiltro : ''})</div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="p-2 rounded-xl bg-slate-950 border border-cyan-500/30"><span class="text-[10px] text-slate-400 block">Productos</span><strong class="text-base text-cyan-300">${filtradosP.length}</strong></div>
+                        <div class="p-2 rounded-xl bg-slate-950 border border-slate-700"><span class="text-[10px] text-slate-400 block">Unidades</span><strong class="text-base text-slate-200">${totalUnidP.toLocaleString('en-US')}</strong></div>
+                        <div class="p-2 rounded-xl bg-slate-950 border border-emerald-500/30"><span class="text-[10px] text-slate-400 block">Vendido c/IVA</span><strong class="text-sm text-emerald-400 font-mono">${fmtUsd(totalMontoP)}</strong></div>
+                    </div>
+                    ${topHtml ? `<div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">${topHtml}</div>` : '<p class="text-slate-400">No se encontraron productos JSON para ese filtro.</p>'}
+                `;
+            }
+
+            // 8. TOP CLIENTES O BÚSQUEDA DE UN CLIENTE ESPECÍFICO POR NOMBRE
+            if (/top\s*\d*\s*cliente|mejor(?:es)?\s*cliente|quien\s*compra\s*mas/.test(normQ)) {
+                const topCli = [...todosClientes].filter(c => c.totalViajes > 0 && (!sucFiltro || c.sucursalesArr.includes(sucFiltro))).sort((a, b) => (b.totalCompras || 0) - (a.totalCompras || 0)).slice(0, 7);
+                const htmlTop = topCli.map((c, idx) => `
+                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
+                        <div class="min-w-0">
+                            <button type="button" onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" class="font-bold text-cyan-300 hover:underline text-left truncate block cursor-pointer">${idx + 1}. ${escTxtDrive(c.nombre)}</button>
+                            <span class="text-[10px] text-slate-400">${c.totalViajes} viajes • ${escTxtDrive(c.sucursalPrincipal)} • Últ: ${c.ultimaFechaStr}</span>
+                        </div>
+                        <span class="font-mono font-bold text-emerald-400 shrink-0">${fmtUsd(c.totalCompras)}</span>
+                    </div>
+                `).join('');
+                return `<div class="font-bold text-amber-300">🏆 Top Clientes${sucFiltro ? ' • ' + sucFiltro : ''}</div><div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">${htmlTop}</div>`;
+            }
+
+            // Buscar si la pregunta menciona un cliente específico del catálogo
+            const stopCli = new Set(['cuanto', 'compro', 'cliente', 'datos', 'dame', 'informacion', 'sobre', 'telefono', 'historial', 'ultima', 'compra', 'lleva', 'productos', 'facturas', 'para', 'del', 'las', 'los', 'que', 'como', 'esta', 'este', 'tiene']);
+            const tokensPregunta = normQ.split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !stopCli.has(w));
+            if (tokensPregunta.length > 0 && !/venta|resumen|sucursal|flete|transporte|total/.test(normQ)) {
+                const cliMatch = todosClientes.find(c => {
+                    const nc = String(c.nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                    return nc.length >= 4 && (normQ.includes(nc) || (tokensPregunta.length >= 1 && tokensPregunta.every(tk => nc.includes(tk))));
+                });
+                if (cliMatch) {
+                    return `
+                        <div class="font-bold text-cyan-300">👤 Ficha Rápida: ${escTxtDrive(cliMatch.nombre)}</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="p-2 rounded-xl bg-slate-950 border border-emerald-500/30"><span class="text-[10px] text-slate-400 block">Total Comprado</span><strong class="text-base text-emerald-400 font-mono">${fmtUsd(cliMatch.totalCompras)}</strong></div>
+                            <div class="p-2 rounded-xl bg-slate-950 border border-slate-700"><span class="text-[10px] text-slate-400 block">Viajes / Última Compra</span><strong class="text-xs text-slate-100">${cliMatch.totalViajes} viajes • ${cliMatch.ultimaFechaStr}</strong></div>
+                        </div>
+                        <div class="text-[11px] text-slate-300 space-y-1">
+                            <div><strong>Teléfono:</strong> ${escTxtDrive(cliMatch.telefono || 'Sin registrar')} • <strong>Sucursal:</strong> ${escTxtDrive(cliMatch.sucursalPrincipal)}</div>
+                            <div><strong>Materiales habituales:</strong> ${escTxtDrive((cliMatch.materialesHabituales || []).join(', ') || 'Sin historial')}</div>
+                            <div><strong>Estado CRM:</strong> ${cliMatch.esClienteRegreso ? `🔄 Cliente recurrente (volvió tras ${cliMatch.diasAntesDeRegresar}d)` : 'Compra única'} • ${cliMatch.diasSinComprar < 9999 ? `Hace ${cliMatch.diasSinComprar} días` : 'Sin compras'}</div>
+                        </div>
+                        <button type="button" onclick="cerrarModalAsistenteIASistema(); abrirModalExpedienteCliente('${encodeURIComponent(cliMatch.nombre)}')" class="px-3 py-1.5 bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/40 rounded-lg text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-address-card mr-1"></i>Abrir Expediente 360°</button>
+                    `;
+                }
+            }
+
+            // 9. RESUMEN GENERAL / VENTAS / FACTURACIÓN / FLETES POR SUCURSAL
+            const totalFact = sumarMontoFacturadoUnico(regBase);
+            const totalFlete = regBase.reduce((s, r) => s + (Number(r.transporte) || 0), 0);
+            const entregadosCnt = regBase.filter(r => typeof esRegistroEntregado === 'function' ? esRegistroEntregado(r) : r.estado === 'Entregado').length;
+            const pendientesCnt = regBase.length - entregadosCnt;
+            const sucMap = {};
+            regBase.forEach(r => {
+                const sNom = (typeof normalizarSucursalOrigenOficial === 'function') ? normalizarSucursalOrigenOficial(r.origen, 'FG MATRIZ') : (r.origen || 'FG MATRIZ');
+                if (!sucMap[sNom]) sucMap[sNom] = [];
+                sucMap[sNom].push(r);
+            });
+            const sucHtml = Object.keys(sucMap)
+                .map(s => ({ nom: s, viajes: sucMap[s].length, monto: sumarMontoFacturadoUnico(sucMap[s]), flete: sucMap[s].reduce((a, x) => a + (Number(x.transporte) || 0), 0) }))
+                .sort((a, b) => b.monto - a.monto)
+                .map(s => `
+                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
+                        <span class="font-semibold text-slate-200">${escTxtDrive(s.nom)} <span class="text-[10px] text-slate-400">(${s.viajes} viajes)</span></span>
+                        <span class="font-mono font-bold text-emerald-400">${fmtUsd(s.monto)} <span class="text-[10px] text-blue-300 font-normal">• Flete ${fmtUsd(s.flete)}</span></span>
+                    </div>
+                `).join('');
+
+            return `
+                <div class="font-bold text-emerald-300">📊 Resumen del Sistema — ${periodo.etiqueta}${sucFiltro ? ' • ' + sucFiltro : ''}</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div class="p-2 rounded-xl bg-slate-950 border border-emerald-500/30"><span class="text-[10px] text-slate-400 block">Total Facturado</span><strong class="text-sm text-emerald-400 font-mono">${fmtUsd(totalFact)}</strong></div>
+                    <div class="p-2 rounded-xl bg-slate-950 border border-blue-500/30"><span class="text-[10px] text-slate-400 block">Total Fletes</span><strong class="text-sm text-blue-300 font-mono">${fmtUsd(totalFlete)}</strong></div>
+                    <div class="p-2 rounded-xl bg-slate-950 border border-slate-700"><span class="text-[10px] text-slate-400 block">Viajes / Entreg.</span><strong class="text-sm text-slate-100">${regBase.length} / ${entregadosCnt}</strong></div>
+                    <div class="p-2 rounded-xl bg-slate-950 border border-amber-500/30"><span class="text-[10px] text-slate-400 block">Pendientes</span><strong class="text-sm text-amber-300">${pendientesCnt}</strong></div>
+                </div>
+                ${sucHtml ? `<div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800 space-y-0.5"><div class="text-[10px] uppercase font-bold text-slate-400 mb-1">Desglose por Sucursal</div>${sucHtml}</div>` : '<p class="text-slate-400">No hay registros en este período.</p>'}
+            `;
+        }
     </script>
+
+    <!-- BOTÓN FLOTANTE ASISTENTE IA DEL SISTEMA (VISIBLE EN TODO EL PANEL) -->
+    <button type="button" id="btnFlotanteAsistenteIA" onclick="abrirModalAsistenteIASistema()" title="Abrir Asistente IA para consultar cualquier dato del sistema" class="print:hidden fixed bottom-5 right-5 z-[85] px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-extrabold text-xs shadow-2xl shadow-indigo-500/40 border border-cyan-300/40 flex items-center gap-2 cursor-pointer transition-all hover:scale-105">
+        <i class="fa-solid fa-wand-magic-sparkles text-amber-300 text-sm"></i>
+        <span>Preguntar a IA</span>
+    </button>
+
+    <!-- MODAL ASISTENTE IA DE CONSULTAS DEL SISTEMA -->
+    <div id="modalAsistenteIASistema" class="print:hidden fixed inset-0 bg-black/75 backdrop-blur-md z-[140] hidden flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-darkCard border border-indigo-500/50 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-800 bg-slate-900/95 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 text-white flex items-center justify-center text-lg shadow-lg shrink-0">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-sm sm:text-base font-extrabold text-white truncate">LogiFlow IA — Consultas del Sistema</h3>
+                        <p class="text-[11px] text-slate-400 truncate">Consulte ventas, clientes, recompra, facturas/CCF, productos, flota o conductores al instante.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="limpiarChatAsistenteIA()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-[11px] font-bold cursor-pointer transition-colors" title="Nueva conversación">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                    <button type="button" onclick="cerrarModalAsistenteIASistema()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Preguntas Rápidas Sugeridas -->
+            <div class="px-4 py-2.5 bg-slate-950/70 border-b border-slate-800/80 flex items-center gap-1.5 overflow-x-auto shrink-0">
+                <button type="button" onclick="enviarPreguntaRapidaIA('Resumen de ventas hoy')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-indigo-600/30 text-slate-200 border border-slate-700 hover:border-indigo-400/50 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">📊 Ventas hoy</button>
+                <button type="button" onclick="enviarPreguntaRapidaIA('¿Quiénes regresaron a comprar esta semana?')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">🔄 Regresaron esta semana</button>
+                <button type="button" onclick="enviarPreguntaRapidaIA('¿Cuántas facturas pendientes de entrega hay?')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-amber-600/25 text-amber-200 border border-amber-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">⏳ Pendientes</button>
+                <button type="button" onclick="enviarPreguntaRapidaIA('Top 5 mejores clientes')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-emerald-600/25 text-emerald-200 border border-emerald-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">🏆 Top clientes</button>
+                <button type="button" onclick="enviarPreguntaRapidaIA('Productos más vendidos este mes')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-cyan-600/25 text-cyan-200 border border-cyan-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">📦 Productos top</button>
+                <button type="button" onclick="enviarPreguntaRapidaIA('Viajes por conductor este mes')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-blue-600/25 text-blue-200 border border-blue-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">🚚 Conductores</button>
+                <button type="button" onclick="enviarPreguntaRapidaIA('Clientes inactivos más de 30 días')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-rose-600/25 text-rose-200 border border-rose-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">🚨 Inactivos &gt;30d</button>
+            </div>
+
+            <!-- Historial de Mensajes -->
+            <div id="chatMensajesIASistema" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-950/40 min-h-[280px]"></div>
+
+            <!-- Barra de Entrada -->
+            <form onsubmit="enviarPreguntaAsistenteIA(event)" class="p-3.5 border-t border-slate-800 bg-slate-900/95 flex items-center gap-2 shrink-0">
+                <input type="text" id="inputPreguntaIASistema" autocomplete="off" placeholder="Pregunte lo que necesite... Ej: ventas FG MATRIZ este mes, factura 815, cuánto cemento se vendió..." class="flex-1 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
+                <button type="submit" class="px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shadow-md shrink-0">
+                    <i class="fa-solid fa-paper-plane"></i> <span>Preguntar</span>
+                </button>
+            </form>
+        </div>
+    </div>
 </body>
 </html>
