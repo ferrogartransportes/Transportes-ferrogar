@@ -2484,8 +2484,8 @@
                                     <p class="text-[11px] text-slate-400 mt-0.5">Contacte clientes, mida quiénes regresaron a comprar y gestione notas comerciales sin salir de pantalla.</p>
                                 </div>
                                 <div class="flex items-center gap-2 shrink-0 flex-wrap">
-                                    <button type="button" onclick="abrirModalAsistenteIASistema('¿Qué clientes regresaron a comprar esta semana y cuáles están inactivos?')" class="px-3 py-1.5 bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white rounded-xl text-xs transition-all flex items-center gap-1.5 font-bold cursor-pointer shadow-md">
-                                        <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Consultar IA</span>
+                                    <button type="button" onclick="abrirModalAsistenteIASistema('¿Qué clientes regresaron a comprar esta semana y cuáles están inactivos?')" class="px-3 py-1.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-xl text-xs transition-all flex items-center gap-1.5 font-bold cursor-pointer shadow-md border border-cyan-400/40">
+                                        <i class="fa-solid fa-microchip"></i> <span>Preguntar a JARVIS</span>
                                     </button>
                                     <button onclick="exportarSeguimientoExcel()" title="Descargar lista de seguimiento en Excel" class="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs transition-all flex items-center gap-1.5 font-bold cursor-pointer">
                                         <i class="fa-solid fa-file-excel"></i> <span>Excel</span>
@@ -11839,27 +11839,24 @@
                     window._ultimoNumeroDriveAsignacion = num;
                     window._ultimaRespuestaDriveAsignacion = data;
 
-                    if (listaCoinc.length > 1) {
-                        if (statusEl) {
-                            statusEl.innerHTML = `
-                                <div class="p-3 rounded-xl bg-amber-950/70 border border-amber-500/50 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2 shadow-md">
-                                    <div class="flex items-center gap-2">
-                                        <span class="w-6 h-6 rounded-lg bg-amber-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-layer-group"></i></span>
-                                        <div>
-                                            <span class="font-bold text-amber-300">Se encontraron ${listaCoinc.length} documentos con #${escTxtDrive(num)}</span>
-                                            <span class="block text-[11px] text-slate-300">Seleccione cuál Factura o Crédito Fiscal corresponde en la ventana emergente.</span>
-                                        </div>
+                    const cantOpciones = Math.max(1, listaCoinc.length);
+                    if (statusEl) {
+                        statusEl.innerHTML = `
+                            <div class="p-3 rounded-xl bg-amber-950/70 border border-amber-500/50 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2 shadow-md">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-lg bg-amber-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-layer-group"></i></span>
+                                    <div>
+                                        <span class="font-bold text-amber-300">${cantOpciones > 1 ? `Se encontraron ${cantOpciones} documentos con #${escTxtDrive(num)}` : `Documento encontrado para #${escTxtDrive(num)}`}</span>
+                                        <span class="block text-[11px] text-slate-300">Seleccione Factura o Crédito Fiscal en la ventana emergente para vincularlo.</span>
                                     </div>
-                                    <button type="button" onclick="reabrirSelectorCoincidenciasDriveAsignacion()" class="px-3 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-all">
-                                        <i class="fa-solid fa-list-check"></i> <span>Elegir documento (${listaCoinc.length})</span>
-                                    </button>
                                 </div>
-                            `;
-                        }
-                        abrirModalConfirmarVinculacionDrive(num, data, 'asignacion');
-                    } else {
-                        aplicarResultadoDriveEnAsignacion(num, data);
+                                <button type="button" onclick="reabrirSelectorCoincidenciasDriveAsignacion()" class="px-3 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-all">
+                                    <i class="fa-solid fa-list-check"></i> <span>Escoger documento (${cantOpciones})</span>
+                                </button>
+                            </div>
+                        `;
                     }
+                    abrirModalConfirmarVinculacionDrive(num, data, 'asignacion');
                 } else {
                     const numEsc = String(num).replace(/'/g, "\\'");
                     if (statusEl) {
@@ -12467,11 +12464,7 @@
                     const listaCoinc = Array.isArray(data.coincidencias) ? data.coincidencias : [];
                     window._ultimaRespuestaDriveSegundoAsignacion = data;
                     window._ultimoNumeroDriveSegundoAsignacion = num2;
-                    if (listaCoinc.length > 1) {
-                        abrirModalConfirmarVinculacionDrive(num2, data, 'asignacion_json2');
-                    } else {
-                        aplicarResultadoSegundoDriveEnAsignacion(num2, data);
-                    }
+                    abrirModalConfirmarVinculacionDrive(num2, data, 'asignacion_json2');
                 } else {
                     const numEsc = String(num2).replace(/'/g, "\\'");
                     if (st2) {
@@ -12725,12 +12718,7 @@
                 const data = await consultarDriveFacturaRapido(num, tipoFila, fechaFila, false, sucursalElegida);
 
                 if (data && data.encontrado) {
-                    const listaCoinc = Array.isArray(data.coincidencias) ? data.coincidencias : [];
-                    if (listaCoinc.length > 1) {
-                        abrirModalConfirmarVinculacionDrive(num, data, 'fila', filaId);
-                    } else {
-                        aplicarResultadoDriveEnFila(filaId, data);
-                    }
+                    abrirModalConfirmarVinculacionDrive(num, data, 'fila', filaId);
                 } else {
                     showToast('No Encontrado', `No se encontró la factura #${num} en Google Drive.`, 'warning');
                 }
@@ -13769,6 +13757,8 @@
             if (!modal) return;
 
             const esMultiple = coincidencias.length > 1;
+            const esFlujoAsignacion = (origen === 'asignacion' || origen === 'asignacion_json2' || origen === 'fila');
+            const mostrarSelectorTarjetas = esMultiple || (esFlujoAsignacion && coincidencias.length >= 1);
             const titEl = document.getElementById('driveConfirmarTituloModal');
             const subEl = document.getElementById('driveConfirmarSubtituloModal');
             const wrapMulti = document.getElementById('driveConfirmarListaCoincidenciasWrap');
@@ -13777,28 +13767,32 @@
             const btnAceptarTxt = document.getElementById('driveConfirmarBtnAceptarTexto');
             const pregFinal = document.getElementById('driveConfirmarPreguntaFinal');
 
-            if (titEl) titEl.textContent = esMultiple ? 'Escoger Factura o Crédito Fiscal en Drive' : 'Documento en Google Drive';
+            if (titEl) titEl.textContent = (esMultiple || esFlujoAsignacion) ? 'Escoger Factura o Crédito Fiscal en Drive' : 'Documento en Google Drive';
             if (subEl) subEl.textContent = esMultiple
                 ? `Se encontraron ${coincidencias.length} documentos con el número #${facturaId}. Seleccione cuál corresponde.`
-                : 'Coincidencia encontrada para vincular a esta factura.';
+                : (esFlujoAsignacion
+                    ? `Documento encontrado para #${facturaId}. Verifique si es Factura o Crédito Fiscal y confirme para usarlo.`
+                    : 'Coincidencia encontrada para vincular a esta factura.');
             if (btnAceptarTxt) {
-                if (origen === 'asignacion' || origen === 'fila') {
+                if (esFlujoAsignacion) {
                     btnAceptarTxt.textContent = esMultiple ? 'Usar Documento Seleccionado' : 'Aceptar y Usar';
                 } else {
                     btnAceptarTxt.textContent = esMultiple ? 'Vincular Documento Seleccionado' : 'Aceptar y Vincular';
                 }
             }
             if (pregFinal) {
-                pregFinal.textContent = esMultiple
+                pregFinal.textContent = (esMultiple || esFlujoAsignacion)
                     ? 'Verifique el tipo (Factura o Crédito Fiscal), cliente, monto o previa del PDF antes de confirmar.'
                     : '¿Confirma que este es el documento correcto para vincular a la ficha de la factura?';
             }
 
             if (wrapMulti) {
-                if (esMultiple) {
+                if (mostrarSelectorTarjetas) {
                     wrapMulti.classList.remove('hidden');
-                    if (multiTit) multiTit.textContent = `Se encontraron ${coincidencias.length} documentos con el mismo número (#${facturaId})`;
-                    if (multiCont) multiCont.textContent = `${coincidencias.length} opciones`;
+                    if (multiTit) multiTit.textContent = esMultiple
+                        ? `Se encontraron ${coincidencias.length} documentos con el mismo número (#${facturaId})`
+                        : `Documento encontrado en Drive (#${facturaId}) — Confirme Factura o Crédito Fiscal`;
+                    if (multiCont) multiCont.textContent = `${coincidencias.length} ${coincidencias.length === 1 ? 'opción' : 'opciones'}`;
                 } else {
                     wrapMulti.classList.add('hidden');
                 }
@@ -13818,7 +13812,8 @@
             const cont = document.getElementById('driveConfirmarListaCoincidencias');
             if (!cont || !driveMatchPendiente || !Array.isArray(driveMatchPendiente.coincidencias)) return;
             const lista = driveMatchPendiente.coincidencias;
-            if (lista.length <= 1) {
+            const esFlujoAsignacion = (driveMatchPendiente.origen === 'asignacion' || driveMatchPendiente.origen === 'asignacion_json2' || driveMatchPendiente.origen === 'fila');
+            if (lista.length === 0 || (lista.length === 1 && !esFlujoAsignacion)) {
                 cont.innerHTML = '';
                 return;
             }
@@ -35664,23 +35659,46 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
         aplicarModoDispositivo();
 
         // =========================================================================
-        // ASISTENTE IA DE CONSULTAS EN VIVO DEL SISTEMA (LOGIFLOW IA)
-        // Responde preguntas en lenguaje natural sobre ventas, clientes, productos,
-        // fletes, pendientes, conductores, camiones, facturas/CCF y CRM en tiempo real.
+        // JARVIS — MOTOR DE INTELIGENCIA COMERCIAL, SEGMENTACIÓN Y CONSULTAS EN VIVO
+        // Soporta segmentación multi-criterio (producto JSON + zona/área + retorno +
+        // CRM + sucursal + período + monto), memoria conversacional de seguimiento,
+        // búsqueda de facturas/clientes, ranking de zonas, flota, conductores y CSV.
         // =========================================================================
         let _historialChatIASistema = [];
+        let _jarvisMemoria = { clientes: [], titulo: '', filtros: {}, ts: 0 };
+        let _jarvisListasCache = {};
+        let _jarvisListaSeq = 0;
+
+        function normalizarTextoJarvis(str) {
+            return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+        }
+
+        function actualizarSubtituloEstadoJarvis() {
+            const sub = document.getElementById('jarvisSubtituloEstado');
+            if (!sub) return;
+            const nEnv = (typeof registrosGlobales !== 'undefined' && Array.isArray(registrosGlobales)) ? registrosGlobales.length : 0;
+            const nCli = (typeof catalogoClientes !== 'undefined' && Array.isArray(catalogoClientes)) ? catalogoClientes.length : 0;
+            sub.textContent = `Conectado en vivo • ${nEnv.toLocaleString('en-US')} envíos y ${nCli.toLocaleString('en-US')} clientes indexados`;
+        }
 
         function abrirModalAsistenteIASistema(preguntaInicial = '') {
             const modal = document.getElementById('modalAsistenteIASistema');
             if (!modal) return;
             elevarModalAlFrente(modal);
             modal.classList.remove('hidden');
+            actualizarSubtituloEstadoJarvis();
 
             if (_historialChatIASistema.length === 0) {
                 agregarMensajeChatIA('ia', `
-                    <div class="space-y-1.5">
-                        <div class="font-bold text-cyan-300">¡Hola! Soy LogiFlow IA ✨</div>
-                        <p class="text-slate-300 text-xs leading-relaxed">Pregúnteme cualquier dato en tiempo real sobre <strong>ventas, sucursales, clientes, quiénes regresaron a comprar, inactivos, facturas/CCF, productos JSON, utilidad, pendientes, conductores o camiones</strong>.</p>
+                    <div class="space-y-2">
+                        <div class="font-extrabold text-cyan-300 text-sm flex items-center gap-2"><i class="fa-solid fa-microchip"></i> ¡Hola! Soy JARVIS</div>
+                        <p class="text-slate-300 text-xs leading-relaxed">Puedo cruzar y segmentar toda la información del sistema al instante. Puedes hacerme preguntas libres o encadenadas como:</p>
+                        <ul class="text-[11px] text-slate-300 space-y-1 pl-3 list-disc">
+                            <li><strong>Por producto JSON:</strong> <em>"¿Cuáles clientes han comprado láminas?"</em>, <em>"clientes que compraron cemento o hierro"</em></li>
+                            <li><strong>Combinadas + memoria:</strong> <em>"¿Cuáles de esos clientes regresaron?"</em>, <em>"¿cuáles son de San Marcos?"</em>, <em>"dame sus teléfonos"</em></li>
+                            <li><strong>Por área / zona:</strong> <em>"Dame todos los clientes de San Marcos"</em>, <em>"clientes cerca de Soyapango"</em>, <em>"¿qué zonas compran más?"</em></li>
+                            <li><strong>Operación y ventas:</strong> <em>"Ventas FG MATRIZ este mes"</em>, <em>"factura 815"</em>, <em>"clientes con compras arriba de $1,000"</em>, <em>"inactivos de láminas"</em></li>
+                        </ul>
                     </div>
                 `);
             }
@@ -35701,6 +35719,8 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
 
         function limpiarChatAsistenteIA() {
             _historialChatIASistema = [];
+            _jarvisMemoria = { clientes: [], titulo: '', filtros: {}, ts: 0 };
+            _jarvisListasCache = {};
             const cont = document.getElementById('chatMensajesIASistema');
             if (cont) cont.innerHTML = '';
             abrirModalAsistenteIASistema();
@@ -35714,8 +35734,8 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             const burbuja = document.createElement('div');
             burbuja.className = esUser ? 'flex justify-end' : 'flex justify-start';
             burbuja.innerHTML = esUser
-                ? `<div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-3.5 py-2.5 text-xs font-semibold shadow-md break-words">${escTxtDrive(htmlContenido)}</div>`
-                : `<div class="max-w-[94%] rounded-2xl rounded-tl-sm bg-slate-900/95 border border-slate-700/80 text-slate-200 px-3.5 py-3 text-xs shadow-md space-y-2 break-words">${htmlContenido}</div>`;
+                ? `<div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-3.5 py-2.5 text-xs font-semibold shadow-md break-words">${escTxtDrive(htmlContenido)}</div>`
+                : `<div class="max-w-[96%] w-full sm:w-auto rounded-2xl rounded-tl-sm bg-slate-900/95 border border-slate-700/80 text-slate-200 px-3.5 py-3 text-xs shadow-md space-y-2 break-words">${htmlContenido}</div>`;
             cont.appendChild(burbuja);
             cont.scrollTop = cont.scrollHeight;
         }
@@ -35738,8 +35758,47 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 const respHtml = procesarPreguntaAsistenteIASistema(pregunta);
                 agregarMensajeChatIA('ia', respHtml);
             } catch (errIa) {
-                agregarMensajeChatIA('ia', `<span class="text-rose-300">Ocurrió un error al consultar los datos: ${escTxtDrive(errIa.message)}</span>`);
+                agregarMensajeChatIA('ia', `<span class="text-rose-300">JARVIS encontró un error al consultar los datos: ${escTxtDrive(errIa.message)}</span>`);
             }
+        }
+
+        function expandirListaJarvis(listaId) {
+            const cache = _jarvisListasCache[listaId];
+            const cont = document.getElementById('jarvisListaCont_' + listaId);
+            const btn = document.getElementById('jarvisBtnVerTodos_' + listaId);
+            if (!cache || !cont) return;
+            cont.innerHTML = cache.filasHtmlCompleto;
+            if (btn) btn.remove();
+        }
+
+        function exportarListaJarvisExcel(listaId) {
+            const cache = _jarvisListasCache[listaId];
+            if (!cache || !Array.isArray(cache.clientes) || cache.clientes.length === 0) return;
+            const escCsv = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+            const headers = ['Cliente', 'Telefono', 'Sucursal Principal', 'Zonas / Direcciones', 'Total Comprado ($)', 'Viajes', 'Regreso a Comprar', 'Dias Antes Regresar', 'Ultima Compra', 'Dias Sin Comprar', 'Productos / Materiales'];
+            const rows = cache.clientes.map(c => [
+                c.nombre || '',
+                c.telefono || '',
+                c.sucursalPrincipal || '',
+                (c.ubicacionesLista || []).slice(0, 3).join(' | ') || c.direccion || '',
+                (Number(c.totalCompras) || 0).toFixed(2),
+                c.totalViajes || 0,
+                c.esClienteRegreso ? 'SI' : 'NO',
+                c.esClienteRegreso ? (c.diasAntesDeRegresar || 1) : 0,
+                c.ultimaFechaStr || '',
+                c.diasSinComprar < 9999 ? c.diasSinComprar : '',
+                (c.ejemplosProductoMatch && c.ejemplosProductoMatch.length > 0 ? c.ejemplosProductoMatch : (c.materialesHabituales || [])).slice(0, 4).join(' | ')
+            ]);
+            const csv = '\uFEFF' + [headers.map(escCsv).join(','), ...rows.map(r => r.map(escCsv).join(','))].join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `JARVIS_${normalizarTextoJarvis(cache.titulo || 'segmentacion').replace(/[^a-z0-9]+/g, '_').slice(0, 40)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
         function detectarPeriodoEnPreguntaIA(normQ) {
@@ -35753,32 +35812,48 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 return fn(dMid, diffDias);
             };
 
+            const mUltDias = normQ.match(/ultim(?:os|as)\s+(\d{1,3})\s+dias?/);
+            if (mUltDias) {
+                const nDias = Math.max(1, parseInt(mUltDias[1], 10));
+                return { clave: 'ultimos_dias', dias: nDias, etiqueta: `Últimos ${nDias} días`, subRegreso: nDias <= 7 ? 'regresaron_semana' : 'regresaron_mes', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d >= 0 && d <= nDias)), cumpleFechaObj: (d) => d && Math.round((hoyMid.getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000) <= nDias };
+            }
+
+            const mesesNom = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+            for (let mi = 0; mi < mesesNom.length; mi++) {
+                if (new RegExp('\\b' + mesesNom[mi] + '\\b').test(normQ)) {
+                    const mAnio = normQ.match(/\b(202\d)\b/);
+                    const anioObj = mAnio ? parseInt(mAnio[1], 10) : hoy.getFullYear();
+                    const etq = mesesNom[mi].charAt(0).toUpperCase() + mesesNom[mi].slice(1) + ' ' + anioObj;
+                    return { clave: 'mes_especifico', mesIdx: mi, anio: anioObj, etiqueta: etq, subRegreso: 'regresaron_anio', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (dt) => dt.getMonth() === mi && dt.getFullYear() === anioObj)), cumpleFechaObj: (d) => d && d.getMonth() === mi && d.getFullYear() === anioObj };
+                }
+            }
+
             if (/\bhoy\b|\bpor\s*dia\b|\beste\s*dia\b/.test(normQ)) {
-                return { clave: 'hoy', etiqueta: 'Hoy', subRegreso: 'regresaron_hoy', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d === 0)) };
+                return { clave: 'hoy', etiqueta: 'Hoy', subRegreso: 'regresaron_hoy', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d === 0)), cumpleFechaObj: (d) => d && Math.round((hoyMid.getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000) === 0 };
             }
             if (/\bayer\b/.test(normQ)) {
-                return { clave: 'ayer', etiqueta: 'Ayer', subRegreso: 'regresaron_semana', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d === 1)) };
+                return { clave: 'ayer', etiqueta: 'Ayer', subRegreso: 'regresaron_semana', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d === 1)), cumpleFechaObj: (d) => d && Math.round((hoyMid.getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000) === 1 };
             }
             if (/hace\s*3\s*sem|3\s*semanas|tres\s*semanas/.test(normQ)) {
-                return { clave: '3_semanas', etiqueta: 'Hace 3 Semanas (15-21d)', subRegreso: 'regresaron_3_semanas', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d > 14 && d <= 21)) };
+                return { clave: '3_semanas', etiqueta: 'Hace 3 Semanas (15-21d)', subRegreso: 'regresaron_3_semanas', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d > 14 && d <= 21)), cumpleFechaObj: (d) => { if (!d) return false; const dd = Math.round((hoyMid.getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000); return dd > 14 && dd <= 21; } };
             }
             if (/hace\s*2\s*sem|2\s*semanas|dos\s*semanas/.test(normQ)) {
-                return { clave: '2_semanas', etiqueta: 'Hace 2 Semanas (8-14d)', subRegreso: 'regresaron_2_semanas', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d > 7 && d <= 14)) };
+                return { clave: '2_semanas', etiqueta: 'Hace 2 Semanas (8-14d)', subRegreso: 'regresaron_2_semanas', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d > 7 && d <= 14)), cumpleFechaObj: (d) => { if (!d) return false; const dd = Math.round((hoyMid.getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000); return dd > 7 && dd <= 14; } };
             }
             if (/esta\s*semana|ultima\s*semana|\bsemana\b/.test(normQ)) {
-                return { clave: 'semana', etiqueta: 'Esta Semana (≤7 días)', subRegreso: 'regresaron_semana', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d >= 0 && d <= 7)) };
+                return { clave: 'semana', etiqueta: 'Esta Semana (≤7 días)', subRegreso: 'regresaron_semana', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (_, d) => d >= 0 && d <= 7)), cumpleFechaObj: (d) => { if (!d) return false; const dd = Math.round((hoyMid.getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000); return dd >= 0 && dd <= 7; } };
             }
             if (/mes\s*pasado|mes\s*anterior/.test(normQ)) {
                 const mAnt = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
-                return { clave: 'mes_pasado', etiqueta: 'Mes Pasado', subRegreso: 'regresaron_anio', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (dt) => dt.getMonth() === mAnt.getMonth() && dt.getFullYear() === mAnt.getFullYear())) };
+                return { clave: 'mes_pasado', etiqueta: 'Mes Pasado', subRegreso: 'regresaron_anio', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (dt) => dt.getMonth() === mAnt.getMonth() && dt.getFullYear() === mAnt.getFullYear())), cumpleFechaObj: (d) => d && d.getMonth() === mAnt.getMonth() && d.getFullYear() === mAnt.getFullYear() };
             }
             if (/este\s*mes|\bmes\b|mensual/.test(normQ)) {
-                return { clave: 'mes', etiqueta: 'Este Mes', subRegreso: 'regresaron_mes', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (dt) => dt.getMonth() === hoy.getMonth() && dt.getFullYear() === hoy.getFullYear())) };
+                return { clave: 'mes', etiqueta: 'Este Mes', subRegreso: 'regresaron_mes', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (dt) => dt.getMonth() === hoy.getMonth() && dt.getFullYear() === hoy.getFullYear())), cumpleFechaObj: (d) => d && d.getMonth() === hoy.getMonth() && d.getFullYear() === hoy.getFullYear() };
             }
             if (/este\s*ano|\bano\b|\banos\b|anual/.test(normQ)) {
-                return { clave: 'anio', etiqueta: `Este Año (${hoy.getFullYear()})`, subRegreso: 'regresaron_anio', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (dt) => dt.getFullYear() === hoy.getFullYear())) };
+                return { clave: 'anio', etiqueta: `Este Año (${hoy.getFullYear()})`, subRegreso: 'regresaron_anio', filtrar: (arr) => arr.filter(r => filtrarFechaReg(r, (dt) => dt.getFullYear() === hoy.getFullYear())), cumpleFechaObj: (d) => d && d.getFullYear() === hoy.getFullYear() };
             }
-            return { clave: 'todos', etiqueta: 'Histórico Completo', subRegreso: 'regresaron_todos', filtrar: (arr) => arr };
+            return { clave: 'todos', etiqueta: 'Histórico Completo', subRegreso: 'regresaron_todos', filtrar: (arr) => arr, cumpleFechaObj: () => true };
         }
 
         function detectarSucursalEnPreguntaIA(normQ) {
@@ -35792,14 +35867,364 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             return '';
         }
 
+        function construirIndiceClientesJarvis(todosReg, todosClientes) {
+            const viajesPorNorm = {};
+            todosReg.forEach(r => {
+                if (typeof esViajeComercialEstudio === 'function' && !esViajeComercialEstudio(r)) return;
+                const k = (typeof normalizarTextoClave === 'function') ? normalizarTextoClave(r.cliente) : normalizarTextoJarvis(r.cliente);
+                if (!k) return;
+                if (!viajesPorNorm[k]) viajesPorNorm[k] = [];
+                viajesPorNorm[k].push(r);
+            });
+
+            return todosClientes.map(c => {
+                const k = c.normNom || ((typeof normalizarTextoClave === 'function') ? normalizarTextoClave(c.nombre) : normalizarTextoJarvis(c.nombre));
+                const viajes = viajesPorNorm[k] || [];
+                const ubicSet = new Set();
+                const agregarUbic = (u) => {
+                    const clean = String(u || '').trim();
+                    if (!clean || /^sin direccion|^destino no especificado|^destino por coordinar|^n\/a$/i.test(clean)) return;
+                    if (clean.length >= 3) ubicSet.add(clean);
+                };
+                if (typeof parsearListaUbicaciones === 'function') {
+                    parsearListaUbicaciones(c.direccion).forEach(agregarUbic);
+                } else {
+                    agregarUbic(c.direccion);
+                }
+
+                const itemsJson = [];
+                const textosProd = [];
+                (c.materialesHabituales || []).forEach(m => textosProd.push(m));
+
+                viajes.forEach(r => {
+                    agregarUbic(r.destino);
+                    if (r.jsonData && r.jsonData.receptor && r.jsonData.receptor.direccion && r.jsonData.receptor.direccion.complemento) {
+                        agregarUbic(r.jsonData.receptor.direccion.complemento);
+                    }
+                    if (r.descripcion) textosProd.push(r.descripcion);
+                    if (r.categoriaMaterial) textosProd.push(r.categoriaMaterial);
+                    if (r.cantidadMercaderia) textosProd.push(r.cantidadMercaderia);
+                    const its = (typeof extraerItemsJsonDeRegistro === 'function') ? extraerItemsJsonDeRegistro(r) : [];
+                    its.forEach(it => {
+                        const desc = String(it.descripcion || '').trim();
+                        if (desc) {
+                            textosProd.push(desc);
+                            itemsJson.push({
+                                descripcion: desc,
+                                descNorm: normalizarTextoJarvis(desc),
+                                codigo: String(it.codigo || ''),
+                                cantidad: Number(it.cantidad) || 0,
+                                monto: Number(it.montoConIva || it.ventaGravada || it.monto || 0) || 0,
+                                fechaObj: (typeof parsearFechaRegistro === 'function') ? parsearFechaRegistro(r) : null,
+                                factura: r.factura || ''
+                            });
+                        }
+                    });
+                });
+
+                const ubicacionesLista = Array.from(ubicSet);
+                return {
+                    ...c,
+                    viajes,
+                    ubicacionesLista,
+                    ubicacionesNorm: normalizarTextoJarvis(ubicacionesLista.join(' ')),
+                    itemsJson,
+                    productosNorm: normalizarTextoJarvis(textosProd.join(' '))
+                };
+            });
+        }
+
+        function detectarProductoEnPreguntaJarvis(normQ) {
+            const familias = [
+                { etiqueta: 'Láminas / Techos', regex: /\b(laminas?|aluzinc|zinc|techos?|canaletas?|cumbreras?|galvanizad[ao]s?|traslucid[ao]s?)\b/, terminos: ['lamin', 'aluzinc', 'zinc', 'techo', 'canaleta', 'cumbrera', 'traslucid'] },
+                { etiqueta: 'Cemento / Concreto', regex: /\b(cementos?|holcim|morteros?|concretos?|bolsas?\s+de\s+cemento)\b/, terminos: ['cemento', 'holcim', 'mortero', 'concreto', 'portland'] },
+                { etiqueta: 'Hierro / Acero / Polines', regex: /\b(hierros?|varillas?|polin(?:es)?|tubos?\s+estructural|angulos?|platinas?|vigas?|estribos?|aceros?)\b/, terminos: ['hierro', 'varilla', 'polin', 'angulo', 'platina', 'viga', 'estribo', 'acero', 'tubo'] },
+                { etiqueta: 'Arena / Grava / Pétreos', regex: /\b(arenas?|gravas?|piedrin|petreos?|selecto|balasto|tierra\s+blanca)\b/, terminos: ['arena', 'grava', 'piedrin', 'petreo', 'selecto', 'balasto'] },
+                { etiqueta: 'Bloques / Ladrillos', regex: /\b(bloques?|blocks?|ladrillos?|adoquines?)\b/, terminos: ['bloque', 'block', 'ladrillo', 'adoquin'] },
+                { etiqueta: 'Pintura / Acabados', regex: /\b(pinturas?|sellador(?:es)?|esmaltes?|barniz|anticorrosivos?|thinner|brochas?|rodillos?)\b/, terminos: ['pintura', 'sellador', 'esmalte', 'barniz', 'anticorrosivo', 'thinner', 'brocha', 'rodillo'] },
+                { etiqueta: 'PVC / Fontanería / Sanitarios', regex: /\b(pvc|tuberias?|fontaneria|sanitarios?|inodoros?|lavamanos|valvulas?|chorros?|codos?)\b/, terminos: ['pvc', 'tuberia', 'fontaneria', 'sanitario', 'inodoro', 'lavamanos', 'valvula', 'chorro'] },
+                { etiqueta: 'Cerámica / Pisos / Porcelanato', regex: /\b(ceramicas?|porcelanatos?|azulejos?|pisos?|pegamentos?|fraguas?)\b/, terminos: ['ceramica', 'porcelanato', 'azulejo', 'piso', 'pegamento', 'fragua'] },
+                { etiqueta: 'Madera / Plywood', regex: /\b(maderas?|plywood|tablas?|cuartones?|reglas?\s+de\s+madera|triplay)\b/, terminos: ['madera', 'plywood', 'tabla', 'cuarton', 'triplay'] },
+                { etiqueta: 'Alambre / Clavos / Tornillería', regex: /\b(alambres?|clavos?|tornillos?|pernos?|grapas?|malla\s+ciclon|puas?)\b/, terminos: ['alambre', 'clavo', 'tornillo', 'perno', 'grapa', 'ciclon', 'pua'] },
+                { etiqueta: 'Eléctrico / Cables', regex: /\b(electricos?|cables?|focos?|lamparas?|breakers?|tomacorrientes?|interruptores?|poliductos?)\b/, terminos: ['electric', 'cable', 'foco', 'lampara', 'breaker', 'tomacorriente', 'interruptor', 'poliducto'] },
+                { etiqueta: 'Puertas / Ventanas / Chapas', regex: /\b(puertas?|ventanas?|chapas?|cerraduras?|bisagras?)\b/, terminos: ['puerta', 'ventana', 'chapa', 'cerradura', 'bisagra'] },
+                { etiqueta: 'Herramientas / Soldadura', regex: /\b(herramientas?|discos?|electrodos?|soldaduras?|taladros?|palas?|carretillas?)\b/, terminos: ['herramienta', 'disco', 'electrodo', 'soldadura', 'taladro', 'pala', 'carretilla'] }
+            ];
+
+            for (let i = 0; i < familias.length; i++) {
+                if (familias[i].regex.test(normQ)) {
+                    const mDirecto = normQ.match(familias[i].regex);
+                    const kwRaw = mDirecto ? mDirecto[1] : '';
+                    const raiz = kwRaw.length >= 5 ? kwRaw.replace(/(es|s)$/, '') : kwRaw;
+                    const terminos = Array.from(new Set([raiz, ...familias[i].terminos].filter(Boolean)));
+                    return { etiqueta: familias[i].etiqueta, terminos, palabraExacta: kwRaw };
+                }
+            }
+
+            // Detección libre para CUALQUIER producto en JSON (ej. "clientes que compraron cal", "quienes compraron yeso")
+            const mLibre = normQ.match(/(?:compraron|compro|han comprado|llevan|llevo|piden|pidieron|productos?\s+de|clientes?\s+de)\s+([a-z0-9]{3,22})(?:\s+([a-z0-9]{3,18}))?/);
+            if (mLibre) {
+                const stopProd = new Set(['hoy', 'ayer', 'esta', 'este', 'semana', 'mes', 'ano', 'mas', 'menos', 'mucho', 'poco', 'todos', 'todo', 'nada', 'algo', 'aqui', 'alla', 'san', 'santa', 'soyapango', 'ilopango', 'apopa', 'mejicanos', 'lourdes', 'comalapa', 'matriz', 'aguila', 'autopista', 'hierrogar', 'vinedo', 'marcos', 'tecla', 'salvador', 'miguel', 'ana', 'libertad', 'clientes', 'regresaron', 'volvieron', 'inactivos', 'activos', 'riesgo', 'notas', 'telefono', 'esos', 'ellos', 'que', 'con', 'sin', 'por', 'para', 'del', 'las', 'los']);
+                const w1 = mLibre[1];
+                if (w1 && !stopProd.has(w1) && !/^\d+$/.test(w1)) {
+                    const raiz1 = w1.length >= 5 ? w1.replace(/(es|s)$/, '') : w1;
+                    return { etiqueta: w1.toUpperCase(), terminos: [raiz1, w1], palabraExacta: w1, esLibre: true };
+                }
+            }
+            return null;
+        }
+
+        function detectarZonaEnPreguntaJarvis(normQ, clientesIndice) {
+            const zonasSV = [
+                'san marcos', 'santo tomas', 'santiago texacuangos', 'olocuilta', 'soyapango', 'ilopango',
+                'san martin', 'san salvador', 'santa tecla', 'antiguo cuscatlan', 'nuevo cuscatlan',
+                'mejicanos', 'apopa', 'ciudad delgado', 'delgado', 'cuscatancingo', 'ayutuxtepeque',
+                'tonacatepeque', 'panchimalco', 'rosario de mora', 'planes de renderos', 'renderos',
+                'san luis talpa', 'zacatecoluca', 'cojutepeque', 'lourdes', 'colon', 'quezaltepeque',
+                'san juan opico', 'opico', 'nejapa', 'aguilares', 'zaragoza', 'san jose villanueva',
+                'puerto de la libertad', 'la libertad', 'santa ana', 'san miguel', 'sonsonate',
+                'usulutan', 'ahuachapan', 'chalatenango', 'san vicente', 'sensuntepeque', 'la union',
+                'escalon', 'san benito', 'merliot', 'altavista', 'zacamil', 'monserrat', 'san jacinto',
+                'modelo', 'flor blanca', 'miramonte', 'santa lucia', 'sierra moderna', 'sierra morena',
+                'bosques de prusia', 'prados de venecia', 'las canas', 'san bartolo', 'san ramon',
+                'el rosario', 'la paz', 'cuyultitan', 'tapalhuaca', 'san juan talpa', 'san pedro masahuat',
+                'costa del sol', 'cangrejera', 'huizucar', 'el paisnal', 'guazapa', 'suchitoto',
+                'san pedro perulapan', 'san bartolome perulapia', 'candelaria', 'monte san juan'
+            ];
+
+            // Ordenar por longitud descendente para priorizar nombres compuestos (ej. "san marcos" antes que "san")
+            const zonasOrd = [...zonasSV].sort((a, b) => b.length - a.length);
+            for (let i = 0; i < zonasOrd.length; i++) {
+                const z = zonasOrd[i];
+                if (new RegExp('\\b' + z.replace(/\s+/g, '\\s+') + '\\b').test(normQ)) {
+                    const etq = z.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                    return { zonaNorm: z, etiqueta: etq };
+                }
+            }
+
+            // Detección dinámica por preposiciones de lugar (ej. "cerca de X", "zona de X", "colonia X", "en X")
+            const mLugar = normQ.match(/(?:cerca\s+de|area\s+de|zona\s+de|sector\s+de|ubicados?\s+en|colonia|canton|residencial|urbanizacion|carretera\s+a|por\s+el\s+lado\s+de|en\s+el\s+sector\s+de)\s+([a-z0-9\s]{3,28}?)(?=\s+(?:que|y|con|sin|este|esta|hoy|ayer|mas|menos|regres|volv|compr|inactiv|activ)|$|\?)/);
+            if (mLugar && mLugar[1]) {
+                const cand = mLugar[1].trim();
+                const stopZ = new Set(['este mes', 'esta semana', 'este ano', 'hoy', 'ayer', 'todos', 'riesgo', 'seguimiento', 'general', 'sistema']);
+                if (cand.length >= 3 && !stopZ.has(cand)) {
+                    const etq = cand.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                    return { zonaNorm: cand, etiqueta: etq };
+                }
+            }
+
+            // Si dice "clientes de X" y X existe en direcciones reales de clientes (y no es sucursal/producto)
+            const mCliDe = normQ.match(/clientes?\s+(?:de|en)\s+([a-z0-9\s]{3,25}?)(?=\s+(?:que|y|con|sin|regres|volv|compr|inactiv|activ|hoy|este|esta)|$|\?)/);
+            if (mCliDe && mCliDe[1] && Array.isArray(clientesIndice)) {
+                const cand = mCliDe[1].trim();
+                const tieneMatchDir = clientesIndice.some(c => c.ubicacionesNorm.includes(cand));
+                if (tieneMatchDir && !detectarSucursalEnPreguntaIA(cand)) {
+                    const etq = cand.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                    return { zonaNorm: cand, etiqueta: etq };
+                }
+            }
+            return null;
+        }
+
+        function detectarFiltrosCrmJarvis(normQ) {
+            const f = {
+                regresaron: /\b(regres\w*|volvier\w*|volvio|recompra\w*|recurrente\w*)\b/.test(normQ) && !/\b(no\s+regres\w*|no\s+han\s+regres\w*|no\s+volvier\w*)\b/.test(normQ),
+                noRegresaron: /\b(no\s+regres\w*|no\s+han\s+regres\w*|no\s+volvier\w*|una\s+sola\s+compra|compra\s+unica|solo\s+una\s+vez)\b/.test(normQ),
+                reactivados: /\breactivad\w*\b/.test(normQ),
+                inactivos: /\b(inactiv\w*|sin\s+comprar|mas\s+de\s+30\s+dias)\b/.test(normQ),
+                enRiesgo: /\b(en\s+riesgo|riesgo)\b/.test(normQ),
+                recientes: /\b(reciente\w*|ultimos?\s+7\s+dias)\b/.test(normQ),
+                conNotas: /\b(con\s+nota\w*|notas?\s+comercial\w*)\b/.test(normQ),
+                conTelefono: /\b(con\s+telefono|tienen\s+telefono|tengan\s+telefono|solo\s+con\s+whatsapp|dame\s+sus\s+telefonos|sus\s+telefonos|los\s+telefonos|numero\s+de\s+esos)\b/.test(normQ),
+                sinTelefono: /\b(sin\s+telefono|no\s+tienen\s+telefono)\b/.test(normQ),
+                soloTelefonos: /\b(dame\s+(?:sus|los)\s+telefonos|sus\s+telefonos|lista\s+de\s+telefonos|solo\s+telefonos)\b/.test(normQ),
+                rango: /\b(excelentes?|vip)\b/.test(normQ) ? 'Excelente' : (/\bbuenos?\b/.test(normQ) ? 'Bueno' : ''),
+                minMonto: 0,
+                maxMonto: 0,
+                limite: 10
+            };
+            const mMin = normQ.match(/(?:mas\s+de|mayor(?:es)?\s+(?:a|de)|arriba\s+de|superan|desde)\s*\$?\s*(\d+(?:[.,]\d+)?)/);
+            if (mMin) f.minMonto = parseFloat(mMin[1].replace(',', '')) || 0;
+            const mMax = normQ.match(/(?:menos\s+de|menor(?:es)?\s+(?:a|de)|abajo\s+de|hasta)\s*\$?\s*(\d+(?:[.,]\d+)?)/);
+            if (mMax) f.maxMonto = parseFloat(mMax[1].replace(',', '')) || 0;
+            const mTop = normQ.match(/\btop\s+(\d{1,2})\b/);
+            if (mTop) f.limite = Math.min(50, Math.max(1, parseInt(mTop[1], 10)));
+            if (/\btodos\b|\blista\s+completa\b/.test(normQ)) f.limite = 20;
+            return f;
+        }
+
+        function evaluarProductoEnClienteJarvis(cli, prodInfo, periodo) {
+            if (!prodInfo) return { coincide: true, montoProd: 0, unidadesProd: 0, ejemplos: [], fechasProd: [] };
+            const terms = prodInfo.terminos || [];
+            let montoProd = 0;
+            let unidadesProd = 0;
+            const ejSet = new Set();
+            const fechasSet = new Set();
+
+            (cli.itemsJson || []).forEach(it => {
+                if (periodo && periodo.clave !== 'todos' && it.fechaObj && !periodo.cumpleFechaObj(it.fechaObj)) return;
+                if (terms.some(t => t && it.descNorm.includes(t))) {
+                    montoProd += (Number(it.monto) || 0);
+                    unidadesProd += (Number(it.cantidad) || 0);
+                    ejSet.add(it.descripcion);
+                    if (it.fechaObj) {
+                        const iso = `${it.fechaObj.getFullYear()}-${String(it.fechaObj.getMonth() + 1).padStart(2, '0')}-${String(it.fechaObj.getDate()).padStart(2, '0')}`;
+                        fechasSet.add(iso);
+                    }
+                }
+            });
+
+            // También verificar descripciones de viajes / categorías si no hay JSON
+            let matchEnViaje = false;
+            (cli.viajes || []).forEach(r => {
+                const dObj = (typeof parsearFechaRegistro === 'function') ? parsearFechaRegistro(r) : null;
+                if (periodo && periodo.clave !== 'todos' && dObj && !periodo.cumpleFechaObj(dObj)) return;
+                const txtR = normalizarTextoJarvis(`${r.descripcion || ''} ${r.categoriaMaterial || ''} ${r.cantidadMercaderia || ''}`);
+                if (terms.some(t => t && txtR.includes(t))) {
+                    matchEnViaje = true;
+                    if (r.descripcion) ejSet.add(String(r.descripcion).slice(0, 60));
+                    if (dObj) {
+                        const iso = `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, '0')}-${String(dObj.getDate()).padStart(2, '0')}`;
+                        fechasSet.add(iso);
+                    }
+                }
+            });
+
+            const matchMatHabitual = (periodo && periodo.clave !== 'todos') ? false : terms.some(t => t && normalizarTextoJarvis((cli.materialesHabituales || []).join(' ')).includes(t));
+            const coincide = ejSet.size > 0 || matchEnViaje || matchMatHabitual;
+            return { coincide, montoProd, unidadesProd, ejemplos: Array.from(ejSet), fechasProd: Array.from(fechasSet) };
+        }
+
+        function renderizarSegmentacionClientesJarvis(listaClientes, titulo, chipsFiltro, opciones = {}) {
+            const fmtUsd = (n) => `$${(Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            const limiteInicial = opciones.limite || 10;
+            const totalMonto = listaClientes.reduce((s, c) => s + (Number(c.totalCompras) || 0), 0);
+            const cantRegresaron = listaClientes.filter(c => c.esClienteRegreso).length;
+            const cantTel = listaClientes.filter(c => String(c.telefono || '').replace(/\D/g, '').length >= 7).length;
+            const cantProdMonto = listaClientes.reduce((s, c) => s + (Number(c.montoProductoMatch) || 0), 0);
+            const cantProdUnid = listaClientes.reduce((s, c) => s + (Number(c.unidadesProductoMatch) || 0), 0);
+
+            // Guardar en memoria conversacional para preguntas de seguimiento ("¿cuáles de esos regresaron?")
+            _jarvisMemoria = {
+                clientes: listaClientes,
+                titulo,
+                filtros: opciones.filtros || {},
+                ts: Date.now()
+            };
+
+            const listaId = ++_jarvisListaSeq;
+            const renderFila = (c, idx) => {
+                const telClean = String(c.telefono || '').replace(/\D/g, '');
+                const waUrl = telClean.length >= 7 ? `https://wa.me/${telClean.length === 8 ? '503' + telClean : telClean}` : '';
+                const ubicMuestra = c.ubicacionMatch || (c.ubicacionesLista && c.ubicacionesLista[0]) || '';
+                const prodMuestra = (c.ejemplosProductoMatch && c.ejemplosProductoMatch.length > 0)
+                    ? c.ejemplosProductoMatch.slice(0, 2).join(' • ')
+                    : (c.materialesHabituales || []).slice(0, 2).join(', ');
+                const badgeRetorno = c.esClienteRegreso
+                    ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">🔄 Regresó (${c.totalFechasCompra} días${c.diasAntesDeRegresar ? ', ' + c.diasAntesDeRegresar + 'd' : ''})</span>`
+                    : `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-slate-800 text-slate-400">1 fecha</span>`;
+                const badgeInact = c.diasSinComprar > 30
+                    ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-rose-500/20 text-rose-300">🚨 ${c.diasSinComprar}d</span>`
+                    : (c.diasSinComprar > 15 ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300">⚠️ ${c.diasSinComprar}d</span>` : '');
+
+                if (opciones.soloTelefonos) {
+                    return `
+                        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/80 last:border-0">
+                            <div class="min-w-0">
+                                <button type="button" onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" class="font-bold text-cyan-300 hover:underline text-left truncate block cursor-pointer">${idx + 1}. ${escTxtDrive(c.nombre)}</button>
+                                <span class="text-[10px] text-slate-400">${escTxtDrive(c.sucursalPrincipal)}${ubicMuestra ? ' • 📍 ' + escTxtDrive(ubicMuestra.slice(0, 45)) : ''}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="font-mono text-[11px] ${telClean.length >= 7 ? 'text-emerald-300 font-bold' : 'text-slate-500'}">${escTxtDrive(c.telefono || 'Sin tel.')}</span>
+                                ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="py-2 border-b border-slate-800/80 last:border-0 space-y-1">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <button type="button" onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" class="font-bold text-cyan-300 hover:underline text-left truncate cursor-pointer">${idx + 1}. ${escTxtDrive(c.nombre)}</button>
+                                    ${badgeRetorno} ${badgeInact}
+                                </div>
+                                <div class="text-[10px] text-slate-400 flex flex-wrap gap-x-2 gap-y-0.5 mt-0.5">
+                                    <span>🏢 ${escTxtDrive(c.sucursalPrincipal)}</span>
+                                    <span>📅 Últ: ${escTxtDrive(c.ultimaFechaStr)}</span>
+                                    <span>🚚 ${c.totalViajes} viajes</span>
+                                    ${c.telefono ? `<span class="text-emerald-300 font-mono">📞 ${escTxtDrive(c.telefono)}</span>` : ''}
+                                </div>
+                                ${ubicMuestra ? `<div class="text-[10px] text-amber-200/90 truncate mt-0.5">📍 ${escTxtDrive(ubicMuestra)}</div>` : ''}
+                                ${prodMuestra ? `<div class="text-[10px] text-slate-300 truncate">📦 ${escTxtDrive(prodMuestra)}${c.unidadesProductoMatch > 0 ? ` <strong class="text-cyan-300">(${c.unidadesProductoMatch.toLocaleString('en-US')} u. • ${fmtUsd(c.montoProductoMatch)})</strong>` : ''}</div>` : ''}
+                            </div>
+                            <div class="text-right shrink-0 flex flex-col items-end gap-1">
+                                <span class="font-mono font-bold text-emerald-400">${fmtUsd(c.totalCompras)}</span>
+                                <div class="flex items-center gap-1">
+                                    ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" title="Escribir por WhatsApp" class="px-1.5 py-0.5 rounded-md bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 text-[10px]"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
+                                    <button type="button" onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" title="Ver Expediente 360°" class="px-1.5 py-0.5 rounded-md bg-cyan-600/20 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/30 text-[10px] cursor-pointer"><i class="fa-solid fa-address-card"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            const filasIniciales = listaClientes.slice(0, limiteInicial).map(renderFila).join('');
+            const filasCompleto = listaClientes.map(renderFila).join('');
+            _jarvisListasCache[listaId] = { clientes: listaClientes, titulo, filasHtmlCompleto: filasCompleto };
+
+            const chipsHtml = (chipsFiltro || []).length > 0
+                ? `<div class="flex flex-wrap gap-1">${chipsFiltro.map(ch => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-200 border border-cyan-400/30">${escTxtDrive(ch)}</span>`).join('')}</div>`
+                : '';
+
+            // Sugerencias inteligentes de seguimiento para encadenar preguntas
+            const sugerencias = [];
+            if (listaClientes.length > 0) {
+                if (!opciones.filtros?.regresaron && cantRegresaron > 0) sugerencias.push({ txt: '¿Cuáles de esos regresaron?', label: `🔄 Regresaron (${cantRegresaron})` });
+                if (!opciones.filtros?.inactivos) sugerencias.push({ txt: '¿Cuáles de esos están inactivos?', label: '🚨 Cuáles están inactivos' });
+                if (!opciones.soloTelefonos && cantTel > 0) sugerencias.push({ txt: 'Dame los teléfonos de esos clientes', label: `📞 Teléfonos (${cantTel})` });
+                if (!opciones.filtros?.zona) sugerencias.push({ txt: '¿Cuáles de esos son de San Marcos?', label: '📍 Filtrar por San Marcos' });
+            }
+
+            return `
+                <div class="font-extrabold text-cyan-300 text-xs sm:text-sm">${escTxtDrive(titulo)}</div>
+                ${chipsHtml}
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div class="p-2 rounded-xl bg-slate-950 border border-cyan-500/30"><span class="text-[10px] text-slate-400 block">Clientes</span><strong class="text-base text-cyan-300">${listaClientes.length}</strong></div>
+                    <div class="p-2 rounded-xl bg-slate-950 border border-emerald-500/30"><span class="text-[10px] text-slate-400 block">Compra Acumulada</span><strong class="text-sm text-emerald-400 font-mono">${fmtUsd(totalMonto)}</strong></div>
+                    <div class="p-2 rounded-xl bg-slate-950 border border-indigo-500/30"><span class="text-[10px] text-slate-400 block">Regresaron</span><strong class="text-base text-indigo-300">${cantRegresaron}</strong></div>
+                    <div class="p-2 rounded-xl bg-slate-950 border border-slate-700"><span class="text-[10px] text-slate-400 block">${cantProdMonto > 0 ? 'En este producto' : 'Con Teléfono'}</span><strong class="text-sm ${cantProdMonto > 0 ? 'text-amber-300 font-mono' : 'text-slate-200'}">${cantProdMonto > 0 ? fmtUsd(cantProdMonto) : cantTel}</strong></div>
+                </div>
+                ${cantProdUnid > 0 ? `<div class="text-[11px] text-slate-300">Volumen detectado en JSON para este producto: <strong class="text-cyan-300">${cantProdUnid.toLocaleString('en-US')} unidades</strong> • <strong class="text-emerald-400 font-mono">${fmtUsd(cantProdMonto)}</strong></div>` : ''}
+                ${listaClientes.length > 0
+                    ? `<div id="jarvisListaCont_${listaId}" class="bg-slate-950/75 rounded-xl px-3 py-1.5 border border-slate-800 max-h-[340px] overflow-y-auto">${filasIniciales}</div>`
+                    : `<p class="text-amber-300 text-xs">No encontré clientes que cumplan exactamente todos esos criterios. Prueba ampliando el período o cambiando una palabra.</p>`
+                }
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    ${listaClientes.length > limiteInicial ? `<button type="button" id="jarvisBtnVerTodos_${listaId}" onclick="expandirListaJarvis(${listaId})" class="px-2.5 py-1 bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/40 rounded-lg text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-list mr-1"></i>Ver todos (${listaClientes.length})</button>` : ''}
+                    ${listaClientes.length > 0 ? `<button type="button" onclick="exportarListaJarvisExcel(${listaId})" class="px-2.5 py-1 bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 rounded-lg text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-file-excel mr-1"></i>Exportar Excel</button>` : ''}
+                    ${sugerencias.map(s => `<button type="button" onclick="enviarPreguntaRapidaIA('${s.txt}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-[10px] font-semibold cursor-pointer">${s.label}</button>`).join('')}
+                </div>
+            `;
+        }
+
         function procesarPreguntaAsistenteIASistema(pregunta) {
             const rawQ = String(pregunta || '').trim();
-            const normQ = rawQ.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const normQ = normalizarTextoJarvis(rawQ);
             const fmtUsd = (n) => `$${(Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
             const todosReg = (typeof registrosGlobales !== 'undefined' && Array.isArray(registrosGlobales)) ? registrosGlobales : [];
+            const todosClientesBase = (typeof calcularMetricasCompletasClientes === 'function') ? calcularMetricasCompletasClientes() : [];
+            const clientesIndice = construirIndiceClientesJarvis(todosReg, todosClientesBase);
+
             const periodo = detectarPeriodoEnPreguntaIA(normQ);
             const sucFiltro = detectarSucursalEnPreguntaIA(normQ);
+            const prodFiltro = detectarProductoEnPreguntaJarvis(normQ);
+            const zonaFiltro = detectarZonaEnPreguntaJarvis(normQ, clientesIndice);
+            const crmFiltros = detectarFiltrosCrmJarvis(normQ);
+
             let regBase = periodo.filtrar(todosReg);
             if (sucFiltro) {
                 regBase = regBase.filter(r => {
@@ -35807,8 +36232,6 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                     return o.toUpperCase() === sucFiltro.toUpperCase();
                 });
             }
-
-            const todosClientes = (typeof calcularMetricasCompletasClientes === 'function') ? calcularMetricasCompletasClientes() : [];
 
             // 1. BÚSQUEDA DIRECTA DE FACTURA / CCF POR NÚMERO (ej. "factura 12450", "ccf 815", "#428")
             const matchFactNum = normQ.match(/(?:factura|fact|fac|ccf|credito\s*fiscal|#)\s*[-:#]?\s*0*(\d{2,10})\b/);
@@ -35819,10 +36242,11 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                     return f.includes(numBusq) || (Array.isArray(r.subFacturas) && r.subFacturas.some(s => String(s.numero || s.factura || '').includes(numBusq)));
                 });
                 if (hits.length > 0) {
-                    const itemsHtml = hits.slice(0, 6).map(r => {
+                    const itemsHtml = hits.slice(0, 8).map(r => {
                         const montoR = (typeof calcularMontoOficialConsolidadoRegistro === 'function') ? calcularMontoOficialConsolidadoRegistro(r) : (Number(r.monto) || 0);
                         const ent = (typeof esRegistroEntregado === 'function' && esRegistroEntregado(r));
                         const prods = (typeof extraerItemsJsonDeRegistro === 'function') ? extraerItemsJsonDeRegistro(r) : [];
+                        const prodsTxt = prods.slice(0, 3).map(p => `${p.cantidad}x ${p.descripcion}`).join(' • ');
                         return `
                             <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-700/80 space-y-1">
                                 <div class="flex items-center justify-between gap-2">
@@ -35831,66 +36255,192 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                                 </div>
                                 <div class="text-slate-200 font-semibold">${escTxtDrive(r.cliente || 'Consumidor Final')} • <span class="text-cyan-300">${escTxtDrive(r.origen || 'FG MATRIZ')}</span></div>
                                 <div class="text-[11px] text-slate-400">Mercadería: <strong class="text-emerald-400">${fmtUsd(montoR)}</strong> • Flete: <strong class="text-blue-300">${fmtUsd(r.transporte)}</strong> • Fecha: ${escTxtDrive(formatearFechaDisplay(r.fechaProgramada || r.fecha))}</div>
-                                <div class="text-[11px] text-slate-400">Conductor: ${escTxtDrive(r.conductor || 'Sin asignar')} (${escTxtDrive(r.camion || '-')}) • ${prods.length > 0 ? `${prods.length} productos JSON` : 'Sin JSON'}</div>
-                                <div class="pt-1"><button type="button" onclick="abrirModalPrevisualizarFactura('${encodeURIComponent(r.factura)}')" class="px-2.5 py-1 bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/40 rounded-lg text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-file-invoice mr-1"></i>Abrir Hoja</button></div>
+                                <div class="text-[11px] text-slate-400">📍 ${escTxtDrive(r.destino || 'Sin destino')} • 🚚 ${escTxtDrive(r.conductor || 'Sin asignar')} (${escTxtDrive(r.camion || '-')})</div>
+                                ${prodsTxt ? `<div class="text-[10px] text-cyan-200/90">📦 ${escTxtDrive(prodsTxt)}${prods.length > 3 ? ` (+${prods.length - 3} más)` : ''}</div>` : ''}
+                                <div class="pt-1 flex gap-1.5">
+                                    <button type="button" onclick="abrirModalPrevisualizarFactura('${encodeURIComponent(r.factura)}')" class="px-2.5 py-1 bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/40 rounded-lg text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-file-invoice mr-1"></i>Abrir Hoja</button>
+                                    ${r.cliente ? `<button type="button" onclick="abrirModalExpedienteCliente('${encodeURIComponent(r.cliente)}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-address-card mr-1"></i>Expediente</button>` : ''}
+                                </div>
                             </div>
                         `;
                     }).join('');
-                    return `<div class="font-bold text-emerald-300">Encontré ${hits.length} registro(s) con el número #${numBusq}:</div><div class="space-y-2">${itemsHtml}</div>`;
+                    return `<div class="font-bold text-emerald-300">🔎 Encontré ${hits.length} registro(s) con el número #${numBusq}:</div><div class="space-y-2">${itemsHtml}</div>`;
                 }
                 return `<div class="text-amber-300">No encontré ninguna Factura o CCF con el número <strong>#${numBusq}</strong> en los registros cargados.</div>`;
             }
 
-            // 2. CLIENTES QUE REGRESARON A COMPRAR
-            if (/regres|volvier|volvio|recompra|reactivad/.test(normQ)) {
-                const subR = periodo.subRegreso || 'regresaron_semana';
-                const listaReg = obtenerClientesFiltradosParaSubTipoCrm(todosClientes, subR)
-                    .filter(c => !sucFiltro || c.sucursalesArr.includes(sucFiltro) || c.sucursalPrincipal === sucFiltro)
-                    .sort((a, b) => (b.totalCompras || 0) - (a.totalCompras || 0));
-                const montoSum = listaReg.reduce((s, c) => s + (Number(c.totalCompras) || 0), 0);
-                const topHtml = listaReg.slice(0, 8).map((c, idx) => `
-                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
+            // 2. RANKING DE ZONAS / ÁREAS / DESTINOS QUE MÁS COMPRAN
+            if (/(?:que|cuales)\s+(?:zonas?|areas?|municipios?|destinos?|lugares?)\s+(?:compran|piden|llevan|tienen|entregamos)|top\s*\d*\s*(?:zonas?|areas?|destinos?)|donde\s+(?:vendemos|entregamos)\s+mas/.test(normQ)) {
+                const zonasMap = {};
+                const zonasClave = ['San Marcos', 'Santo Tomás', 'Santiago Texacuangos', 'Olocuilta', 'Soyapango', 'Ilopango', 'San Martín', 'San Salvador', 'Santa Tecla', 'Antiguo Cuscatlán', 'Nuevo Cuscatlán', 'Mejicanos', 'Apopa', 'Ciudad Delgado', 'Cuscatancingo', 'Ayutuxtepeque', 'Tonacatepeque', 'Panchimalco', 'Rosario de Mora', 'Planes de Renderos', 'Comalapa', 'San Luis Talpa', 'Zacatecoluca', 'Cojutepeque', 'Lourdes', 'Colón', 'Quezaltepeque', 'Opico', 'Nejapa', 'Aguilares', 'Zaragoza', 'La Libertad', 'Santa Ana', 'San Miguel', 'Sonsonate', 'Usulután', 'Escalón', 'Merliot', 'Altavista', 'Zacamil', 'San Jacinto'];
+                clientesIndice.forEach(c => {
+                    if (c.totalViajes <= 0) return;
+                    if (sucFiltro && !c.sucursalesArr.includes(sucFiltro)) return;
+                    let asignada = false;
+                    zonasClave.forEach(z => {
+                        const zn = normalizarTextoJarvis(z);
+                        if (c.ubicacionesNorm.includes(zn)) {
+                            if (!zonasMap[z]) zonasMap[z] = { zona: z, clientes: 0, monto: 0, regresaron: 0 };
+                            zonasMap[z].clientes++;
+                            zonasMap[z].monto += (Number(c.totalCompras) || 0);
+                            if (c.esClienteRegreso) zonasMap[z].regresaron++;
+                            asignada = true;
+                        }
+                    });
+                    if (!asignada && c.ubicacionesLista.length > 0) {
+                        const rawZ = c.ubicacionesLista[0].split(',')[0].trim().slice(0, 28);
+                        if (rawZ.length >= 4) {
+                            if (!zonasMap[rawZ]) zonasMap[rawZ] = { zona: rawZ, clientes: 0, monto: 0, regresaron: 0 };
+                            zonasMap[rawZ].clientes++;
+                            zonasMap[rawZ].monto += (Number(c.totalCompras) || 0);
+                            if (c.esClienteRegreso) zonasMap[rawZ].regresaron++;
+                        }
+                    }
+                });
+                const topZonas = Object.values(zonasMap).sort((a, b) => b.clientes - a.clientes || b.monto - a.monto).slice(0, 12);
+                const htmlZ = topZonas.map((z, idx) => `
+                    <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/80 last:border-0">
                         <div class="min-w-0">
-                            <button type="button" onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" class="font-bold text-cyan-300 hover:underline text-left truncate block cursor-pointer">${idx + 1}. ${escTxtDrive(c.nombre)}</button>
-                            <span class="text-[10px] text-slate-400">Últ. compra: ${c.ultimaFechaStr} • Volvió tras ${c.diasAntesDeRegresar || 1}d • ${c.totalFechasCompra} días con compra</span>
+                            <button type="button" onclick="enviarPreguntaRapidaIA('Dame todos los clientes de ${escTxtDrive(z.zona)}')" class="font-bold text-cyan-300 hover:underline text-left cursor-pointer">${idx + 1}. 📍 ${escTxtDrive(z.zona)}</button>
+                            <span class="block text-[10px] text-slate-400">${z.clientes} clientes • ${z.regresaron} regresaron a comprar</span>
                         </div>
-                        <span class="font-mono font-bold text-emerald-400 shrink-0">${fmtUsd(c.totalCompras)}</span>
+                        <span class="font-mono font-bold text-emerald-400 shrink-0">${fmtUsd(z.monto)}</span>
                     </div>
                 `).join('');
-                return `
-                    <div class="font-bold text-indigo-300">🔄 Clientes que Regresaron a Comprar (${periodo.etiqueta}${sucFiltro ? ' • ' + sucFiltro : ''})</div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div class="p-2 rounded-xl bg-slate-950 border border-indigo-500/30"><span class="text-[10px] text-slate-400 block">Clientes que regresaron</span><strong class="text-base text-indigo-300">${listaReg.length}</strong></div>
-                        <div class="p-2 rounded-xl bg-slate-950 border border-emerald-500/30"><span class="text-[10px] text-slate-400 block">Compra acumulada</span><strong class="text-base text-emerald-400 font-mono">${fmtUsd(montoSum)}</strong></div>
-                    </div>
-                    ${listaReg.length > 0 ? `<div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">${topHtml}</div>` : '<p class="text-slate-400">No hay clientes recurrentes registrados en este período.</p>'}
-                    <button type="button" onclick="cerrarModalAsistenteIASistema(); abrirModalKpiDetalle('crm_${subR}')" class="px-3 py-1.5 bg-indigo-600/30 hover:bg-indigo-600/45 text-indigo-200 border border-indigo-400/40 rounded-lg text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-up-right-from-square mr-1"></i>Ver lista completa en ventana KPI</button>
-                `;
+                return `<div class="font-bold text-purple-300">🗺️ Top Zonas / Áreas con Más Clientes${sucFiltro ? ' • ' + sucFiltro : ''}</div><div class="text-[11px] text-slate-400">Haz clic en cualquier zona para que JARVIS te muestre todos sus clientes:</div><div class="bg-slate-950/75 rounded-xl px-3 py-1.5 border border-slate-800">${htmlZ || 'No hay direcciones suficientes registradas.'}</div>`;
             }
 
-            // 3. CLIENTES INACTIVOS / EN RIESGO / NOTAS COMERCIALES
-            if (/inactivo|en riesgo|sin comprar|notas comercial|seguimiento|contactad/.test(normQ)) {
-                const inact30 = todosClientes.filter(c => c.diasSinComprar > 30 && c.totalViajes > 0 && (!sucFiltro || c.sucursalesArr.includes(sucFiltro)));
-                const riesgo15 = todosClientes.filter(c => c.diasSinComprar > 15 && c.diasSinComprar <= 30 && c.totalViajes > 0 && (!sucFiltro || c.sucursalesArr.includes(sucFiltro)));
-                const conNotas = obtenerClientesFiltradosParaSubTipoCrm(todosClientes, 'con_notas');
-                const targetLista = /riesgo/.test(normQ) ? riesgo15 : (/nota|contact/.test(normQ) ? conNotas : inact30);
-                const targetKpi = /riesgo/.test(normQ) ? 'crm_inactivos_15' : (/nota|contact/.test(normQ) ? 'crm_con_notas' : 'crm_inactivos_30');
-                const topHtml = targetLista.sort((a, b) => (b.totalCompras || 0) - (a.totalCompras || 0)).slice(0, 6).map((c, idx) => `
-                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
-                        <button type="button" onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" class="font-bold text-amber-300 hover:underline text-left truncate cursor-pointer">${idx + 1}. ${escTxtDrive(c.nombre)} <span class="text-[10px] text-slate-400 font-normal">(${c.diasSinComprar}d)</span></button>
-                        <span class="font-mono font-bold text-emerald-400 shrink-0">${fmtUsd(c.totalCompras)}</span>
-                    </div>
-                `).join('');
-                return `
-                    <div class="font-bold text-amber-300">📊 Estado de Fidelización & Riesgo CRM${sucFiltro ? ' • ' + sucFiltro : ''}</div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <div class="p-2 rounded-xl bg-slate-950 border border-rose-500/30"><span class="text-[10px] text-rose-300 block">Inactivos &gt;30d</span><strong class="text-base text-rose-400">${inact30.length}</strong></div>
-                        <div class="p-2 rounded-xl bg-slate-950 border border-amber-500/30"><span class="text-[10px] text-amber-300 block">En Riesgo 15-30d</span><strong class="text-base text-amber-300">${riesgo15.length}</strong></div>
-                        <div class="p-2 rounded-xl bg-slate-950 border border-cyan-500/30"><span class="text-[10px] text-cyan-300 block">Con Notas CRM</span><strong class="text-base text-cyan-300">${conNotas.length}</strong></div>
-                    </div>
-                    ${topHtml ? `<div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">${topHtml}</div>` : ''}
-                    <button type="button" onclick="cerrarModalAsistenteIASistema(); abrirModalKpiDetalle('${targetKpi}')" class="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 rounded-lg text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-users mr-1"></i>Abrir lista completa</button>
-                `;
+            // 3. MOTOR DE SEGMENTACIÓN MULTI-CRITERIO + MEMORIA CONVERSACIONAL
+            // Detecta si es seguimiento sobre la lista anterior ("¿cuáles de esos regresaron?", "dame sus teléfonos", "cuáles son de San Marcos")
+            const esSeguimientoMemoria = _jarvisMemoria.clientes.length > 0 && (
+                /\b(de\s+esos|de\s+ellos|de\s+estas|de\s+esa\s+lista|de\s+los\s+anteriores|y\s+cuales|y\s+quienes|sus\s+telefonos|dame\s+sus|cuanto\s+suman|cuanto\s+gastaron)\b/.test(normQ) ||
+                (crmFiltros.soloTelefonos)
+            );
+
+            const pideClientesExplicito = /\b(clientes?|quienes?|cuales?|dame\s+todos|lista\s+de|buscame|muestrame|segmenta)\b/.test(normQ);
+            const tieneAlgunFiltroSegmento = Boolean(prodFiltro || zonaFiltro || crmFiltros.regresaron || crmFiltros.noRegresaron || crmFiltros.reactivados || crmFiltros.inactivos || crmFiltros.enRiesgo || crmFiltros.recientes || crmFiltros.conNotas || crmFiltros.conTelefono || crmFiltros.sinTelefono || crmFiltros.rango || crmFiltros.minMonto > 0 || crmFiltros.maxMonto > 0);
+            const esConsultaSoloVolumenProducto = prodFiltro && !pideClientesExplicito && !zonaFiltro && !crmFiltros.regresaron && !crmFiltros.inactivos && !crmFiltros.enRiesgo && /cuanto|vendio|vendieron|mas\s+vendido|ranking|demanda|utilidad|margen|costo/.test(normQ);
+
+            if (esSeguimientoMemoria || (tieneAlgunFiltroSegmento && !esConsultaSoloVolumenProducto && !/pendiente|sin entregar|por cobrar|sin json|conductor|chofer|motorista|camion|flota/.test(normQ))) {
+                let pool = esSeguimientoMemoria ? [..._jarvisMemoria.clientes] : [...clientesIndice];
+                const chips = [];
+                if (esSeguimientoMemoria && _jarvisMemoria.titulo) chips.push(`Sobre: ${_jarvisMemoria.titulo.replace(/^[^\wÁÉÍÓÚáéíóú]+/, '').slice(0, 36)}`);
+
+                // Filtro de sucursal
+                if (sucFiltro) {
+                    pool = pool.filter(c => (c.sucursalesArr || []).includes(sucFiltro) || c.sucursalPrincipal === sucFiltro);
+                    chips.push(`🏢 ${sucFiltro}`);
+                }
+
+                // Filtro de período (si no es solo regreso, que tiene su propio filtro de período)
+                if (periodo.clave !== 'todos' && !crmFiltros.regresaron && !crmFiltros.reactivados) {
+                    pool = pool.filter(c => (c.viajes || []).some(r => periodo.filtrar([r]).length > 0));
+                    chips.push(`📅 ${periodo.etiqueta}`);
+                }
+
+                // Filtro de producto (JSON + descripciones + categorías)
+                if (prodFiltro) {
+                    pool = pool.map(c => {
+                        const ev = evaluarProductoEnClienteJarvis(c, prodFiltro, periodo);
+                        return ev.coincide ? { ...c, montoProductoMatch: ev.montoProd, unidadesProductoMatch: ev.unidadesProd, ejemplosProductoMatch: ev.ejemplos } : null;
+                    }).filter(Boolean);
+                    chips.push(`📦 ${prodFiltro.etiqueta}`);
+                }
+
+                // Filtro de zona / área / municipio
+                if (zonaFiltro) {
+                    const tokensZ = zonaFiltro.zonaNorm.split(' ').filter(Boolean);
+                    pool = pool.map(c => {
+                        const hitFull = c.ubicacionesNorm.includes(zonaFiltro.zonaNorm);
+                        const hitTokens = tokensZ.length > 1 && tokensZ.every(t => c.ubicacionesNorm.includes(t));
+                        if (!hitFull && !hitTokens) return null;
+                        const dirMatch = (c.ubicacionesLista || []).find(u => normalizarTextoJarvis(u).includes(zonaFiltro.zonaNorm)) || (c.ubicacionesLista || [])[0] || '';
+                        return { ...c, ubicacionMatch: dirMatch };
+                    }).filter(Boolean);
+                    chips.push(`📍 ${zonaFiltro.etiqueta}`);
+                }
+
+                // Filtros CRM / Retorno
+                if (crmFiltros.reactivados) {
+                    pool = pool.filter(c => c.esClienteRegreso && (c.diasAntesDeRegresar || 0) >= 15);
+                    if (periodo.clave !== 'todos' && typeof clienteRegresoEnPeriodo === 'function') {
+                        pool = pool.filter(c => clienteRegresoEnPeriodo(c, periodo.subRegreso || 'regresaron_todos'));
+                    }
+                    chips.push(`⚡ Reactivados${periodo.clave !== 'todos' ? ' (' + periodo.etiqueta + ')' : ''}`);
+                } else if (crmFiltros.regresaron) {
+                    if (periodo.clave !== 'todos' && typeof clienteRegresoEnPeriodo === 'function') {
+                        pool = pool.filter(c => clienteRegresoEnPeriodo(c, periodo.subRegreso || 'regresaron_todos'));
+                    } else {
+                        pool = pool.filter(c => c.esClienteRegreso);
+                    }
+                    chips.push(`🔄 Regresaron${periodo.clave !== 'todos' ? ' (' + periodo.etiqueta + ')' : ''}`);
+                }
+
+                if (crmFiltros.noRegresaron) {
+                    pool = pool.filter(c => c.totalViajes > 0 && !c.esClienteRegreso);
+                    chips.push('1 sola compra (No han regresado)');
+                }
+                if (crmFiltros.inactivos) {
+                    pool = pool.filter(c => c.totalViajes > 0 && c.diasSinComprar > 30);
+                    chips.push('🚨 Inactivos >30d');
+                }
+                if (crmFiltros.enRiesgo) {
+                    pool = pool.filter(c => c.totalViajes > 0 && c.diasSinComprar > 15 && c.diasSinComprar <= 30);
+                    chips.push('⚠️ En Riesgo 15-30d');
+                }
+                if (crmFiltros.recientes) {
+                    pool = pool.filter(c => c.totalViajes > 0 && c.diasSinComprar <= 7);
+                    chips.push('🟢 Recientes ≤7d');
+                }
+                if (crmFiltros.conNotas) {
+                    pool = pool.filter(c => (c.notasSeguimiento && c.notasSeguimiento.trim().length > 0) || (Array.isArray(c.historialNotas) && c.historialNotas.length > 0));
+                    chips.push('📝 Con Notas CRM');
+                }
+                if (crmFiltros.conTelefono) {
+                    pool = pool.filter(c => String(c.telefono || '').replace(/\D/g, '').length >= 7);
+                    chips.push('📞 Con Teléfono');
+                }
+                if (crmFiltros.sinTelefono) {
+                    pool = pool.filter(c => String(c.telefono || '').replace(/\D/g, '').length < 7);
+                    chips.push('📵 Sin Teléfono');
+                }
+                if (crmFiltros.rango) {
+                    pool = pool.filter(c => c.rango === crmFiltros.rango);
+                    chips.push(`⭐ Rango ${crmFiltros.rango}`);
+                }
+                if (crmFiltros.minMonto > 0) {
+                    pool = pool.filter(c => (Number(c.totalCompras) || 0) >= crmFiltros.minMonto);
+                    chips.push(`💵 ≥ ${fmtUsd(crmFiltros.minMonto)}`);
+                }
+                if (crmFiltros.maxMonto > 0) {
+                    pool = pool.filter(c => (Number(c.totalCompras) || 0) <= crmFiltros.maxMonto && c.totalViajes > 0);
+                    chips.push(`💵 ≤ ${fmtUsd(crmFiltros.maxMonto)}`);
+                }
+
+                // Ordenar por monto en producto si hubo filtro de producto, o por compra total
+                pool.sort((a, b) => ((b.montoProductoMatch || 0) - (a.montoProductoMatch || 0)) || ((b.totalCompras || 0) - (a.totalCompras || 0)));
+
+                const partesTitulo = [];
+                if (crmFiltros.soloTelefonos) partesTitulo.push('📞 Teléfonos de Clientes');
+                else if (prodFiltro && crmFiltros.regresaron) partesTitulo.push(`🔄 Clientes de ${prodFiltro.etiqueta} que Regresaron`);
+                else if (prodFiltro && zonaFiltro) partesTitulo.push(`📦 Clientes de ${prodFiltro.etiqueta} en ${zonaFiltro.etiqueta}`);
+                else if (zonaFiltro) partesTitulo.push(`📍 Clientes en ${zonaFiltro.etiqueta}`);
+                else if (prodFiltro) partesTitulo.push(`📦 Clientes que Compraron ${prodFiltro.etiqueta}`);
+                else if (crmFiltros.regresaron) partesTitulo.push(`🔄 Clientes que Regresaron a Comprar`);
+                else if (crmFiltros.inactivos) partesTitulo.push(`🚨 Clientes Inactivos (>30 días)`);
+                else if (crmFiltros.enRiesgo) partesTitulo.push(`⚠️ Clientes en Riesgo (15-30 días)`);
+                else partesTitulo.push('🎯 Segmentación de Clientes — JARVIS');
+
+                return renderizarSegmentacionClientesJarvis(pool, partesTitulo.join(' '), chips, {
+                    limite: crmFiltros.limite,
+                    soloTelefonos: crmFiltros.soloTelefonos,
+                    filtros: {
+                        producto: prodFiltro ? prodFiltro.etiqueta : '',
+                        zona: zonaFiltro ? zonaFiltro.etiqueta : '',
+                        regresaron: crmFiltros.regresaron,
+                        inactivos: crmFiltros.inactivos
+                    }
+                });
             }
 
             // 4. PENDIENTES DE ENTREGA / POR COBRAR / SIN JSON / MULTIVIAJES
@@ -35900,12 +36450,12 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 const sinJson = regBase.filter(r => !(r.jsonData || r.jsonRaw) && !String(r.factura || '').toLowerCase().startsWith('traslado'));
                 const listaMostrar = /cobrar|cancelada/.test(normQ) ? porCobrar : (/sin json/.test(normQ) ? sinJson : pendientes);
                 const montoMostrar = sumarMontoFacturadoUnico(listaMostrar);
-                const filasHtml = listaMostrar.slice(0, 6).map(r => `
-                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
+                const filasHtml = listaMostrar.slice(0, 8).map(r => `
+                    <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/80 last:border-0">
                         <div class="min-w-0">
                             <button type="button" onclick="abrirModalPrevisualizarFactura('${encodeURIComponent(r.factura)}')" class="font-mono font-bold text-amber-300 hover:underline cursor-pointer">${escTxtDrive(r.factura)}</button>
                             <span class="text-[11px] text-slate-300 ml-1">${escTxtDrive(r.cliente || 'Cliente')}</span>
-                            <span class="block text-[10px] text-slate-400">${escTxtDrive(r.origen || '')} • ${escTxtDrive(r.conductor || 'Sin asignar')} • ${formatearFechaDisplay(r.fechaProgramada || r.fecha)}</span>
+                            <span class="block text-[10px] text-slate-400">${escTxtDrive(r.origen || '')} • 📍 ${escTxtDrive(r.destino || 'Sin destino')} • 🚚 ${escTxtDrive(r.conductor || 'Sin asignar')}</span>
                         </div>
                         <span class="font-mono font-bold text-emerald-400 shrink-0">${fmtUsd(calcularMontoOficialConsolidadoRegistro(r))}</span>
                     </div>
@@ -35918,7 +36468,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                         <div class="p-2 rounded-xl bg-slate-950 border border-slate-700"><span class="text-[10px] text-slate-400 block">Sin JSON</span><strong class="text-base text-slate-200">${sinJson.length}</strong></div>
                     </div>
                     <div class="text-[11px] text-slate-300">Monto facturado en este grupo: <strong class="text-emerald-400 font-mono">${fmtUsd(montoMostrar)}</strong></div>
-                    ${filasHtml ? `<div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">${filasHtml}</div>` : '<p class="text-emerald-400 font-semibold">¡Todo al día, 0 pendientes en este filtro!</p>'}
+                    ${filasHtml ? `<div class="bg-slate-950/75 rounded-xl px-3 py-1.5 border border-slate-800">${filasHtml}</div>` : '<p class="text-emerald-400 font-semibold">¡Todo al día, 0 pendientes en este filtro!</p>'}
                 `;
             }
 
@@ -35934,10 +36484,10 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                     mapCond[nom].lista.push(r);
                 });
                 const ranking = Object.values(mapCond).sort((a, b) => b.viajes - a.viajes);
-                const matchUno = ranking.find(x => x.nombre.length >= 4 && normQ.includes(x.nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
-                const mostrar = matchUno ? [matchUno] : ranking.slice(0, 8);
+                const matchUno = ranking.find(x => x.nombre.length >= 4 && normQ.includes(normalizarTextoJarvis(x.nombre)));
+                const mostrar = matchUno ? [matchUno] : ranking.slice(0, 10);
                 const htmlC = mostrar.map((d, idx) => `
-                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
+                    <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/80 last:border-0">
                         <div>
                             <strong class="text-slate-100">${idx + 1}. ${escTxtDrive(d.nombre)}</strong>
                             <span class="block text-[10px] text-slate-400">${d.viajes} viajes (${d.entregados} entregados) • Facturado: ${fmtUsd(sumarMontoFacturadoUnico(d.lista))}</span>
@@ -35945,7 +36495,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                         <span class="font-mono font-bold text-blue-300 shrink-0">Flete ${fmtUsd(d.flete)}</span>
                     </div>
                 `).join('');
-                return `<div class="font-bold text-cyan-300">🚚 Rendimiento por Conductor (${periodo.etiqueta}${sucFiltro ? ' • ' + sucFiltro : ''})</div><div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">${htmlC || 'Sin registros de conductores.'}</div>`;
+                return `<div class="font-bold text-cyan-300">🚚 Rendimiento por Conductor (${periodo.etiqueta}${sucFiltro ? ' • ' + sucFiltro : ''})</div><div class="bg-slate-950/75 rounded-xl px-3 py-1.5 border border-slate-800">${htmlC || 'Sin registros de conductores.'}</div>`;
             }
 
             // 6. CAMIONES / FLOTA / EQUIPOS
@@ -35959,10 +36509,10 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                     mapCam[cam].lista.push(r);
                 });
                 const ranking = Object.values(mapCam).sort((a, b) => b.viajes - a.viajes);
-                const matchCam = ranking.find(x => normQ.includes(x.camion.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
-                const mostrar = matchCam ? [matchCam] : ranking.slice(0, 8);
+                const matchCam = ranking.find(x => normQ.includes(normalizarTextoJarvis(x.camion)));
+                const mostrar = matchCam ? [matchCam] : ranking.slice(0, 10);
                 const htmlCam = mostrar.map((u, idx) => `
-                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
+                    <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/80 last:border-0">
                         <div>
                             <strong class="text-amber-300">${idx + 1}. ${escTxtDrive(u.camion)}</strong>
                             <span class="block text-[10px] text-slate-400">${u.viajes} viajes • Mercadería: ${fmtUsd(sumarMontoFacturadoUnico(u.lista))}</span>
@@ -35970,26 +36520,25 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                         <span class="font-mono font-bold text-emerald-400 shrink-0">Flete ${fmtUsd(u.flete)}</span>
                     </div>
                 `).join('');
-                return `<div class="font-bold text-amber-300">🚛 Flota / Camiones (${periodo.etiqueta}${sucFiltro ? ' • ' + sucFiltro : ''})</div><div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">${htmlCam || 'Sin registros de unidades.'}</div>`;
+                return `<div class="font-bold text-amber-300">🚛 Flota / Camiones (${periodo.etiqueta}${sucFiltro ? ' • ' + sucFiltro : ''})</div><div class="bg-slate-950/75 rounded-xl px-3 py-1.5 border border-slate-800">${htmlCam || 'Sin registros de unidades.'}</div>`;
             }
 
-            // 7. PRODUCTOS, CATEGORÍAS, COSTOS Y RENTABILIDAD (JSON)
-            if (/producto|mas vendido|utilidad|margen|costo|cemento|hierro|varilla|arena|grava|piedrin|petreo|lamina|techo|bloque|pintura|pvc|madera|ceramica/.test(normQ)) {
+            // 7. ANÁLISIS DE VOLUMEN / DEMANDA DE PRODUCTOS JSON
+            if (esConsultaSoloVolumenProducto || /producto|mas vendido|utilidad|margen|costo/.test(normQ)) {
                 const analisis = (typeof analizarDemandaProductosYCategorias === 'function') ? analizarDemandaProductosYCategorias(regBase) : { productosLista: [], categoriasLista: [] };
                 const prods = analisis.productosLista || [];
-                const palabrasFiltro = normQ.split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !['producto', 'productos', 'vendido', 'vendidos', 'cuanto', 'vendio', 'quien', 'compro', 'margen', 'utilidad', 'costo', 'costos', 'categoria', 'este', 'esta', 'semana', 'mes', 'ano', 'para', 'sobre', 'dame', 'dato'].includes(w));
                 let filtradosP = prods;
-                if (palabrasFiltro.length > 0) {
+                if (prodFiltro && prodFiltro.terminos.length > 0) {
                     const sub = prods.filter(p => {
-                        const txt = `${p.nombre} ${p.categoria} ${p.codigo}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-                        return palabrasFiltro.some(w => txt.includes(w));
+                        const txt = normalizarTextoJarvis(`${p.nombre} ${p.categoria} ${p.codigo}`);
+                        return prodFiltro.terminos.some(t => t && txt.includes(t));
                     });
                     if (sub.length > 0) filtradosP = sub;
                 }
                 const totalMontoP = filtradosP.reduce((s, p) => s + (Number(p.montoTotal) || 0), 0);
                 const totalUnidP = filtradosP.reduce((s, p) => s + (Number(p.cantidadTotal) || 0), 0);
-                const topHtml = filtradosP.slice(0, 7).map((p, idx) => `
-                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
+                const topHtml = filtradosP.slice(0, 10).map((p, idx) => `
+                    <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/80 last:border-0">
                         <div class="min-w-0">
                             <strong class="text-slate-100 block truncate">${idx + 1}. ${escTxtDrive(p.nombre)}</strong>
                             <span class="text-[10px] text-slate-400">${p.cantidadTotal.toLocaleString('en-US')} u. • ${p.pedidosCount} facturas • ${escTxtDrive(p.categoria)}</span>
@@ -35997,6 +36546,9 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                         <span class="font-mono font-bold text-emerald-400 shrink-0">${fmtUsd(p.montoTotal)}</span>
                     </div>
                 `).join('');
+                const btnVerClientesProd = prodFiltro
+                    ? `<button type="button" onclick="enviarPreguntaRapidaIA('¿Cuáles clientes han comprado ${escTxtDrive(prodFiltro.palabraExacta || prodFiltro.etiqueta)}?')" class="px-2.5 py-1 bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/40 rounded-lg text-[10px] font-bold cursor-pointer"><i class="fa-solid fa-users mr-1"></i>Ver clientes que compraron esto</button>`
+                    : '';
                 return `
                     <div class="font-bold text-cyan-300">📦 Análisis de Productos JSON (${periodo.etiqueta}${sucFiltro ? ' • ' + sucFiltro : ''})</div>
                     <div class="grid grid-cols-3 gap-2">
@@ -36004,51 +36556,64 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                         <div class="p-2 rounded-xl bg-slate-950 border border-slate-700"><span class="text-[10px] text-slate-400 block">Unidades</span><strong class="text-base text-slate-200">${totalUnidP.toLocaleString('en-US')}</strong></div>
                         <div class="p-2 rounded-xl bg-slate-950 border border-emerald-500/30"><span class="text-[10px] text-slate-400 block">Vendido c/IVA</span><strong class="text-sm text-emerald-400 font-mono">${fmtUsd(totalMontoP)}</strong></div>
                     </div>
-                    ${topHtml ? `<div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">${topHtml}</div>` : '<p class="text-slate-400">No se encontraron productos JSON para ese filtro.</p>'}
+                    ${topHtml ? `<div class="bg-slate-950/75 rounded-xl px-3 py-1.5 border border-slate-800">${topHtml}</div>` : '<p class="text-slate-400">No se encontraron productos JSON para ese filtro.</p>'}
+                    ${btnVerClientesProd}
                 `;
             }
 
-            // 8. TOP CLIENTES O BÚSQUEDA DE UN CLIENTE ESPECÍFICO POR NOMBRE
+            // 8. TOP CLIENTES
             if (/top\s*\d*\s*cliente|mejor(?:es)?\s*cliente|quien\s*compra\s*mas/.test(normQ)) {
-                const topCli = [...todosClientes].filter(c => c.totalViajes > 0 && (!sucFiltro || c.sucursalesArr.includes(sucFiltro))).sort((a, b) => (b.totalCompras || 0) - (a.totalCompras || 0)).slice(0, 7);
-                const htmlTop = topCli.map((c, idx) => `
-                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
-                        <div class="min-w-0">
-                            <button type="button" onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" class="font-bold text-cyan-300 hover:underline text-left truncate block cursor-pointer">${idx + 1}. ${escTxtDrive(c.nombre)}</button>
-                            <span class="text-[10px] text-slate-400">${c.totalViajes} viajes • ${escTxtDrive(c.sucursalPrincipal)} • Últ: ${c.ultimaFechaStr}</span>
-                        </div>
-                        <span class="font-mono font-bold text-emerald-400 shrink-0">${fmtUsd(c.totalCompras)}</span>
-                    </div>
-                `).join('');
-                return `<div class="font-bold text-amber-300">🏆 Top Clientes${sucFiltro ? ' • ' + sucFiltro : ''}</div><div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800">${htmlTop}</div>`;
+                const topCli = [...clientesIndice].filter(c => c.totalViajes > 0 && (!sucFiltro || c.sucursalesArr.includes(sucFiltro))).sort((a, b) => (b.totalCompras || 0) - (a.totalCompras || 0));
+                return renderizarSegmentacionClientesJarvis(topCli, `🏆 Top Mejores Clientes${sucFiltro ? ' • ' + sucFiltro : ''}`, sucFiltro ? [`🏢 ${sucFiltro}`] : [], { limite: crmFiltros.limite || 10 });
             }
 
-            // Buscar si la pregunta menciona un cliente específico del catálogo
-            const stopCli = new Set(['cuanto', 'compro', 'cliente', 'datos', 'dame', 'informacion', 'sobre', 'telefono', 'historial', 'ultima', 'compra', 'lleva', 'productos', 'facturas', 'para', 'del', 'las', 'los', 'que', 'como', 'esta', 'este', 'tiene']);
-            const tokensPregunta = normQ.split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !stopCli.has(w));
-            if (tokensPregunta.length > 0 && !/venta|resumen|sucursal|flete|transporte|total/.test(normQ)) {
-                const cliMatch = todosClientes.find(c => {
-                    const nc = String(c.nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-                    return nc.length >= 4 && (normQ.includes(nc) || (tokensPregunta.length >= 1 && tokensPregunta.every(tk => nc.includes(tk))));
-                });
-                if (cliMatch) {
-                    return `
-                        <div class="font-bold text-cyan-300">👤 Ficha Rápida: ${escTxtDrive(cliMatch.nombre)}</div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div class="p-2 rounded-xl bg-slate-950 border border-emerald-500/30"><span class="text-[10px] text-slate-400 block">Total Comprado</span><strong class="text-base text-emerald-400 font-mono">${fmtUsd(cliMatch.totalCompras)}</strong></div>
-                            <div class="p-2 rounded-xl bg-slate-950 border border-slate-700"><span class="text-[10px] text-slate-400 block">Viajes / Última Compra</span><strong class="text-xs text-slate-100">${cliMatch.totalViajes} viajes • ${cliMatch.ultimaFechaStr}</strong></div>
-                        </div>
-                        <div class="text-[11px] text-slate-300 space-y-1">
-                            <div><strong>Teléfono:</strong> ${escTxtDrive(cliMatch.telefono || 'Sin registrar')} • <strong>Sucursal:</strong> ${escTxtDrive(cliMatch.sucursalPrincipal)}</div>
-                            <div><strong>Materiales habituales:</strong> ${escTxtDrive((cliMatch.materialesHabituales || []).join(', ') || 'Sin historial')}</div>
-                            <div><strong>Estado CRM:</strong> ${cliMatch.esClienteRegreso ? `🔄 Cliente recurrente (volvió tras ${cliMatch.diasAntesDeRegresar}d)` : 'Compra única'} • ${cliMatch.diasSinComprar < 9999 ? `Hace ${cliMatch.diasSinComprar} días` : 'Sin compras'}</div>
-                        </div>
-                        <button type="button" onclick="cerrarModalAsistenteIASistema(); abrirModalExpedienteCliente('${encodeURIComponent(cliMatch.nombre)}')" class="px-3 py-1.5 bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/40 rounded-lg text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-address-card mr-1"></i>Abrir Expediente 360°</button>
-                    `;
+            // 9. BÚSQUEDA DE UN CLIENTE ESPECÍFICO POR NOMBRE O TELÉFONO
+            const telBusq = normQ.replace(/\D/g, '');
+            if (telBusq.length >= 7 && !/factura|ccf|venta|resumen/.test(normQ)) {
+                const porTel = clientesIndice.filter(c => String(c.telefono || '').replace(/\D/g, '').includes(telBusq));
+                if (porTel.length > 0) {
+                    return renderizarSegmentacionClientesJarvis(porTel, `📞 Cliente(s) con teléfono "${telBusq}"`, [], { limite: 10 });
                 }
             }
 
-            // 9. RESUMEN GENERAL / VENTAS / FACTURACIÓN / FLETES POR SUCURSAL
+            const stopCli = new Set(['cuanto', 'compro', 'comprado', 'cliente', 'clientes', 'datos', 'dame', 'informacion', 'sobre', 'telefono', 'historial', 'ultima', 'compra', 'lleva', 'productos', 'facturas', 'para', 'del', 'las', 'los', 'que', 'como', 'esta', 'este', 'tiene', 'busca', 'buscame', 'encuentra', 'quien', 'es', 'el', 'la', 'de', 'jarvis', 'hola']);
+            const tokensPregunta = normQ.split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !stopCli.has(w));
+            if (tokensPregunta.length > 0 && !/venta|resumen|sucursal|flete|transporte|total|hoy|semana|mes/.test(normQ)) {
+                const matchesCli = clientesIndice.filter(c => {
+                    const nc = normalizarTextoJarvis(c.nombre);
+                    return nc.length >= 4 && (normQ.includes(nc) || tokensPregunta.every(tk => nc.includes(tk)));
+                }).sort((a, b) => (b.totalCompras || 0) - (a.totalCompras || 0));
+
+                if (matchesCli.length === 1) {
+                    const cliMatch = matchesCli[0];
+                    _jarvisMemoria = { clientes: [cliMatch], titulo: cliMatch.nombre, filtros: {}, ts: Date.now() };
+                    const telClean = String(cliMatch.telefono || '').replace(/\D/g, '');
+                    const waUrl = telClean.length >= 7 ? `https://wa.me/${telClean.length === 8 ? '503' + telClean : telClean}` : '';
+                    const prodsUnicos = Array.from(new Set((cliMatch.itemsJson || []).map(i => i.descripcion))).slice(0, 6);
+                    return `
+                        <div class="font-extrabold text-cyan-300 text-sm">👤 Ficha 360°: ${escTxtDrive(cliMatch.nombre)}</div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="p-2 rounded-xl bg-slate-950 border border-emerald-500/30"><span class="text-[10px] text-slate-400 block">Total Comprado</span><strong class="text-sm text-emerald-400 font-mono">${fmtUsd(cliMatch.totalCompras)}</strong></div>
+                            <div class="p-2 rounded-xl bg-slate-950 border border-slate-700"><span class="text-[10px] text-slate-400 block">Viajes / Días</span><strong class="text-xs text-slate-100">${cliMatch.totalViajes} viajes • ${cliMatch.totalFechasCompra} días</strong></div>
+                            <div class="p-2 rounded-xl bg-slate-950 border border-indigo-500/30"><span class="text-[10px] text-slate-400 block">Última Compra</span><strong class="text-xs text-indigo-300">${escTxtDrive(cliMatch.ultimaFechaStr)}</strong></div>
+                        </div>
+                        <div class="text-[11px] text-slate-300 space-y-1 bg-slate-950/70 p-2.5 rounded-xl border border-slate-800">
+                            <div><strong>📞 Teléfono:</strong> ${escTxtDrive(cliMatch.telefono || 'Sin registrar')} • <strong>🏢 Sucursal:</strong> ${escTxtDrive(cliMatch.sucursalPrincipal)}</div>
+                            <div><strong>📍 Direcciones / Zonas:</strong> ${escTxtDrive((cliMatch.ubicacionesLista || []).slice(0, 3).join(' | ') || 'Sin dirección registrada')}</div>
+                            <div><strong>📦 Productos JSON frecuentes:</strong> ${escTxtDrive(prodsUnicos.join(', ') || (cliMatch.materialesHabituales || []).join(', ') || 'Sin historial')}</div>
+                            <div><strong>🔄 Retorno / CRM:</strong> ${cliMatch.esClienteRegreso ? `Cliente recurrente (volvió tras ${cliMatch.diasAntesDeRegresar}d)` : 'Compra única'} • ${cliMatch.diasSinComprar < 9999 ? `Hace ${cliMatch.diasSinComprar} días` : 'Sin compras'} • Rango ${cliMatch.rango}</div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="cerrarModalAsistenteIASistema(); abrirModalExpedienteCliente('${encodeURIComponent(cliMatch.nombre)}')" class="px-3 py-1.5 bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/40 rounded-lg text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-address-card mr-1"></i>Abrir Expediente 360°</button>
+                            ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/40 rounded-lg text-[11px] font-bold"><i class="fa-brands fa-whatsapp mr-1"></i>Abrir WhatsApp</a>` : ''}
+                        </div>
+                    `;
+                } else if (matchesCli.length > 1) {
+                    return renderizarSegmentacionClientesJarvis(matchesCli, `🔎 Clientes que coinciden con "${rawQ}"`, [], { limite: 12 });
+                }
+            }
+
+            // 10. RESUMEN GENERAL / VENTAS / FACTURACIÓN / FLETES POR SUCURSAL
             const totalFact = sumarMontoFacturadoUnico(regBase);
             const totalFlete = regBase.reduce((s, r) => s + (Number(r.transporte) || 0), 0);
             const entregadosCnt = regBase.filter(r => typeof esRegistroEntregado === 'function' ? esRegistroEntregado(r) : r.estado === 'Entregado').length;
@@ -36063,7 +36628,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 .map(s => ({ nom: s, viajes: sucMap[s].length, monto: sumarMontoFacturadoUnico(sucMap[s]), flete: sucMap[s].reduce((a, x) => a + (Number(x.transporte) || 0), 0) }))
                 .sort((a, b) => b.monto - a.monto)
                 .map(s => `
-                    <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/80 last:border-0">
+                    <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800/80 last:border-0">
                         <span class="font-semibold text-slate-200">${escTxtDrive(s.nom)} <span class="text-[10px] text-slate-400">(${s.viajes} viajes)</span></span>
                         <span class="font-mono font-bold text-emerald-400">${fmtUsd(s.monto)} <span class="text-[10px] text-blue-300 font-normal">• Flete ${fmtUsd(s.flete)}</span></span>
                     </div>
@@ -36077,33 +36642,40 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                     <div class="p-2 rounded-xl bg-slate-950 border border-slate-700"><span class="text-[10px] text-slate-400 block">Viajes / Entreg.</span><strong class="text-sm text-slate-100">${regBase.length} / ${entregadosCnt}</strong></div>
                     <div class="p-2 rounded-xl bg-slate-950 border border-amber-500/30"><span class="text-[10px] text-slate-400 block">Pendientes</span><strong class="text-sm text-amber-300">${pendientesCnt}</strong></div>
                 </div>
-                ${sucHtml ? `<div class="bg-slate-950/70 rounded-xl p-2.5 border border-slate-800 space-y-0.5"><div class="text-[10px] uppercase font-bold text-slate-400 mb-1">Desglose por Sucursal</div>${sucHtml}</div>` : '<p class="text-slate-400">No hay registros en este período.</p>'}
+                ${sucHtml ? `<div class="bg-slate-950/75 rounded-xl px-3 py-2 border border-slate-800 space-y-0.5"><div class="text-[10px] uppercase font-bold text-slate-400 mb-1">Desglose por Sucursal</div>${sucHtml}</div>` : '<p class="text-slate-400">No hay registros en este período.</p>'}
             `;
         }
     </script>
 
-    <!-- BOTÓN FLOTANTE ASISTENTE IA DEL SISTEMA (VISIBLE EN TODO EL PANEL) -->
-    <button type="button" id="btnFlotanteAsistenteIA" onclick="abrirModalAsistenteIASistema()" title="Abrir Asistente IA para consultar cualquier dato del sistema" class="print:hidden fixed bottom-5 right-5 z-[85] px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-extrabold text-xs shadow-2xl shadow-indigo-500/40 border border-cyan-300/40 flex items-center gap-2 cursor-pointer transition-all hover:scale-105">
-        <i class="fa-solid fa-wand-magic-sparkles text-amber-300 text-sm"></i>
-        <span>Preguntar a IA</span>
+    <!-- BOTÓN FLOTANTE JARVIS (VISIBLE EN TODO EL PANEL) -->
+    <button type="button" id="btnFlotanteAsistenteIA" onclick="abrirModalAsistenteIASistema()" title="Abrir JARVIS — Inteligencia de Consultas y Segmentación" class="print:hidden fixed bottom-5 right-5 z-[85] px-4 py-3 rounded-2xl bg-gradient-to-r from-slate-900 via-blue-900 to-cyan-600 hover:from-blue-800 hover:to-cyan-500 text-white font-extrabold text-xs shadow-2xl shadow-cyan-500/40 border border-cyan-400/60 flex items-center gap-2.5 cursor-pointer transition-all hover:scale-105">
+        <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-300 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-400"></span>
+        </span>
+        <i class="fa-solid fa-microchip text-cyan-300 text-sm"></i>
+        <span class="tracking-wider">JARVIS</span>
     </button>
 
-    <!-- MODAL ASISTENTE IA DE CONSULTAS DEL SISTEMA -->
-    <div id="modalAsistenteIASistema" class="print:hidden fixed inset-0 bg-black/75 backdrop-blur-md z-[140] hidden flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-darkCard border border-indigo-500/50 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-            <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-800 bg-slate-900/95 shrink-0">
+    <!-- MODAL JARVIS — INTELIGENCIA COMERCIAL Y OPERATIVA -->
+    <div id="modalAsistenteIASistema" class="print:hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[140] hidden flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-darkCard border border-cyan-500/50 rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl shadow-cyan-950/60 overflow-hidden">
+            <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-800 bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950/80 shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 text-white flex items-center justify-center text-lg shadow-lg shrink-0">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 via-cyan-500 to-sky-300 text-slate-950 flex items-center justify-center text-lg shadow-lg shadow-cyan-500/30 shrink-0 font-black">
+                        <i class="fa-solid fa-microchip"></i>
                     </div>
                     <div class="min-w-0">
-                        <h3 class="text-sm sm:text-base font-extrabold text-white truncate">LogiFlow IA — Consultas del Sistema</h3>
-                        <p class="text-[11px] text-slate-400 truncate">Consulte ventas, clientes, recompra, facturas/CCF, productos, flota o conductores al instante.</p>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-sm sm:text-base font-black text-white tracking-wide truncate">JARVIS</h3>
+                            <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">En Vivo</span>
+                        </div>
+                        <p id="jarvisSubtituloEstado" class="text-[11px] text-slate-400 truncate">Segmentación de clientes, productos JSON, zonas, retorno, ventas, facturas y seguimiento inteligente.</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="limpiarChatAsistenteIA()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-[11px] font-bold cursor-pointer transition-colors" title="Nueva conversación">
-                        <i class="fa-solid fa-rotate-right"></i>
+                    <button type="button" onclick="limpiarChatAsistenteIA()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-[11px] font-bold cursor-pointer transition-colors" title="Nueva conversación y reiniciar memoria">
+                        <i class="fa-solid fa-rotate-right mr-1"></i>Nuevo
                     </button>
                     <button type="button" onclick="cerrarModalAsistenteIASistema()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors">
                         <i class="fa-solid fa-xmark text-sm"></i>
@@ -36112,24 +36684,25 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             </div>
 
             <!-- Preguntas Rápidas Sugeridas -->
-            <div class="px-4 py-2.5 bg-slate-950/70 border-b border-slate-800/80 flex items-center gap-1.5 overflow-x-auto shrink-0">
-                <button type="button" onclick="enviarPreguntaRapidaIA('Resumen de ventas hoy')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-indigo-600/30 text-slate-200 border border-slate-700 hover:border-indigo-400/50 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">📊 Ventas hoy</button>
-                <button type="button" onclick="enviarPreguntaRapidaIA('¿Quiénes regresaron a comprar esta semana?')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">🔄 Regresaron esta semana</button>
+            <div class="px-4 py-2 bg-slate-950/80 border-b border-slate-800/80 flex items-center gap-1.5 overflow-x-auto shrink-0">
+                <button type="button" onclick="enviarPreguntaRapidaIA('¿Cuáles clientes han comprado láminas?')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-cyan-600/25 text-cyan-200 border border-cyan-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">🧱 Clientes de láminas</button>
+                <button type="button" onclick="enviarPreguntaRapidaIA('¿Cuáles clientes que compraron láminas regresaron?')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-indigo-600/30 text-indigo-200 border border-indigo-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">🔄 De láminas que regresaron</button>
+                <button type="button" onclick="enviarPreguntaRapidaIA('Dame todos los clientes de San Marcos')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-emerald-600/25 text-emerald-200 border border-emerald-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">📍 Clientes de San Marcos</button>
+                <button type="button" onclick="enviarPreguntaRapidaIA('¿Quiénes regresaron a comprar esta semana?')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-blue-600/25 text-blue-200 border border-blue-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">🔄 Regresaron esta semana</button>
+                <button type="button" onclick="enviarPreguntaRapidaIA('Resumen de ventas hoy')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">📊 Ventas hoy</button>
+                <button type="button" onclick="enviarPreguntaRapidaIA('¿Qué zonas compran más?')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-purple-600/25 text-purple-200 border border-purple-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">🗺️ Top zonas</button>
                 <button type="button" onclick="enviarPreguntaRapidaIA('¿Cuántas facturas pendientes de entrega hay?')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-amber-600/25 text-amber-200 border border-amber-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">⏳ Pendientes</button>
-                <button type="button" onclick="enviarPreguntaRapidaIA('Top 5 mejores clientes')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-emerald-600/25 text-emerald-200 border border-emerald-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">🏆 Top clientes</button>
-                <button type="button" onclick="enviarPreguntaRapidaIA('Productos más vendidos este mes')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-cyan-600/25 text-cyan-200 border border-cyan-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">📦 Productos top</button>
-                <button type="button" onclick="enviarPreguntaRapidaIA('Viajes por conductor este mes')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-blue-600/25 text-blue-200 border border-blue-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">🚚 Conductores</button>
                 <button type="button" onclick="enviarPreguntaRapidaIA('Clientes inactivos más de 30 días')" class="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-rose-600/25 text-rose-200 border border-rose-500/40 text-[11px] font-semibold whitespace-nowrap cursor-pointer transition-colors">🚨 Inactivos &gt;30d</button>
             </div>
 
             <!-- Historial de Mensajes -->
-            <div id="chatMensajesIASistema" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-950/40 min-h-[280px]"></div>
+            <div id="chatMensajesIASistema" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-950/50 min-h-[300px]"></div>
 
             <!-- Barra de Entrada -->
             <form onsubmit="enviarPreguntaAsistenteIA(event)" class="p-3.5 border-t border-slate-800 bg-slate-900/95 flex items-center gap-2 shrink-0">
-                <input type="text" id="inputPreguntaIASistema" autocomplete="off" placeholder="Pregunte lo que necesite... Ej: ventas FG MATRIZ este mes, factura 815, cuánto cemento se vendió..." class="flex-1 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
-                <button type="submit" class="px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shadow-md shrink-0">
-                    <i class="fa-solid fa-paper-plane"></i> <span>Preguntar</span>
+                <input type="text" id="inputPreguntaIASistema" autocomplete="off" placeholder="Pregúntale a JARVIS... Ej: clientes de láminas que regresaron, clientes de San Marcos, ¿cuáles de esos tienen teléfono?..." class="flex-1 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
+                <button type="submit" class="px-4 py-2.5 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shadow-md shrink-0">
+                    <i class="fa-solid fa-paper-plane"></i> <span>Enviar</span>
                 </button>
             </form>
         </div>
