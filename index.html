@@ -7788,6 +7788,9 @@
                 initAdminDashboard();
             } else {
                 document.getElementById('driverDashboard').classList.remove('hidden');
+                const btnJarvis = document.getElementById('btnFlotanteAsistenteIA');
+                if (btnJarvis) btnJarvis.classList.add('hidden');
+                if (typeof cerrarModalAsistenteIASistema === 'function') cerrarModalAsistenteIASistema();
                 initDriverDashboard();
             }
 
@@ -7802,6 +7805,9 @@
             try { localStorage.removeItem('logiflow_session_v1'); } catch(e) {}
             document.getElementById('adminDashboard').classList.add('hidden');
             document.getElementById('driverDashboard').classList.add('hidden');
+            const btnJarvisOut = document.getElementById('btnFlotanteAsistenteIA');
+            if (btnJarvisOut) btnJarvisOut.classList.add('hidden');
+            if (typeof cerrarModalAsistenteIASistema === 'function') cerrarModalAsistenteIASistema();
             document.getElementById('loginScreen').classList.remove('hidden');
             document.getElementById('loginAdminUser').value = '';
             document.getElementById('loginDriverUser').value = '';
@@ -7811,6 +7817,8 @@
         }
 
         function initAdminDashboard() {
+            const btnJarvisAdm = document.getElementById('btnFlotanteAsistenteIA');
+            if (btnJarvisAdm) btnJarvisAdm.classList.remove('hidden');
             actualizarTodoAdmin();
             poblarSelectsAsignacionConductores();
             renderConductoresGestionTable();
@@ -36298,6 +36306,10 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
         }
 
         function abrirModalAsistenteIASistema(preguntaInicial = '') {
+            const adminDash = document.getElementById('adminDashboard');
+            if (typeof currentRole === 'undefined' || currentRole !== 'admin' || !adminDash || adminDash.classList.contains('hidden')) {
+                return;
+            }
             const modal = document.getElementById('modalAsistenteIASistema');
             if (!modal) return;
             elevarModalAlFrente(modal);
@@ -38714,8 +38726,8 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
         }
     </script>
 
-    <!-- BOTÓN FLOTANTE JARVIS (VISIBLE EN TODO EL PANEL) -->
-    <button type="button" id="btnFlotanteAsistenteIA" onclick="abrirModalAsistenteIASistema()" title="Abrir JARVIS — Inteligencia de Consultas y Segmentación" class="print:hidden fixed bottom-5 right-5 z-[85] px-4 py-3 rounded-2xl bg-gradient-to-r from-slate-900 via-blue-900 to-cyan-600 hover:from-blue-800 hover:to-cyan-500 text-white font-extrabold text-xs shadow-2xl shadow-cyan-500/40 border border-cyan-400/60 flex items-center gap-2.5 cursor-pointer transition-all hover:scale-105">
+    <!-- BOTÓN FLOTANTE JARVIS (VISIBLE SOLO PARA ADMINISTRADOR AUTENTICADO) -->
+    <button type="button" id="btnFlotanteAsistenteIA" onclick="abrirModalAsistenteIASistema()" title="Abrir JARVIS — Inteligencia de Consultas y Segmentación" class="hidden print:hidden fixed bottom-5 right-5 z-[85] px-4 py-3 rounded-2xl bg-gradient-to-r from-slate-900 via-blue-900 to-cyan-600 hover:from-blue-800 hover:to-cyan-500 text-white font-extrabold text-xs shadow-2xl shadow-cyan-500/40 border border-cyan-400/60 flex items-center gap-2.5 cursor-pointer transition-all hover:scale-105">
         <span class="relative flex h-2.5 w-2.5">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-300 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-400"></span>
