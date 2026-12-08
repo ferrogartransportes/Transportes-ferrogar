@@ -36290,6 +36290,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
         // =========================================================================
         let _historialChatIASistema = [];
         let _jarvisMemoria = { clientes: [], titulo: '', filtros: {}, ts: 0 };
+        let _jarvisArticuloMemoria = null;
         let _jarvisListasCache = {};
         let _jarvisListaSeq = 0;
 
@@ -36424,6 +36425,184 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             actualizarEstadoBadgeGeminiJarvis();
             togglePanelConfigJarvisGemini(false);
             agregarMensajeChatIA('ia', `<div class="text-amber-300 font-semibold">Se desactivó Gemini IA. JARVIS seguirá funcionando en modo local instantáneo.</div>`);
+        }
+
+        function detectarArticuloExactoParaCohorteJarvis(normQ, clientesIndice) {
+            // 1. Detección por familia ferretera o frase directa ("compraron X")
+            const detBase = (typeof detectarProductoEnPreguntaJarvis === 'function') ? detectarProductoEnPreguntaJarvis(normQ) : null;
+            if (detBase && Array.isArray(detBase.terminos) && detBase.terminos.length > 0) {
+                _jarvisArticuloMemoria = detBase;
+                return detBase;
+            }
+
+            // 2. Búsqueda libre de cualquier palabra o par de palabras que exista en descripciones reales de JSON
+            const stop = new Set(['cuantos', 'cuantas', 'clientes', 'cliente', 'compraron', 'compro', 'comprado', 'cierto', 'articulo', 'articulos', 'producto', 'productos', 'dame', 'listado', 'lista', 'nombres', 'nombre', 'ultimo', 'ultima', 'ultimos', 'ultimas', 'mes', 'semana', 'semanas', 'hoy', 'ayer', 'ano', 'anos', 'este', 'esta', 'ese', 'esa', 'esos', 'esas', 'ellos', 'ellas', 'han', 'regresado', 'regresaron', 'volver', 'volvieron', 'comprar', 'que', 'cuales', 'quienes', 'como', 'donde', 'para', 'con', 'sin', 'por', 'del', 'las', 'los', 'una', 'uno', 'mas', 'menos', 'todos', 'todas', 'venta', 'ventas', 'sucursal', 'matriz', 'comalapa', 'aguila', 'autopista', 'hierrogar', 'vinedo', 'pendientes', 'cobrar', 'factura', 'facturas', 'camion', 'conductor', 'jarvis', 'dime', 'puedes', 'quiero', 'saber', 'tiene', 'tienen']);
+            const tokens = normQ.split(/[^a-z0-9/]+/).filter(w => w.length >= 3 && !stop.has(w) && !/^\d+$/.test(w));
+            if (tokens.length > 0 && Array.isArray(clientesIndice)) {
+                // Probar frases de 2 palabras primero y luego 1 palabra contra ítems JSON reales
+                const candidatos = [];
+                for (let i = 0; i < tokens.length - 1; i++) {
+                    candidatos.push(`${tokens[i]} ${tokens[i + 1]}`);
+                }
+                tokens.forEach(t => candidatos.push(t));
+                for (let c = 0; c < candidatos.length; c++) {
+                    const cand = candidatos[c];
+                    const raiz = cand.length >= 5 && !cand.includes(' ') ? cand.replace(/(es|s)$/, '') : cand;
+                    let hits = 0;
+                    for (let j = 0; j < clientesIndice.length; j++) {
+                        if ((clientesIndice[j].itemsJson || []).some(it => it.descNorm.includes(raiz))) {
+                            hits++;
+                            if (hits >= 1) break;
+                        }
+                    }
+                    if (hits >= 1) {
+                        const obj = { etiqueta: cand.toUpperCase(), terminos: Array.from(new Set([raiz, cand])), palabraExacta: cand };
+                        _jarvisArticuloMemoria = obj;
+                        return obj;
+                    }
+                }
+            }
+
+            // 3. Si es pregunta encadenada de seguimiento ("ese artículo", "de ese mes", "de esos", "última semana"), heredar memoria
+            const esRefSeguimiento = /\b(ese\s+articulo|ese\s+producto|esa\s+mercaderia|eso\s+mismo|de\s+ese\s+mes|de\s+esos|de\s+ellos|de\s+esa\s+lista|ultimo\s+mes|ultima\s+semana|han\s+regresado|regresaron|volvieron)\b/.test(normQ);
+            if (esRefSeguimiento && _jarvisArticuloMemoria) {
+                return _jarvisArticuloMemoria;
+            }
+            return null;
+        }
+
+        function construirAnalisisExactoCohorteArticuloJarvis(pregunta, clientesIndice) {
+            const fmtN = (n) => (Number(n) || 0).toFixed(2);
+            const normQ = normalizarTextoJarvis(pregunta);
+            const hoy = new Date();
+            const hoyMid = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+            const diffDiasDeIso = (iso) => {
+                if (!iso) return 9999;
+                const d = new Date(iso + 'T00:00:00');
+                if (isNaN(d.getTime())) return 9999;
+                return Math.round((hoyMid.getTime() - d.getTime()) / 86400000);
+            };
+            const esMesActualIso = (iso) => {
+                if (!iso) return false;
+                const d = new Date(iso + 'T00:00:00');
+                return !isNaN(d.getTime()) && d.getMonth() === hoy.getMonth() && d.getFullYear() === hoy.getFullYear();
+            };
+
+            const bloques = [];
+
+            // A. Cohorte por Artículo (si se mencionó o heredó de memoria conversacional)
+            const art = detectarArticuloExactoParaCohorteJarvis(normQ, clientesIndice);
+            if (art && Array.isArray(art.terminos) && art.terminos.length > 0) {
+                const terms = art.terminos;
+                const histArt = [];
+                const ult30Art = [];
+                const mesActualArt = [];
+                const ult30RegUltSem = [];
+                const mesActualRegUltSem = [];
+                const histRegUltSem = [];
+
+                clientesIndice.forEach(c => {
+                    const fechasArtSet = new Set();
+                    let unidTotal = 0, montoTotal = 0;
+                    let unid30 = 0, monto30 = 0;
+                    let unidMes = 0, montoMes = 0;
+                    const ejDesc = new Set();
+
+                    (c.itemsJson || []).forEach(it => {
+                        if (!terms.some(t => t && it.descNorm.includes(t))) return;
+                        const iso = (it.fechaObj && !isNaN(it.fechaObj.getTime()))
+                            ? `${it.fechaObj.getFullYear()}-${String(it.fechaObj.getMonth() + 1).padStart(2, '0')}-${String(it.fechaObj.getDate()).padStart(2, '0')}`
+                            : '';
+                        if (iso) fechasArtSet.add(iso);
+                        const qty = Number(it.cantidad) || 0;
+                        const mnt = Number(it.monto) || 0;
+                        unidTotal += qty;
+                        montoTotal += mnt;
+                        if (it.descripcion) ejDesc.add(it.descripcion);
+                        const dd = diffDiasDeIso(iso);
+                        if (dd >= 0 && dd <= 30) { unid30 += qty; monto30 += mnt; }
+                        if (esMesActualIso(iso)) { unidMes += qty; montoMes += mnt; }
+                    });
+
+                    // También revisar descripciones de viaje sin JSON
+                    (c.viajes || []).forEach(r => {
+                        const txtR = normalizarTextoJarvis(`${r.descripcion || ''} ${r.categoriaMaterial || ''}`);
+                        if (!terms.some(t => t && txtR.includes(t))) return;
+                        const dObj = (typeof parsearFechaRegistro === 'function') ? parsearFechaRegistro(r) : null;
+                        const iso = (dObj && !isNaN(dObj.getTime()))
+                            ? `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, '0')}-${String(dObj.getDate()).padStart(2, '0')}`
+                            : '';
+                        if (iso) fechasArtSet.add(iso);
+                    });
+
+                    if (fechasArtSet.size === 0 && unidTotal === 0) return;
+
+                    const fechasArtOrd = Array.from(fechasArtSet).sort().reverse(); // más reciente primero
+                    const fechasTodasCli = Array.isArray(c.fechasUnicasRegreso) ? c.fechasUnicasRegreso : [];
+                    const comproEnUlt30 = fechasArtOrd.some(f => { const d = diffDiasDeIso(f); return d >= 0 && d <= 30; });
+                    const comproEnMesActual = fechasArtOrd.some(f => esMesActualIso(f));
+
+                    // ¿Regresó a comprar en la última semana (≤7 días) en una fecha posterior a otra compra?
+                    const fechasUltSemCli = fechasTodasCli.filter(f => { const d = diffDiasDeIso(f); return d >= 0 && d <= 7; });
+                    const regresoEnUltSem = c.esClienteRegreso && fechasUltSemCli.length > 0;
+
+                    const ficha = {
+                        nombre: c.nombre,
+                        tel: c.telefono || '-',
+                        suc: c.sucursalPrincipal || '-',
+                        unidTotal,
+                        montoTotal,
+                        unid30,
+                        monto30,
+                        unidMes,
+                        montoMes,
+                        fechasArt: fechasArtOrd.slice(0, 5).join(','),
+                        fechaUltSem: fechasUltSemCli[0] || '',
+                        regreso: c.esClienteRegreso,
+                        totalFechas: fechasTodasCli.length,
+                        ej: Array.from(ejDesc).slice(0, 2).join('; ')
+                    };
+
+                    histArt.push(ficha);
+                    if (comproEnUlt30) {
+                        ult30Art.push(ficha);
+                        if (regresoEnUltSem) ult30RegUltSem.push(ficha);
+                    }
+                    if (comproEnMesActual) {
+                        mesActualArt.push(ficha);
+                        if (regresoEnUltSem) mesActualRegUltSem.push(ficha);
+                    }
+                    if (regresoEnUltSem) histRegUltSem.push(ficha);
+                });
+
+                histArt.sort((a, b) => (b.montoTotal - a.montoTotal) || (b.unidTotal - a.unidTotal));
+                ult30Art.sort((a, b) => (b.monto30 - a.monto30) || (b.montoTotal - a.montoTotal));
+                mesActualArt.sort((a, b) => (b.montoMes - a.montoMes) || (b.montoTotal - a.montoTotal));
+
+                const fmtLista = (arr, campoM = 'montoTotal', campoU = 'unidTotal') =>
+                    arr.map(x => `${x.nombre} (Tel:${x.tel}|Suc:${x.suc}|Unid:${x[campoU]}|$${fmtN(x[campoM])}|FechasArt:${x.fechasArt}${x.fechaUltSem ? '|RegresoUltSem:' + x.fechaUltSem : ''}|RegresoGeneral:${x.regreso ? 'SI' : 'NO'})`).join('\n');
+
+                bloques.push([
+                    `ANALISIS_EXACTO_ARTICULO_ACTIVO ("${art.etiqueta}" — 100% VERIFICADO POR EL SISTEMA):`,
+                    `1. HISTORICO_COMPLETO de "${art.etiqueta}": ${histArt.length} clientes | Unidades=${histArt.reduce((s, x) => s + x.unidTotal, 0)} | Monto=$${fmtN(histArt.reduce((s, x) => s + x.montoTotal, 0))}`,
+                    histArt.length > 0 ? `LISTADO_HISTORICO_${art.etiqueta}:\n${fmtLista(histArt)}` : 'Sin clientes en histórico.',
+                    `2. ULTIMO_MES (Ultimos 30 dias) de "${art.etiqueta}": ${ult30Art.length} clientes | Unidades=${ult30Art.reduce((s, x) => s + x.unid30, 0)} | Monto=$${fmtN(ult30Art.reduce((s, x) => s + x.monto30, 0))}`,
+                    ult30Art.length > 0 ? `LISTADO_ULTIMOS_30_DIAS:\n${fmtLista(ult30Art, 'monto30', 'unid30')}` : 'Ningún cliente en los últimos 30 días.',
+                    `3. MES_CALENDARIO_ACTUAL de "${art.etiqueta}": ${mesActualArt.length} clientes | Unidades=${mesActualArt.reduce((s, x) => s + x.unidMes, 0)} | Monto=$${fmtN(mesActualArt.reduce((s, x) => s + x.montoMes, 0))}`,
+                    mesActualArt.length > 0 ? `LISTADO_MES_ACTUAL:\n${fmtLista(mesActualArt, 'montoMes', 'unidMes')}` : 'Ningún cliente en el mes calendario actual.',
+                    `4. DE_LOS_DEL_ULTIMO_MES_QUE_REGRESARON_EN_LA_ULTIMA_SEMANA (<=7d): ${ult30RegUltSem.length} clientes (Mes calendario actual -> Ultima semana: ${mesActualRegUltSem.length} clientes)`,
+                    ult30RegUltSem.length > 0 ? `LISTADO_ULTIMO_MES_Y_REGRESARON_ULTIMA_SEMANA:\n${fmtLista(ult30RegUltSem, 'monto30', 'unid30')}` : 'Ninguno de los compradores de este artículo del último mes ha regresado en la última semana.',
+                    `5. DE_TODOS_LOS_HISTORICOS_QUE_REGRESARON_EN_LA_ULTIMA_SEMANA (<=7d): ${histRegUltSem.length} clientes`,
+                    histRegUltSem.length > 0 ? `LISTADO_HISTORICO_REGRESARON_ULTIMA_SEMANA:\n${fmtLista(histRegUltSem)}` : 'Ninguno.'
+                ].join('\n'));
+            }
+
+            // B. Cohorte General: Compraron en el último mes (30d) y regresaron en la última semana (≤7d)
+            const genUlt30 = clientesIndice.filter(c => (c.fechasUnicasRegreso || []).some(f => { const d = diffDiasDeIso(f); return d >= 0 && d <= 30; }));
+            const genUlt30RegUltSem = genUlt30.filter(c => c.esClienteRegreso && (c.fechasUnicasRegreso || []).some(f => { const d = diffDiasDeIso(f); return d >= 0 && d <= 7; }));
+            bloques.push(`COHORTE_GENERAL_RETENCION (SIN FILTRO DE ARTICULO): Compraron_Ultimos30Dias=${genUlt30.length} clientes | De_Esos_Regresaron_UltimaSemana(<=7d)=${genUlt30RegUltSem.length} clientes (${genUlt30RegUltSem.slice(0, 60).map(c => c.nombre).join(', ') || 'ninguno'})`);
+
+            return bloques.join('\n\n');
         }
 
         function construirContextoCompletoSistemaParaJarvis(pregunta) {
@@ -36570,9 +36749,12 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 return `${r.factura}|${r.fechaProgramada || r.fecha || '-'}|${r.cliente || '-'}|${r.origen || '-'}|Dest:${r.destino || '-'}|$${fmtN(mR)}|Flete:$${fmtN(r.transporte)}|${esEnt(r) ? 'Entregado' : (r.estado || 'Pendiente')}|${r.estadoFactura || 'Factura cancelada'}|Cond:${r.conductor || '-'}(${r.camion || '-'})`;
             }).join('\n');
 
+            const analisisCohorteArt = construirAnalisisExactoCohorteArticuloJarvis(pregunta, clientesIndice);
+
             return [
                 `FECHA_ACTUAL: ${hoyStr}`,
                 `SISTEMA: LogiFlow / Ferretería Ferrogar. NOTA IMPORTANTE: Los datos abajo fueron calculados con las MISMAS fórmulas exactas que muestra la pantalla del sistema (excluyendo viajes con estado "Cancelado" y separando Ventas de Traslados). USA SIEMPRE ESTAS CIFRAS OFICIALES SIN RECONTAR NI INVENTAR.`,
+                analisisCohorteArt,
                 `RESUMEN_OFICIAL_POR_PERIODO:\n- Historico_Total: ${rAll.total} env (${rAll.ventas} ventas, ${rAll.traslados} traslados) | Facturado=$${fmtN(rAll.facturado)} | Fletes=$${fmtN(rAll.flete)} | Entregados=${rAll.entregados} | Pendientes=${rAll.pendientes}\n- Hoy: ${rHoy.total} env (${rHoy.ventas} ventas, ${rHoy.traslados} traslados) | Facturado=$${fmtN(rHoy.facturado)} | Fletes=$${fmtN(rHoy.flete)} | Entregados=${rHoy.entregados} | Pendientes=${rHoy.pendientes}\n- Esta_Semana: ${rSem.total} env (${rSem.ventas} ventas, ${rSem.traslados} traslados) | Facturado=$${fmtN(rSem.facturado)} | Fletes=$${fmtN(rSem.flete)}\n- Este_Mes: ${rMes.total} env (${rMes.ventas} ventas, ${rMes.traslados} traslados) | Facturado=$${fmtN(rMes.facturado)} | Fletes=$${fmtN(rMes.flete)}\n- Mes_Pasado: ${rMesPas.total} env (${rMesPas.ventas} ventas, ${rMesPas.traslados} traslados) | Facturado=$${fmtN(rMesPas.facturado)}\n- Este_Anio: ${rAnio.total} env (${rAnio.ventas} ventas, ${rAnio.traslados} traslados) | Facturado=$${fmtN(rAnio.facturado)} | Fletes=$${fmtN(rAnio.flete)}\n- Control_Operativo: PendientesEntrega=${pendientesOfic.length} | FacturasPorCobrar=${porCobrarOfic.length} ($${fmtN(sumarMontoFacturadoUnico(porCobrarOfic))}) | VentasSinJSON=${sinJsonOfic.length}`,
                 `SUCURSALES_HISTORICO:\n${resumirPorSucursal(todosActivos)}`,
                 `SUCURSALES_ESTE_MES:\n${resumirPorSucursal(regMes) || 'Sin envios este mes'}`,
@@ -36871,6 +37053,7 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
             _historialChatIASistema = [];
             _jarvisHistorialLLM = [];
             _jarvisMemoria = { clientes: [], titulo: '', filtros: {}, ts: 0 };
+            _jarvisArticuloMemoria = null;
             _jarvisListasCache = {};
             const cont = document.getElementById('chatMensajesIASistema');
             if (cont) cont.innerHTML = '';
