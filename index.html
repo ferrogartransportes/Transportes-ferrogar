@@ -640,9 +640,19 @@
                                             <option value="si">Sí (Varias Facturas / CCF agrupadas en este mismo viaje)</option>
                                         </select>
                                     </div>
-                                    <div class="text-[11px] text-slate-400 bg-slate-900/60 p-2.5 rounded-xl border border-slate-700/60 flex items-center gap-2">
-                                        <i class="fa-solid fa-circle-info text-blue-400 text-base"></i>
-                                        <span>Seleccione si es <strong>Factura</strong> o <strong>Crédito Fiscal (CCF)</strong>. Si el viaje transporta varias facturas juntas, active la opción múltiple para registrarlas detalladamente.</span>
+                                    <div class="space-y-1.5">
+                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Acceso rápido — Tipo de Documento:</span>
+                                        <div class="grid grid-cols-3 gap-1.5">
+                                            <button type="button" id="btnDocRapidoCCF" onclick="seleccionarTipoDocumentoRapidoAsig('CCF')" class="py-2 px-2 rounded-xl text-[11px] font-bold bg-blue-600 text-white border border-blue-400 shadow-sm cursor-pointer transition-all flex items-center justify-center gap-1">
+                                                <i class="fa-solid fa-file-invoice"></i> <span>CCF</span>
+                                            </button>
+                                            <button type="button" id="btnDocRapidoFAC" onclick="seleccionarTipoDocumentoRapidoAsig('FACTURA')" class="py-2 px-2 rounded-xl text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer transition-all flex items-center justify-center gap-1">
+                                                <i class="fa-solid fa-receipt"></i> <span>Factura</span>
+                                            </button>
+                                            <button type="button" id="btnDocRapidoNP" onclick="seleccionarTipoDocumentoRapidoAsig('NOTA DE PEDIDO')" class="py-2 px-2 rounded-xl text-[11px] font-extrabold bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/50 cursor-pointer transition-all flex items-center justify-center gap-1">
+                                                <i class="fa-solid fa-clipboard-list"></i> <span>Nota Pedido</span>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -683,6 +693,15 @@
                                     <div>
                                         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Monto Mercancía Total ($)</label>
                                         <input type="text" id="manInputMonto" autocomplete="off" placeholder="Ej. $1,150.00" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-accentBlue">
+                                    </div>
+
+                                    <!-- Botón para combinar CCF / Factura + Nota de Pedido en el mismo envío -->
+                                    <div id="wrapBtnAdjuntarNotaPedidoExtra" class="md:col-span-3 flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                                        <button type="button" id="btnAdjuntarNotaPedidoExtra" onclick="toggleNotaPedidoAdicionalEnEnvio()" class="px-3 py-1.5 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/40 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all">
+                                            <i class="fa-solid fa-clipboard-list text-cyan-300"></i>
+                                            <span id="lblBtnAdjuntarNotaPedidoExtra">+ Combinar con Nota de Pedido (CCF/Factura + Nota de Pedido)</span>
+                                        </button>
+                                        <span id="badgeResumenCombinadoNotaPedido" class="hidden text-[11px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/35 px-2.5 py-1 rounded-lg font-mono"></span>
                                     </div>
 
                                     <!-- CONSTRUCTOR INTERACTIVO DE NOTA DE PEDIDO (BUSCADOR EN BASE DE PRODUCTOS JSON) -->
@@ -775,6 +794,7 @@
                                                     <select id="manInputTipoDocumento2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-400 font-medium">
                                                         <option value="CCF" selected>Comprobante de Crédito Fiscal (CCF)</option>
                                                         <option value="FACTURA">Factura de Consumidor Final</option>
+                                                        <option value="NOTA DE PEDIDO">Nota de Pedido (NP)</option>
                                                     </select>
                                                 </div>
                                                 <div class="md:col-span-2">
@@ -1982,7 +2002,7 @@
                             </select>
                             <div class="relative">
                                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-[11px]"></i>
-                                <input type="text" id="mapaFiltroTexto" oninput="renderMapaCoberturaElSalvador()" placeholder="Filtrar cliente, zona o producto..." class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-200 focus:outline-none">
+                                <input type="text" id="mapaFiltroTexto" oninput="debouncedRenderMapaSV()" placeholder="Filtrar cliente, zona o producto..." class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-200 focus:outline-none">
                             </div>
                             <select id="mapaModoVista" onchange="renderMapaCoberturaElSalvador()" class="bg-slate-900 border border-cyan-500/40 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-cyan-200 font-bold focus:outline-none cursor-pointer">
                                 <option value="ambos">🔥 Calor + Puntos</option>
@@ -6375,7 +6395,7 @@
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
                         <div class="relative flex-1">
                             <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
-                            <input type="text" id="kpiModalBuscarInput" oninput="filtrarKpiModalRegistros()" placeholder="Buscar por factura, cliente, conductor, destino..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                            <input type="text" id="kpiModalBuscarInput" oninput="debouncedFiltrarKpiModal()" placeholder="Buscar por factura, cliente, conductor, destino..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400">
                         </div>
                         <div id="kpiModalMetricasBox" class="flex items-center gap-2 text-xs shrink-0 flex-wrap">
                             <!-- Rellenado dinámicamente -->
@@ -7747,6 +7767,11 @@
                     // Cargar notas comerciales, teléfonos contactados y conversaciones desde la hoja "NOTAS_CLIENTES"
                     if (typeof importarNotasClientesDesdeSheets === 'function') {
                         importarNotasClientesDesdeSheets(Array.isArray(data.notasClientes) ? data.notasClientes : []);
+                    }
+
+                    // Sincronizar respaldo de montos manuales desde la hoja aparte "RESPALDO_MONTOS_MANUALES"
+                    if (data.respaldoMontosManuales && typeof data.respaldoMontosManuales === 'object' && typeof importarRespaldoMontosManualesDesdeSheets === 'function') {
+                        importarRespaldoMontosManualesDesdeSheets(data.respaldoMontosManuales);
                     }
 
                     // Cargar cotizaciones provenientes de la hoja "COTIZACIONES" de Google Sheets
@@ -9742,11 +9767,55 @@
         let _npSugerenciasActuales = [];
         let _npCodigoSelTemp = '';
 
+        function seleccionarTipoDocumentoRapidoAsig(tipo) {
+            const selMod = document.getElementById('manInputEsMultiFactura');
+            if (selMod && selMod.value === 'si') {
+                selMod.value = 'no';
+                if (typeof cambiarModalidadMultiFactura === 'function') cambiarModalidadMultiFactura();
+            }
+            const selTipo = document.getElementById('manInputTipoDocumento');
+            if (selTipo) selTipo.value = tipo;
+            cambiarTipoDocumentoFiscal();
+            if (tipo === 'NOTA DE PEDIDO') {
+                setTimeout(() => document.getElementById('npBuscadorProductoInput')?.focus(), 80);
+            }
+        }
+
+        function actualizarBotonesTipoDocumentoRapidoAsig(tipo) {
+            const bCcf = document.getElementById('btnDocRapidoCCF');
+            const bFac = document.getElementById('btnDocRapidoFAC');
+            const bNp = document.getElementById('btnDocRapidoNP');
+            const clsOff = 'py-2 px-2 rounded-xl text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer transition-all flex items-center justify-center gap-1';
+            if (bCcf) bCcf.className = tipo === 'CCF' ? 'py-2 px-2 rounded-xl text-[11px] font-extrabold bg-blue-600 text-white border border-blue-400 shadow-sm cursor-pointer transition-all flex items-center justify-center gap-1' : clsOff;
+            if (bFac) bFac.className = tipo === 'FACTURA' ? 'py-2 px-2 rounded-xl text-[11px] font-extrabold bg-emerald-600 text-white border border-emerald-400 shadow-sm cursor-pointer transition-all flex items-center justify-center gap-1' : clsOff;
+            if (bNp) bNp.className = tipo === 'NOTA DE PEDIDO' ? 'py-2 px-2 rounded-xl text-[11px] font-extrabold bg-cyan-600 text-white border border-cyan-300 shadow-md ring-2 ring-cyan-400/40 cursor-pointer transition-all flex items-center justify-center gap-1' : 'py-2 px-2 rounded-xl text-[11px] font-extrabold bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/50 cursor-pointer transition-all flex items-center justify-center gap-1';
+        }
+
+        let _npModoAdicionalConFactura = false;
+
+        function toggleNotaPedidoAdicionalEnEnvio() {
+            const panelNp = document.getElementById('panelNotaPedidoAsignacion');
+            const lblBtn = document.getElementById('lblBtnAdjuntarNotaPedidoExtra');
+            if (!panelNp) return;
+            _npModoAdicionalConFactura = panelNp.classList.contains('hidden');
+            if (_npModoAdicionalConFactura) {
+                panelNp.classList.remove('hidden');
+                if (lblBtn) lblBtn.textContent = '✓ Ocultar Nota de Pedido adicional';
+                renderizarTablaNotaPedidoAsignacion();
+                setTimeout(() => document.getElementById('npBuscadorProductoInput')?.focus(), 80);
+            } else {
+                panelNp.classList.add('hidden');
+                if (lblBtn) lblBtn.textContent = '+ Combinar con Nota de Pedido (CCF/Factura + Nota de Pedido)';
+            }
+        }
+
         function cambiarTipoDocumentoFiscal() {
             const tipo = document.getElementById('manInputTipoDocumento')?.value || 'CCF';
+            actualizarBotonesTipoDocumentoRapidoAsig(tipo);
             const lbl = document.getElementById('lblManInputFactura');
             const inp = document.getElementById('manInputFactura');
             const panelNp = document.getElementById('panelNotaPedidoAsignacion');
+            const wrapBtnExtra = document.getElementById('wrapBtnAdjuntarNotaPedidoExtra');
             const btnDrive = document.getElementById('btnBuscarDriveSimple');
 
             if (lbl && inp) {
@@ -9761,11 +9830,15 @@
                     inp.placeholder = 'Ej. FAC-00125';
                 }
             }
+            if (wrapBtnExtra) {
+                wrapBtnExtra.classList.toggle('hidden', tipo === 'NOTA DE PEDIDO');
+            }
             if (panelNp) {
                 if (tipo === 'NOTA DE PEDIDO') {
+                    _npModoAdicionalConFactura = false;
                     panelNp.classList.remove('hidden');
                     renderizarTablaNotaPedidoAsignacion();
-                } else {
+                } else if (!_npModoAdicionalConFactura) {
                     panelNp.classList.add('hidden');
                 }
             }
@@ -9946,57 +10019,83 @@
 
         function sincronizarNotaPedidoConFormulario() {
             const tipo = document.getElementById('manInputTipoDocumento')?.value || 'CCF';
-            if (tipo !== 'NOTA DE PEDIDO') return;
+            const esCombinadaConFactura = (tipo !== 'NOTA DE PEDIDO');
+            if (esCombinadaConFactura && !_npModoAdicionalConFactura && _itemsNotaPedidoAsignacion.length === 0) return;
 
             const totalNp = +_itemsNotaPedidoAsignacion.reduce((s, it) => s + ((Number(it.cantidad) || 0) * (Number(it.precio) || 0)), 0).toFixed(2);
             const inpMonto = document.getElementById('manInputMonto');
+            const inpDesc = document.getElementById('manInputDescripcion');
+            const badgeComb = document.getElementById('badgeResumenCombinadoNotaPedido');
+
+            const dNow = new Date();
+            const npAutoNum = `NP-${String(dNow.getDate()).padStart(2, '0')}${String(dNow.getMonth() + 1).padStart(2, '0')}-${String(dNow.getHours()).padStart(2, '0')}${String(dNow.getMinutes()).padStart(2, '0')}`;
+            const rawNum = (document.getElementById('manInputFactura')?.value || '').trim();
+            const docNum = esCombinadaConFactura
+                ? npAutoNum
+                : (rawNum ? (rawNum.toUpperCase().startsWith('NP') ? rawNum : `NP-${rawNum}`) : npAutoNum);
+            const cliNom = (document.getElementById('manInputCliente')?.value || 'Cliente').trim();
+            const cliTel = (document.getElementById('manInputTelefonoCliente')?.value || '').trim();
+            const hoyIso = dNow.toISOString().split('T')[0];
+
+            const construirJsonNp = () => ({
+                identificacion: {
+                    tipoDte: 'NP',
+                    numeroControl: docNum,
+                    codigoGeneracion: `NP-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+                    fecEmi: hoyIso
+                },
+                receptor: { nombre: cliNom, telefono: cliTel },
+                cuerpoDocumento: _itemsNotaPedidoAsignacion.map((it, idx) => {
+                    const cant = Number(it.cantidad) || 1;
+                    const pre = Number(it.precio) || 0;
+                    const sub = +(cant * pre).toFixed(2);
+                    return { numItem: idx + 1, codigo: it.codigo || `NP-${idx + 1}`, descripcion: it.descripcion, cantidad: cant, precioUni: pre, ventaGravada: sub };
+                }),
+                resumen: { totalGravada: totalNp, subTotal: totalNp, montoTotalOperacion: totalNp, totalPagar: totalNp }
+            });
+
+            if (esCombinadaConFactura) {
+                // MODO COMBINADO: CCF / Factura principal + Nota de Pedido adicional (se guarda como 2do documento y suma ambos montos)
+                if (_itemsNotaPedidoAsignacion.length > 0) {
+                    const jsonNp = construirJsonNp();
+                    window.segundoJsonImportadoAsignacion = {
+                        tipo: 'NOTA DE PEDIDO',
+                        numero: docNum,
+                        monto: totalNp,
+                        parsedJson: jsonNp,
+                        rawJson: JSON.stringify(jsonNp),
+                        drivePdfUrl: '',
+                        drivePdfName: ''
+                    };
+                    let monto1 = 0;
+                    if (window.ultimoJsonImportadoAsignacion && typeof extraerDatosDocumentoIndividualJson === 'function') {
+                        const d1 = extraerDatosDocumentoIndividualJson(window.ultimoJsonImportadoAsignacion);
+                        if (d1 && Number(d1.monto) > 0) monto1 = Number(d1.monto);
+                    }
+                    if (badgeComb) {
+                        badgeComb.classList.remove('hidden');
+                        badgeComb.textContent = monto1 > 0
+                            ? `${tipo} ($${monto1.toFixed(2)}) + Nota Pedido ($${totalNp.toFixed(2)}) = $${(monto1 + totalNp).toFixed(2)}`
+                            : `+ Nota Pedido adjunta: $${totalNp.toFixed(2)} (${_itemsNotaPedidoAsignacion.length} ítems)`;
+                    }
+                } else {
+                    if (window.segundoJsonImportadoAsignacion && window.segundoJsonImportadoAsignacion.tipo === 'NOTA DE PEDIDO') {
+                        window.segundoJsonImportadoAsignacion = null;
+                    }
+                    if (badgeComb) badgeComb.classList.add('hidden');
+                }
+                return;
+            }
+
+            // MODO PRINCIPAL: Solo Nota de Pedido
             if (inpMonto && _itemsNotaPedidoAsignacion.length > 0) {
                 inpMonto.value = totalNp.toFixed(2);
             }
-
-            const inpDesc = document.getElementById('manInputDescripcion');
             if (inpDesc && _itemsNotaPedidoAsignacion.length > 0) {
                 inpDesc.value = _itemsNotaPedidoAsignacion.map(it => `${it.cantidad}x ${it.descripcion}`).join(', ').slice(0, 320);
             }
-
             if (_itemsNotaPedidoAsignacion.length > 0) {
-                const rawNum = (document.getElementById('manInputFactura')?.value || '').trim();
-                const docNum = rawNum ? (rawNum.toUpperCase().startsWith('NP') ? rawNum : `NP-${rawNum}`) : `NP-${Date.now().toString().slice(-5)}`;
-                const cliNom = (document.getElementById('manInputCliente')?.value || 'Cliente').trim();
-                const cliTel = (document.getElementById('manInputTelefonoCliente')?.value || '').trim();
-                const hoyIso = new Date().toISOString().split('T')[0];
-
-                const jsonNp = {
-                    identificacion: {
-                        tipoDte: 'NP',
-                        numeroControl: docNum,
-                        codigoGeneracion: `NP-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
-                        fecEmi: hoyIso
-                    },
-                    receptor: {
-                        nombre: cliNom,
-                        telefono: cliTel
-                    },
-                    cuerpoDocumento: _itemsNotaPedidoAsignacion.map((it, idx) => {
-                        const cant = Number(it.cantidad) || 1;
-                        const pre = Number(it.precio) || 0;
-                        const sub = +(cant * pre).toFixed(2);
-                        return {
-                            numItem: idx + 1,
-                            codigo: it.codigo || `NP-${idx + 1}`,
-                            descripcion: it.descripcion,
-                            cantidad: cant,
-                            precioUni: pre,
-                            ventaGravada: sub
-                        };
-                    }),
-                    resumen: {
-                        totalGravada: totalNp,
-                        subTotal: totalNp,
-                        montoTotalOperacion: totalNp,
-                        totalPagar: totalNp
-                    }
-                };
+                const jsonNp = construirJsonNp();
                 window.ultimoJsonImportadoAsignacion = jsonNp;
                 window.ultimoJsonImportadoAsignacionRaw = JSON.stringify(jsonNp);
             } else {
@@ -10009,16 +10108,21 @@
             _itemsNotaPedidoAsignacion = [];
             _npSugerenciasActuales = [];
             _npCodigoSelTemp = '';
+            _npModoAdicionalConFactura = false;
             const inpNom = document.getElementById('npBuscadorProductoInput');
             const inpPre = document.getElementById('npPrecioInput');
             const inpCant = document.getElementById('npCantidadInput');
             const box = document.getElementById('npSugerenciasProductos');
             const panelNp = document.getElementById('panelNotaPedidoAsignacion');
+            const badgeComb = document.getElementById('badgeResumenCombinadoNotaPedido');
+            const lblBtn = document.getElementById('lblBtnAdjuntarNotaPedidoExtra');
             if (inpNom) inpNom.value = '';
             if (inpPre) inpPre.value = '';
             if (inpCant) inpCant.value = '1';
             if (box) box.classList.add('hidden');
             if (panelNp) panelNp.classList.add('hidden');
+            if (badgeComb) badgeComb.classList.add('hidden');
+            if (lblBtn) lblBtn.textContent = '+ Combinar con Nota de Pedido (CCF/Factura + Nota de Pedido)';
             renderizarTablaNotaPedidoAsignacion();
         }
 
@@ -15446,6 +15550,7 @@
                                 jsonData: parsedJ,
                                 jsonRaw: rawJ,
                                 monto: (!viajePrincipalSync || (!viajePrincipalSync._esViajeAdicionalMismaFactura && !esViajeSecundarioPorNombre(viajePrincipalSync.factura))) ? (dDte?.monto || viajePrincipalSync?.monto) : montoSync,
+                                montoManualOriginal: (viajePrincipalSync && viajePrincipalSync._montoManualOriginal !== undefined) ? Number(viajePrincipalSync._montoManualOriginal) : undefined,
                                 tipoDocumento: tipoDteHint,
                                 descripcion: descItems || (viajePrincipalSync && viajePrincipalSync.descripcion) || r?.descripcion,
                                 drivePdfUrl: drivePdfUrlFinal,
@@ -16893,6 +16998,9 @@
                     jsonData: parsed,
                     jsonRaw: cleanVal,
                     monto: regActualizado.monto,
+                    montoManualOriginal: (subActualizada && subActualizada._montoManualOriginal !== undefined)
+                        ? Number(subActualizada._montoManualOriginal)
+                        : (regActualizado._montoManualOriginal !== undefined ? Number(regActualizado._montoManualOriginal) : undefined),
                     tipoDocumento: tipoManualHint,
                     cliente: regActualizado.cliente,
                     telefonoCliente: regActualizado.telefonoCliente,
@@ -16934,6 +17042,23 @@
             const tipoRaw = String(tipoHint || (typeof detectarTipoPrefijoFactura === 'function' ? detectarTipoPrefijoFactura(base) : '') || '').toUpperCase();
             const tipoNorm = (tipoRaw === 'CCF' || tipoRaw.includes('CREDITO')) ? 'CCF' : (tipoRaw ? 'FACTURA' : 'DOC');
             return numDig ? `${tipoNorm}:${numDig}` : `${tipoNorm}:${base.toLowerCase()}`;
+        }
+
+        function importarRespaldoMontosManualesDesdeSheets(mapaRemoto) {
+            try {
+                if (!mapaRemoto || typeof mapaRemoto !== 'object') return;
+                const local = JSON.parse(localStorage.getItem(STORAGE_KEY_MONTO_MANUAL_BACKUP) || '{}');
+                let cambio = false;
+                Object.keys(mapaRemoto).forEach(k => {
+                    const item = mapaRemoto[k];
+                    if (!item || item.monto === undefined || item.monto === null || isNaN(Number(item.monto))) return;
+                    if (local[k] === undefined) {
+                        local[k] = { monto: Number(item.monto), ts: Date.now(), remoto: true };
+                        cambio = true;
+                    }
+                });
+                if (cambio) localStorage.setItem(STORAGE_KEY_MONTO_MANUAL_BACKUP, JSON.stringify(local));
+            } catch(e) {}
         }
 
         function guardarRespaldoMontoManualFactura(facturaId, montoManual, tipoHint = '') {
@@ -17109,6 +17234,7 @@
                     action: 'removeTripJson',
                     factura: (viajePrincipalSyncDel && viajePrincipalSyncDel.factura) ? viajePrincipalSyncDel.factura : decId,
                     viajeFactura: (viajePrincipalSyncDel && viajePrincipalSyncDel.factura) ? viajePrincipalSyncDel.factura : decId,
+                    tipoDocumento: (viajePrincipalSyncDel && viajePrincipalSyncDel.tipoDocumento) ? viajePrincipalSyncDel.tipoDocumento : '',
                     subFacturas: (regActualizado && regActualizado.subFacturas) ? regActualizado.subFacturas : [],
                     facturasHermanas: facturasHermanasDel,
                     removeDrivePdf: true
@@ -17665,6 +17791,57 @@
         // --- FUNCION FORMULARIO 1: CLIENTES (OPTIMIZADA: NOTIFICACIÓN DIRECTA A WHATSAPP IDÉNTICA A TRASLADOS) ---
         let guardandoFacturaManual = false;
 
+        function buscarViajeDuplicadoExacto100(cand) {
+            if (!cand || typeof registrosGlobales === 'undefined' || !Array.isArray(registrosGlobales)) return null;
+            const hoyIso = new Date().toISOString().split('T')[0];
+            const fechaCandIso = (typeof normalizarFechaIsoCliente === 'function' ? normalizarFechaIsoCliente(cand.fechaProgramada) : '') || hoyIso;
+            const origCand = (typeof normalizarSucursalOrigenOficial === 'function') ? normalizarSucursalOrigenOficial(cand.origen, '') : String(cand.origen || '').trim().toUpperCase();
+            const cliCand = normalizarTextoClave(cand.cliente || '');
+            const factCand = normalizarTextoClave(typeof limpiarSufijoViajeFactura === 'function' ? limpiarSufijoViajeFactura(cand.factura || '') : (cand.factura || ''));
+            const condCand = normalizarTextoClave(cand.conductorNombre || '');
+            const camCand = normalizarTextoClave(typeof normalizarNombreCamion === 'function' ? normalizarNombreCamion({ camion: cand.camion }) : (cand.camion || ''));
+            const destCand = normalizarTextoClave(cand.destino || '');
+            const descCand = normalizarTextoClave(cand.descripcion || '');
+            const montoCand = Number(cand.monto) || 0;
+            const fleteCand = Number(cand.transporte) || 0;
+
+            return registrosGlobales.find(r => {
+                if (!r || String(r.estado || '').trim().toLowerCase() === 'cancelado') return false;
+                const dReg = (typeof parsearFechaRegistro === 'function') ? parsearFechaRegistro(r) : null;
+                const fechaRegIso = (dReg && !isNaN(dReg.getTime()))
+                    ? `${dReg.getFullYear()}-${String(dReg.getMonth() + 1).padStart(2, '0')}-${String(dReg.getDate()).padStart(2, '0')}`
+                    : ((typeof normalizarFechaIsoCliente === 'function' ? normalizarFechaIsoCliente(r.fechaProgramada || r.fecha) : '') || hoyIso);
+                if (fechaRegIso !== fechaCandIso) return false;
+
+                const origReg = (typeof normalizarSucursalOrigenOficial === 'function') ? normalizarSucursalOrigenOficial(r.origen, '') : String(r.origen || '').trim().toUpperCase();
+                if (origReg !== origCand) return false;
+
+                const condReg = normalizarTextoClave(r.conductor || '');
+                if (condCand && condReg !== condCand) return false;
+
+                const camReg = normalizarTextoClave(typeof normalizarNombreCamion === 'function' ? normalizarNombreCamion(r) : (r.camion || ''));
+                if (camCand && camReg !== camCand) return false;
+
+                if (cand.esTraslado) {
+                    const destReg = normalizarTextoClave(r.destino || '');
+                    const factReg = normalizarTextoClave(r.factura || '');
+                    const descReg = normalizarTextoClave(r.descripcion || '');
+                    return destReg === destCand && (factReg === factCand || (descCand && descReg === descCand));
+                }
+
+                // Factura / CCF / Nota de Pedido: 100% coincidencia exacta en documento, cliente, monto, flete, sucursal, conductor, camión y fecha
+                const factReg = normalizarTextoClave(typeof limpiarSufijoViajeFactura === 'function' ? limpiarSufijoViajeFactura(r.factura || '') : (r.factura || ''));
+                const cliReg = normalizarTextoClave(r.cliente || '');
+                const montoReg = (typeof calcularMontoOficialConsolidadoRegistro === 'function') ? calcularMontoOficialConsolidadoRegistro(r) : (parseFloat(r.monto) || 0);
+                const fleteReg = parseFloat(r.transporte) || 0;
+
+                return factReg === factCand &&
+                       cliReg === cliCand &&
+                       Math.abs(montoReg - montoCand) <= 0.05 &&
+                       Math.abs(fleteReg - fleteCand) <= 0.05;
+            }) || null;
+        }
+
         function asignarFacturaManual(e) {
             e.preventDefault();
 
@@ -17811,9 +17988,11 @@
 
                     if (segObj || factura2Raw) {
                         const num2Final = segObj?.numero || factura2Raw;
-                        const pref2 = tipoDoc2 === 'CCF'
-                            ? (String(num2Final).toUpperCase().startsWith('CCF') ? '' : 'CCF-')
-                            : (String(num2Final).toUpperCase().startsWith('FAC') ? '' : 'FAC-');
+                        const pref2 = tipoDoc2 === 'NOTA DE PEDIDO'
+                            ? (String(num2Final).toUpperCase().startsWith('NP') ? '' : 'NP-')
+                            : (tipoDoc2 === 'CCF'
+                                ? (String(num2Final).toUpperCase().startsWith('CCF') ? '' : 'CCF-')
+                                : (String(num2Final).toUpperCase().startsWith('FAC') ? '' : 'FAC-'));
                         const doc2Completo = `${pref2}${num2Final}`;
 
                         const d1Calc = (jsonPrincipalData && typeof extraerDatosDocumentoIndividualJson === 'function')
@@ -17888,6 +18067,48 @@
                     }
                 }
                 const coords = obtenerCoordenadas(destino);
+
+                // Verificación anti-duplicado 100% exacto antes de guardar (evita ingresar dos veces el mismo viaje el mismo día)
+                const drvKeyCheck = (cantidadViajes === 1)
+                    ? (document.getElementById('manSelectConductor')?.value || '')
+                    : (document.getElementById('multiConductor_1')?.value || '');
+                const drvObjCheck = (typeof driversData !== 'undefined' && driversData[drvKeyCheck]) ? driversData[drvKeyCheck] : null;
+                const condNomCheck = drvObjCheck ? drvObjCheck.name : drvKeyCheck;
+                const camCheck = (cantidadViajes === 1)
+                    ? (document.getElementById('manSelectCamion')?.value || '')
+                    : (document.getElementById('multiCamion_1')?.value || '');
+                const fleteCheck = parseFloat(String((cantidadViajes === 1
+                    ? (document.getElementById('manInputTransporte')?.value || '0')
+                    : (document.getElementById('multiTransporte_1')?.value || '0'))).replace(/\$/g, '').replace(/,/g, '')) || 0;
+
+                const dupExacto = buscarViajeDuplicadoExacto100({
+                    esTraslado: false,
+                    factura: facturaFinal,
+                    cliente: cliente,
+                    origen: origen,
+                    monto: montoVal,
+                    transporte: fleteCheck,
+                    conductorNombre: condNomCheck,
+                    camion: camCheck,
+                    fechaProgramada: fechaProgramada
+                });
+                if (dupExacto) {
+                    const fechaDupTxt = (typeof formatearFechaDisplay === 'function') ? formatearFechaDisplay(dupExacto.fechaProgramada || dupExacto.fecha) : (dupExacto.fecha || 'Hoy');
+                    const confirmarDup = confirm(
+                        `⚠️ ESE VIAJE YA ESTÁ INGRESADO (100% Coincidencia)\n\n` +
+                        `• Documento: ${dupExacto.factura}\n` +
+                        `• Cliente: ${dupExacto.cliente}\n` +
+                        `• Sucursal: ${dupExacto.origen}\n` +
+                        `• Monto: $${(Number(montoVal) || 0).toFixed(2)} | Flete: $${fleteCheck.toFixed(2)}\n` +
+                        `• Conductor: ${dupExacto.conductor || 'Sin asignar'} (${dupExacto.camion || '-'})\n` +
+                        `• Fecha: ${fechaDupTxt} | Estado: ${dupExacto.estado || 'Pendiente'}\n\n` +
+                        `Pulsa CANCELAR para no duplicarlo, o Aceptar solo si realmente deseas ingresarlo otra vez.`
+                    );
+                    if (!confirmarDup) {
+                        showToast('Viaje Duplicado Evitado', `${dupExacto.factura} ya estaba ingresado con los mismos datos.`, 'warning');
+                        return;
+                    }
+                }
 
                 guardandoFacturaManual = true;
                 if (btnSubmit) {
@@ -18197,6 +18418,33 @@
             const destino = sucursalDestino; 
             const coords = obtenerCoordenadas(destino);
 
+            // Verificación anti-duplicado 100% exacto para Traslados Internos
+            const drvObjTras = (typeof driversData !== 'undefined' && driversData[driverKey]) ? driversData[driverKey] : null;
+            const dupTraslado = buscarViajeDuplicadoExacto100({
+                esTraslado: true,
+                factura: factura,
+                origen: origen,
+                destino: destino,
+                descripcion: descripcionFinal,
+                conductorNombre: drvObjTras ? drvObjTras.name : driverKey,
+                camion: camion,
+                fechaProgramada: fechaProgramada
+            });
+            if (dupTraslado) {
+                const confirmarDupT = confirm(
+                    `⚠️ ESE TRASLADO YA ESTÁ INGRESADO (100% Coincidencia)\n\n` +
+                    `• Documento: ${dupTraslado.factura}\n` +
+                    `• Ruta: ${dupTraslado.origen} → ${dupTraslado.destino}\n` +
+                    `• Conductor: ${dupTraslado.conductor || 'Sin asignar'} (${dupTraslado.camion || '-'})\n` +
+                    `• Estado: ${dupTraslado.estado || 'Pendiente'}\n\n` +
+                    `Pulsa CANCELAR para no duplicarlo, o Aceptar solo si realmente deseas ingresarlo otra vez.`
+                );
+                if (!confirmarDupT) {
+                    showToast('Traslado Duplicado Evitado', `${dupTraslado.factura} ya estaba ingresado hoy con los mismos datos.`, 'warning');
+                    return;
+                }
+            }
+
             const guardadoExitoso = registrarNuevoEnvio(
                 origen, driverKey, camion, factura, cliente, montoVal, transporteVal,
                 descripcionFinal, destino, coords.lat, coords.lng, estadoFactura,
@@ -18481,8 +18729,11 @@
             return res;
         }
 
+        let _timerNotifClientesAdmin = null;
+
         function actualizarTodoAdmin() {
             invalidarCacheOperacionHoy();
+            if (typeof invalidarCacheMetricasClientes === 'function') invalidarCacheMetricasClientes();
             renderAdminKPIs();
             renderDriversKPIs();
             renderSucursalesKPIs();
@@ -18538,9 +18789,12 @@
                 badgeMenu.innerText = totalPend;
             }
 
-            // Mantener actualizado el indicador de alertas de clientes inactivos/en riesgo
+            // Diferir alertas de clientes inactivos/en riesgo para que el tablero y guardado respondan al instante
             if (typeof actualizarNotificacionesClientesRiesgo === 'function') {
-                actualizarNotificacionesClientesRiesgo(false);
+                clearTimeout(_timerNotifClientesAdmin);
+                _timerNotifClientesAdmin = setTimeout(() => {
+                    actualizarNotificacionesClientesRiesgo(false);
+                }, 80);
             }
         }
 
@@ -21870,6 +22124,12 @@
             cambiarOrdenKpiModal(kpiModalOrdenActual === 'fecha_desc' ? 'fecha_asc' : 'fecha_desc');
         }
 
+        let _timerKpiModalBuscar = null;
+        function debouncedFiltrarKpiModal() {
+            clearTimeout(_timerKpiModalBuscar);
+            _timerKpiModalBuscar = setTimeout(filtrarKpiModalRegistros, 140);
+        }
+
         function filtrarKpiModalRegistros() {
             const input = document.getElementById('kpiModalBuscarInput');
             const q = input ? String(input.value).toLowerCase().trim() : '';
@@ -24265,14 +24525,84 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             return false;
         }
 
+        let _cacheMetricasClientes = null;
+        let _cacheMetricasClientesSig = '';
+        let _cacheMetricasClientesTs = 0;
+        let _metricasClientesVersion = 0;
+
+        function invalidarCacheMetricasClientes() {
+            _metricasClientesVersion++;
+            _cacheMetricasClientes = null;
+        }
+
         function calcularMetricasCompletasClientes() {
+            const lenReg = Array.isArray(registrosGlobales) ? registrosGlobales.length : 0;
+            const lenCli = Array.isArray(catalogoClientes) ? catalogoClientes.length : 0;
+            const sigActual = `${_metricasClientesVersion}_${lenReg}_${lenCli}`;
+            const ahoraTs = Date.now();
+            if (_cacheMetricasClientes && _cacheMetricasClientesSig === sigActual && (ahoraTs - _cacheMetricasClientesTs) < 2500) {
+                return _cacheMetricasClientes;
+            }
+
             const seguimientoData = cargarSeguimientoClientesData();
             const hoy = new Date();
 
-            return catalogoClientes.map(c => {
+            // Leer extras/aliases una sola vez fuera del bucle
+            let extrasTodosMap = {};
+            try { extrasTodosMap = JSON.parse(localStorage.getItem('logiflow_clientes_extras_v1') || '{}') || {}; } catch (e) {}
+
+            // Pre-indexar viajes comerciales en UNA SOLA PASADA O(registros) en lugar de O(clientes x registros)
+            const viajesPorClave = new Map();
+            const agregarAlIndice = (clave, reg) => {
+                if (!clave) return;
+                let arr = viajesPorClave.get(clave);
+                if (!arr) {
+                    arr = [];
+                    viajesPorClave.set(clave, arr);
+                }
+                arr.push(reg);
+            };
+            if (Array.isArray(registrosGlobales)) {
+                for (let i = 0; i < registrosGlobales.length; i++) {
+                    const r = registrosGlobales[i];
+                    if (!esViajeComercialEstudio(r)) continue;
+                    const rawCli = String(r.cliente || '').trim();
+                    const nRaw = rawCli ? normalizarTextoClave(rawCli) : '';
+                    if (nRaw) agregarAlIndice(nRaw, r);
+                    if (rawCli && typeof resolverNombreClienteRenombrado === 'function') {
+                        const nRen = normalizarTextoClave(resolverNombreClienteRenombrado(rawCli));
+                        if (nRen && nRen !== nRaw) agregarAlIndice(nRen, r);
+                    }
+                    const dteCli = String((r.datosDte && (r.datosDte.clienteValidoDte || r.datosDte.cliente)) || '').trim();
+                    if (dteCli && !/^consumidor\s*final$/i.test(dteCli)) {
+                        const nDte = normalizarTextoClave(dteCli);
+                        if (nDte && nDte !== nRaw) agregarAlIndice(nDte, r);
+                    }
+                }
+            }
+
+            const resultadoMetricas = catalogoClientes.map(c => {
                 const normNom = normalizarTextoClave(c.nombre);
-                const aliasesSet = obtenerAliasesNormalizadosCliente(normNom);
-                const viajesCli = registrosGlobales.filter(r => esViajeComercialEstudio(r) && coincideViajeConCliente(r, normNom, aliasesSet));
+                const extC = extrasTodosMap[normNom];
+                let viajesCli = [];
+                if (extC && Array.isArray(extC.aliases) && extC.aliases.length > 0) {
+                    const vistosSet = new Set();
+                    const claves = [normNom, ...extC.aliases.map(a => normalizarTextoClave(a)).filter(Boolean)];
+                    claves.forEach(cl => {
+                        const bucket = viajesPorClave.get(cl);
+                        if (bucket) {
+                            for (let b = 0; b < bucket.length; b++) {
+                                if (!vistosSet.has(bucket[b])) {
+                                    vistosSet.add(bucket[b]);
+                                    viajesCli.push(bucket[b]);
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    const bucket = viajesPorClave.get(normNom);
+                    viajesCli = bucket ? bucket : [];
+                }
                 const totalCompras = sumarMontoFacturadoUnico(viajesCli);
                 const totalViajes = viajesCli.length;
 
@@ -24434,6 +24764,11 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                     ultimoContacto
                 };
             });
+
+            _cacheMetricasClientes = resultadoMetricas;
+            _cacheMetricasClientesSig = sigActual;
+            _cacheMetricasClientesTs = Date.now();
+            return resultadoMetricas;
         }
 
         function renderClientesTable() {
@@ -25248,6 +25583,11 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
         let _estudioDemandaCache = null;
 
         function extraerItemsJsonDeRegistro(r) {
+            if (!r) return [];
+            const memoKey = `${r.jsonRaw ? r.jsonRaw.length : 0}_${r.jsonData ? 1 : 0}_${r.datosDte && Array.isArray(r.datosDte.items) ? r.datosDte.items.length : 0}_${Array.isArray(r.subFacturas) ? r.subFacturas.length : 0}_${r.factura || ''}`;
+            if (Array.isArray(r._itemsJsonMemo) && r._itemsJsonMemoKey === memoKey) {
+                return r._itemsJsonMemo;
+            }
             const itemsExtraidos = [];
             const procesadosDocs = new Set();
 
@@ -25372,6 +25712,8 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 });
             }
 
+            r._itemsJsonMemo = itemsExtraidos;
+            r._itemsJsonMemoKey = memoKey;
             return itemsExtraidos;
         }
 
@@ -39174,6 +39516,12 @@ REGLAS ABSOLUTAS DE EXACTITUD (CERO INVENCIÓN):
             if (_mapaLeafletSV && esCoordenadaValidaSV(lat, lng)) {
                 _mapaLeafletSV.flyTo([lat, lng], 13, { duration: 0.7 });
             }
+        }
+
+        let _timerMapaFiltroSV = null;
+        function debouncedRenderMapaSV() {
+            clearTimeout(_timerMapaFiltroSV);
+            _timerMapaFiltroSV = setTimeout(renderMapaCoberturaElSalvador, 180);
         }
 
         function renderMapaCoberturaElSalvador() {
