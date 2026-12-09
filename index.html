@@ -10517,8 +10517,11 @@
                 'FACTURA'
             ).trim().toUpperCase();
             const tipoNorm = (tipoRaw === 'CCF' || tipoRaw.includes('CREDITO')) ? 'CCF' : 'FACTURA';
+            const sucNorm = (typeof normalizarSucursalOrigenOficial === 'function')
+                ? normalizarTextoClave(normalizarSucursalOrigenOficial(r.origen, 'fgmatriz'))
+                : normalizarTextoClave(r.origen || 'fgmatriz');
 
-            return `doc:${tipoNorm}:${numDig}:${cliClave || 'sincliente'}`;
+            return `doc:${tipoNorm}:${numDig}:${sucNorm}:${cliClave || 'sincliente'}`;
         }
 
         /**
@@ -10631,11 +10634,22 @@
                 if (sumaSubs > 0) return +sumaSubs.toFixed(2);
             }
             const docsJson = obtenerDocumentosJsonCombinadosDeRegistro(r);
-            if (docsJson.length > 1) {
+            if (docsJson.length >= 1) {
                 const sumaJ = docsJson.reduce((acc, d) => acc + (Number(d.monto) || 0), 0);
                 if (sumaJ > 0) return +sumaJ.toFixed(2);
             }
             if (r.datosDte && Number(r.datosDte.monto) > 0) return Number(r.datosDte.monto);
+            if (r.jsonData && typeof extraerDatosDocumentoIndividualJson === 'function') {
+                const dSolo = extraerDatosDocumentoIndividualJson(r.jsonData);
+                if (dSolo && Number(dSolo.monto) > 0) return Number(dSolo.monto);
+            }
+            if (r.jsonRaw && typeof r.jsonRaw === 'string' && typeof extraerDatosDocumentoIndividualJson === 'function') {
+                try {
+                    const pRaw = JSON.parse(r.jsonRaw);
+                    const dRaw = extraerDatosDocumentoIndividualJson(pRaw);
+                    if (dRaw && Number(dRaw.monto) > 0) return Number(dRaw.monto);
+                } catch (e) {}
+            }
             return parseFloat(r.monto) || 0;
         }
 
@@ -10772,6 +10786,9 @@
                 // Si existe JSON vinculado (1 o 2+ JSONs), el monto oficial consolidado prevalece siempre sobre el dato manual
                 if (montoJsonOficial > 0) montoMaster = montoJsonOficial;
 
+                const fechaRef0 = (typeof parsearFechaRegistro === 'function') ? parsearFechaRegistro(items[0]) : null;
+                const esGrupoPorCodGen = String(clave || '').startsWith('cg:');
+
                 items.forEach((it, idx) => {
                     const iv = extraerInfoViajeDeTexto(it.factura);
                     it._claveUnicaFactura = clave;
@@ -10801,9 +10818,25 @@
                             }
                         }
                     } else {
-                        // Viajes 2, 3, 4...: NO suman al Total Facturado (solo cuentan sus fletes y entregas)
-                        it._esViajeAdicionalMismaFactura = true;
-                        it.monto = 0;
+                        // Solo marcar en $0 si REALMENTE es multiviaje de la MISMA factura:
+                        // mismo codigoGeneracion, etiqueta explícita de Viaje 2/N o fechas cercanas (<=3 días)
+                        const fechaIt = (typeof parsearFechaRegistro === 'function') ? parsearFechaRegistro(it) : null;
+                        let diffDiasGrupo = 0;
+                        if (fechaRef0 && fechaIt && !isNaN(fechaRef0.getTime()) && !isNaN(fechaIt.getTime())) {
+                            diffDiasGrupo = Math.abs(Math.round((fechaIt.getTime() - fechaRef0.getTime()) / 86400000));
+                        }
+                        const esRealmenteMismaFactura = esGrupoPorCodGen || iv.esSecundario || String(it.tipoViaje || '').toLowerCase().includes('multi') || diffDiasGrupo <= 3;
+                        if (esRealmenteMismaFactura) {
+                            // Viajes 2, 3, 4... de la misma factura: NO suman al Total Facturado (solo cuentan sus fletes y entregas)
+                            it._esViajeAdicionalMismaFactura = true;
+                            it.monto = 0;
+                        } else {
+                            // Factura distinta que coincidió en número pero en otra fecha: mantener su monto real y clave propia
+                            it._esViajeAdicionalMismaFactura = false;
+                            it._claveUnicaFactura = `${clave}:sep:${idx}`;
+                            const mPropio = calcularMontoOficialConsolidadoRegistro(it);
+                            if (mPropio > 0) it.monto = mPropio;
+                        }
                     }
                 });
             });
@@ -23696,13 +23729,50 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        function obtenerAliasesNormalizadosCliente(normNom) {
+            const setAl = new Set();
+            if (normNom) setAl.add(normNom);
+            try {
+                const extras = JSON.parse(localStorage.getItem('logiflow_clientes_extras_v1') || '{}') || {};
+                const ext = extras[normNom];
+                if (ext && Array.isArray(ext.aliases)) {
+                    ext.aliases.forEach(a => {
+                        const na = normalizarTextoClave(a);
+                        if (na) setAl.add(na);
+                    });
+                }
+            } catch (e) {}
+            return setAl;
+        }
+
+        function coincideViajeConCliente(r, normNom, aliasesSet = null) {
+            if (!r || !normNom) return false;
+            const setClaves = aliasesSet || obtenerAliasesNormalizadosCliente(normNom);
+            const rawCli = String(r.cliente || '').trim();
+            if (rawCli) {
+                const nRaw = normalizarTextoClave(rawCli);
+                if (setClaves.has(nRaw)) return true;
+                if (typeof resolverNombreClienteRenombrado === 'function') {
+                    const nRen = normalizarTextoClave(resolverNombreClienteRenombrado(rawCli));
+                    if (setClaves.has(nRen)) return true;
+                }
+            }
+            const dteCli = String((r.datosDte && (r.datosDte.clienteValidoDte || r.datosDte.cliente)) || '').trim();
+            if (dteCli && !/^consumidor\s*final$/i.test(dteCli)) {
+                const nDte = normalizarTextoClave(dteCli);
+                if (setClaves.has(nDte)) return true;
+            }
+            return false;
+        }
+
         function calcularMetricasCompletasClientes() {
             const seguimientoData = cargarSeguimientoClientesData();
             const hoy = new Date();
 
             return catalogoClientes.map(c => {
                 const normNom = normalizarTextoClave(c.nombre);
-                const viajesCli = registrosGlobales.filter(r => esViajeComercialEstudio(r) && normalizarTextoClave(r.cliente) === normNom);
+                const aliasesSet = obtenerAliasesNormalizadosCliente(normNom);
+                const viajesCli = registrosGlobales.filter(r => esViajeComercialEstudio(r) && coincideViajeConCliente(r, normNom, aliasesSet));
                 const totalCompras = sumarMontoFacturadoUnico(viajesCli);
                 const totalViajes = viajesCli.length;
 
@@ -28863,8 +28933,9 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             }
             clienteExpedienteActual = cliente;
 
-            // Obtener todos los viajes / compras registradas para este cliente
-            const viajes = registrosGlobales.filter(r => r.cliente && normalizarTextoClave(r.cliente) === normNom && r.estado !== 'Cancelado');
+            // Obtener todos los viajes / compras registradas para este cliente (incluyendo renombrados, alias y nombre DTE JSON)
+            const aliasesExpSet = (typeof obtenerAliasesNormalizadosCliente === 'function') ? obtenerAliasesNormalizadosCliente(normNom) : new Set([normNom]);
+            const viajes = registrosGlobales.filter(r => r && r.estado !== 'Cancelado' && (typeof esRegistroTraslado !== 'function' || !esRegistroTraslado(r)) && (typeof coincideViajeConCliente === 'function' ? coincideViajeConCliente(r, normNom, aliasesExpSet) : (r.cliente && normalizarTextoClave(r.cliente) === normNom)));
             
             // Ordenar cronológicamente de la más reciente a la más antigua con timestamps reales
             viajes.sort((a, b) => {
