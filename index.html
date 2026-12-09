@@ -32370,6 +32370,17 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             }
         }
 
+        function toggleDetalleMultiViajeEnSheet() {
+            const panel = document.getElementById('prevDocDetalleMultiViajePanel');
+            const chev = document.getElementById('prevDocMultiViajeChevron');
+            if (!panel) return;
+            const estaOculto = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !estaOculto);
+            if (chev) {
+                chev.classList.toggle('rotate-180', estaOculto);
+            }
+        }
+
         function abrirModalPrevisualizarFactura(facturaEncoded, registroExacto = null) {
             const modal = document.getElementById('modalPrevisualizarFactura');
             try {
@@ -32773,9 +32784,10 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 }
             }
 
-            // Banner de Aviso Multi-Viaje (cuando la MISMA Factura / CCF sale en 2 o más viajes)
+            // Banner de Aviso Multi-Viaje (cuando la MISMA Factura / CCF sale en 2 o más viajes — clicable para desplegar el detalle)
             const bannerMultiEl = document.getElementById('prevDocBannerMultiViaje');
-            const totViajesM = r._totalViajesFactura || extraerInfoViajeDeTexto(r.factura).viajeTotal || 1;
+            const hermanosMulti = (typeof obtenerViajesHermanosMismaFactura === 'function') ? obtenerViajesHermanosMismaFactura(r) : [r];
+            const totViajesM = Math.max(hermanosMulti.length, r._totalViajesFactura || extraerInfoViajeDeTexto(r.factura).viajeTotal || 1);
             const numViajeM = r._viajeNumero || extraerInfoViajeDeTexto(r.factura).viajeNum || 1;
             const esAdicM = !!(r._esViajeAdicionalMismaFactura || esViajeSecundarioPorNombre(r.factura));
             const esEnvioMultiViajeReal = (totViajesM > 1 || esAdicM);
@@ -32783,37 +32795,102 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 if (esEnvioMultiViajeReal) {
                     bannerMultiEl.classList.remove('hidden');
                     const btnExtraMultiJson = !esConductor ? `
-                        <button type="button" onclick="abrirBuscadorSegundoJsonEnSheet()" class="print:hidden ml-auto px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 shadow-xs" title="Si este multiviaje lleva 2 facturas o 2 CCF, busque aquí el 2do JSON en Drive">
+                        <button type="button" onclick="event.stopPropagation(); abrirBuscadorSegundoJsonEnSheet()" class="print:hidden px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 shadow-xs" title="Si este multiviaje lleva 2 facturas o 2 CCF, busque aquí el 2do JSON en Drive">
                             <i class="fa-brands fa-google-drive text-amber-300"></i> <span>Buscar 2do JSON en Drive</span>
                         </button>
                     ` : '';
-                    if (esAdicM) {
-                        bannerMultiEl.innerHTML = `
-                            <div class="p-3 bg-indigo-50 border border-indigo-300 rounded-xl flex flex-wrap items-center justify-between gap-2.5 text-xs text-indigo-950 shadow-xs">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-truck-fast"></i></span>
-                                    <div>
-                                        <strong class="font-bold text-indigo-900">Envío Multi-Viaje: Viaje ${numViajeM}${totViajesM > 1 ? ' de ' + totViajesM : ''} (Misma Factura / CCF)</strong>
-                                        <span class="block text-[11px] text-indigo-800">El monto facturado ya fue contabilizado en el <strong>Viaje 1</strong>; este viaje comparte el mismo JSON/PDF y <strong>no vuelve a sumar al Total Facturado</strong>.</span>
+
+                    // Construir detalle desplegable (oculto hasta que el usuario toque el banner)
+                    const totalFletesGrupo = hermanosMulti.reduce((s, h) => s + (parseFloat(h.transporte) || 0), 0);
+                    const totalEntGrupo = hermanosMulti.filter(h => typeof esRegistroEntregado === 'function' ? esRegistroEntregado(h) : h.estado === 'Entregado').length;
+                    const montoOficialGrupo = (typeof sumarMontoFacturadoUnico === 'function') ? sumarMontoFacturadoUnico(hermanosMulti) : (Number(r._montoFacturaOriginal || r.monto) || 0);
+                    const filasHermanosHtml = hermanosMulti.map((h, hIdx) => {
+                        const hNumV = h._viajeNumero || (hIdx + 1);
+                        const hEsAdic = !!(h._esViajeAdicionalMismaFactura || esViajeSecundarioPorNombre(h.factura));
+                        const hEsActual = (h === r || (h.factura === r.factura && h.conductor === r.conductor && h.fecha === r.fecha));
+                        const hEnt = (typeof esRegistroEntregado === 'function') ? esRegistroEntregado(h) : (h.estado === 'Entregado');
+                        const hFecha = (typeof formatearFechaDisplay === 'function') ? formatearFechaDisplay(h.fechaProgramada || h.fecha) : (h.fecha || '-');
+                        const hMonto = hEsAdic ? 0 : (typeof calcularMontoOficialConsolidadoRegistro === 'function' ? calcularMontoOficialConsolidadoRegistro(h) : (parseFloat(h.monto) || 0));
+                        const hFlete = parseFloat(h.transporte) || 0;
+                        const hEnc = encodeURIComponent(h.factura || '');
+                        return `
+                            <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border ${hEsActual ? 'bg-white border-indigo-400 ring-1 ring-indigo-300' : 'bg-white/75 border-slate-200'}">
+                                <div class="min-w-0 flex-1 space-y-0.5">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="px-1.5 py-0.5 rounded font-black text-[10px] ${hEsAdic ? 'bg-indigo-100 text-indigo-800' : 'bg-blue-100 text-blue-800'}">Viaje ${hNumV}/${totViajesM}</span>
+                                        <span class="font-mono font-bold text-slate-800 text-[11px]">${escTxtDrive(h.factura || '')}</span>
+                                        ${hEsActual ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold">Viendo este</span>` : ''}
+                                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${hEnt ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${hEnt ? 'Entregado' : (h.estado || 'Pendiente')}</span>
+                                    </div>
+                                    <div class="text-[10px] text-slate-600 flex flex-wrap gap-x-2.5 gap-y-0.5">
+                                        <span>📅 ${escTxtDrive(hFecha)}</span>
+                                        <span>🚚 <strong>${escTxtDrive(h.conductor || 'Sin asignar')}</strong> (${escTxtDrive(h.camion || '-')})</span>
+                                        <span>🏢 ${escTxtDrive(h.origen || '-')}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <div class="text-right text-[10px] font-mono">
+                                        <div class="font-bold text-slate-800">Fact: $${hMonto.toFixed(2)}</div>
+                                        <div class="font-bold text-blue-700">Flete: $${hFlete.toFixed(2)}</div>
+                                    </div>
+                                    ${!hEsActual ? `<button type="button" onclick="event.stopPropagation(); abrirModalPrevisualizarFactura('${hEnc}')" class="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[10px] font-bold cursor-pointer">Ver</button>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    const panelDetalleMultiHtml = `
+                        <div id="prevDocDetalleMultiViajePanel" class="hidden mt-2.5 pt-2.5 border-t ${esAdicM ? 'border-indigo-200' : 'border-blue-200'} space-y-2">
+                            <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+                                <div class="bg-white/90 border border-slate-200 rounded-lg p-1.5">
+                                    <span class="text-[9px] uppercase font-bold text-slate-500 block">Facturado Oficial</span>
+                                    <strong class="font-mono text-emerald-700">$${montoOficialGrupo.toFixed(2)}</strong>
+                                </div>
+                                <div class="bg-white/90 border border-slate-200 rounded-lg p-1.5">
+                                    <span class="text-[9px] uppercase font-bold text-slate-500 block">Fletes (${hermanosMulti.length} viajes)</span>
+                                    <strong class="font-mono text-blue-700">$${totalFletesGrupo.toFixed(2)}</strong>
+                                </div>
+                                <div class="bg-white/90 border border-slate-200 rounded-lg p-1.5">
+                                    <span class="text-[9px] uppercase font-bold text-slate-500 block">Entregas</span>
+                                    <strong class="text-slate-800">${totalEntGrupo} / ${hermanosMulti.length}</strong>
+                                </div>
+                            </div>
+                            <div class="space-y-1.5">${filasHermanosHtml}</div>
+                        </div>
+                    `;
+
+                    const bgTone = esAdicM ? 'bg-indigo-50 border-indigo-300 text-indigo-950 hover:bg-indigo-100/70' : 'bg-blue-50 border-blue-300 text-blue-950 hover:bg-blue-100/70';
+                    const iconTone = esAdicM ? 'bg-indigo-600' : 'bg-blue-600';
+                    const titleTone = esAdicM ? 'text-indigo-900' : 'text-blue-900';
+                    const subTone = esAdicM ? 'text-indigo-800' : 'text-blue-800';
+                    const tituloBanner = esAdicM
+                        ? `Envío Multi-Viaje: Viaje ${numViajeM}${totViajesM > 1 ? ' de ' + totViajesM : ''} (Misma Factura / CCF)`
+                        : `Envío Multi-Viaje: Viaje 1 de ${totViajesM} (Viaje Principal Facturado)`;
+                    const subBanner = esAdicM
+                        ? `El monto facturado ya fue contabilizado en el <strong>Viaje 1</strong>; toca aquí para ver los <strong>${hermanosMulti.length} viajes</strong>.`
+                        : `Esta carga se despacha en <strong>${totViajesM} viajes</strong>; toca aquí para ver el detalle de cada viaje, conductor y flete.`;
+
+                    bannerMultiEl.innerHTML = `
+                        <div onclick="toggleDetalleMultiViajeEnSheet()" class="p-3 border rounded-xl text-xs shadow-xs cursor-pointer transition-colors ${bgTone}" title="Toca para ver o contraer el detalle de todos los multiviajes">
+                            <div class="flex flex-wrap items-center justify-between gap-2.5">
+                                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                    <span class="w-7 h-7 rounded-lg ${iconTone} text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid ${esAdicM ? 'fa-truck-fast' : 'fa-layer-group'}"></i></span>
+                                    <div class="min-w-0">
+                                        <strong class="font-bold ${titleTone} flex items-center gap-1.5 flex-wrap">
+                                            <span>${tituloBanner}</span>
+                                            <span class="print:hidden px-2 py-0.5 rounded-full bg-white/90 border border-indigo-300 text-indigo-700 text-[10px] font-extrabold inline-flex items-center gap-1">
+                                                <span>Ver detalle (${hermanosMulti.length})</span>
+                                                <i id="prevDocMultiViajeChevron" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
+                                            </span>
+                                        </strong>
+                                        <span class="block text-[11px] ${subTone}">${subBanner}</span>
                                     </div>
                                 </div>
                                 ${btnExtraMultiJson}
                             </div>
-                        `;
-                    } else {
-                        bannerMultiEl.innerHTML = `
-                            <div class="p-3 bg-blue-50 border border-blue-300 rounded-xl flex flex-wrap items-center justify-between gap-2.5 text-xs text-blue-950 shadow-xs">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-layer-group"></i></span>
-                                    <div>
-                                        <strong class="font-bold text-blue-900">Envío Multi-Viaje: Viaje 1 de ${totViajesM} (Viaje Principal Facturado)</strong>
-                                        <span class="block text-[11px] text-blue-800">Esta carga se despacha en <strong>${totViajesM} viajes</strong>. Solo este Viaje 1 suma al Total Facturado; los JSON y PDF se comparten con los ${totViajesM} viajes.</span>
-                                    </div>
-                                </div>
-                                ${btnExtraMultiJson}
-                            </div>
-                        `;
-                    }
+                            ${panelDetalleMultiHtml}
+                        </div>
+                    `;
                 } else {
                     bannerMultiEl.innerHTML = '';
                     bannerMultiEl.classList.add('hidden');
