@@ -617,7 +617,8 @@
                                     <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1.5 flex items-center gap-1">
                                         <i class="fa-solid fa-phone"></i> Teléfono del Cliente
                                     </label>
-                                    <input type="text" id="manInputTelefonoCliente" autocomplete="off" placeholder="Ej. 7890-1234" class="w-full bg-slate-900 border border-emerald-500/40 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-400">
+                                    <input type="text" id="manInputTelefonoCliente" autocomplete="off" oninput="verificarTelefonoClienteExistenteAsignacion()" onblur="verificarTelefonoClienteExistenteAsignacion()" placeholder="Ej. 7890-1234" class="w-full bg-slate-900 border border-emerald-500/40 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-400">
+                                    <div id="alertaTelClienteDuplicadoAsig" class="hidden mt-1.5 p-2 rounded-xl bg-amber-950/70 border border-amber-400/50 text-[11px] text-amber-100 space-y-1.5"></div>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5 text-rose-400">Estado de Factura</label>
@@ -2163,6 +2164,11 @@
                         </div>
 
                         <div class="flex items-center gap-2 flex-wrap xl:justify-end shrink-0">
+                            <button id="btnRevisarDuplicadosTelClientes" type="button" onclick="abrirModalDuplicadosTelefonoClientes()" title="Detectar clientes que comparten el mismo número de teléfono para verificar si son el mismo y anexarlos" class="px-3 py-1.5 bg-purple-500/15 hover:bg-purple-500/25 text-purple-200 border border-purple-500/40 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-user-group text-purple-300"></i>
+                                <span>Duplicados Tel</span>
+                                <span id="badgeDuplicadosTelClientes" class="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-purple-600 text-white">0</span>
+                            </button>
                             <button id="btnAbrirCentroReportesPdfClientes" type="button" onclick="abrirModalReportesPdfClientes()" title="Generar reportes PDF por rango de fechas o último mes: Resumen de Clientes, Fichas Resumidas y Estadísticas de Retorno" class="px-3 py-1.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white border border-rose-400/50 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-lg shadow-rose-600/20">
                                 <i class="fa-solid fa-file-pdf"></i>
                                 <span>Reportes PDF</span>
@@ -3981,6 +3987,35 @@
                             <span>Guardar Cliente</span>
                         </button>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL: VERIFICACIÓN Y ANEXIÓN DE CLIENTES CON MISMO TELÉFONO ================= -->
+        <div id="modalDuplicadosTelefonoClientes" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-5">
+            <div class="bg-darkCard border border-purple-500/40 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] flex flex-col space-y-4">
+                <div class="flex items-start justify-between border-b border-slate-800 pb-3 gap-3 shrink-0">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-500 text-white flex items-center justify-center text-lg shadow-lg shrink-0">
+                            <i class="fa-solid fa-phone-volume"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-extrabold text-white">Clientes con el Mismo Número de Teléfono</h3>
+                            <p class="text-xs text-slate-400">Verifica si se trata del mismo cliente y <strong class="text-emerald-300">anéxalos en una sola ficha</strong> trasladando todas sus facturas, notas y datos.</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="cerrarModalDuplicadosTelefonoClientes()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer shrink-0">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div id="listaDuplicadosTelefonoClientes" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 shrink-0">
+                    <button type="button" id="btnRestaurarIgnoradosDupTel" onclick="restaurarDuplicadosTelIgnorados()" class="hidden px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-xl text-xs font-semibold cursor-pointer">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Mostrar grupos ignorados
+                    </button>
+                    <button type="button" onclick="cerrarModalDuplicadosTelefonoClientes()" class="ml-auto px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold text-xs text-slate-200 cursor-pointer">
+                        Cerrar
+                    </button>
                 </div>
             </div>
         </div>
@@ -10190,26 +10225,58 @@
 
         function obtenerCatalogoProductosJsonParaNotaPedido() {
             const lenActual = Array.isArray(registrosGlobales) ? registrosGlobales.length : 0;
-            if (_npCatalogoProductosCache.len === lenActual && _npCatalogoProductosCache.lista.length > 0) {
+            const lenCostos = (typeof catalogoCostosProductos !== 'undefined' && catalogoCostosProductos) ? Object.keys(catalogoCostosProductos).length : 0;
+            const sigCache = `${lenActual}_${lenCostos}`;
+            if (_npCatalogoProductosCache.len === sigCache && _npCatalogoProductosCache.lista.length > 0) {
                 return _npCatalogoProductosCache.lista;
             }
-            let lista = [];
+            const mapaUnicos = new Map();
             if (typeof analizarDemandaProductosYCategorias === 'function' && Array.isArray(registrosGlobales)) {
                 const analisis = analizarDemandaProductosYCategorias(registrosGlobales);
-                lista = (analisis && Array.isArray(analisis.productosLista)) ? analisis.productosLista.map(p => {
+                const fuente = (analisis && Array.isArray(analisis.productosSorted))
+                    ? analisis.productosSorted
+                    : ((analisis && Array.isArray(analisis.productosLista)) ? analisis.productosLista : []);
+                fuente.forEach(p => {
+                    const nombre = String(p.nombre || '').trim();
+                    if (!nombre) return;
                     const cant = Number(p.cantidadTotal) || 0;
                     const mnt = Number(p.montoTotal) || 0;
-                    const precioProm = cant > 0 ? +(mnt / cant).toFixed(2) : 0;
-                    return {
-                        nombre: String(p.nombre || '').trim(),
+                    const ultPrecio = Number(p.ultimoPrecioConIva) || 0;
+                    const promPrecio = Number(p.precioPromConIva) || (cant > 0 ? +(mnt / cant).toFixed(2) : 0);
+                    const precioSug = ultPrecio > 0 ? +ultPrecio.toFixed(2) : +promPrecio.toFixed(2);
+                    const clave = normalizarTextoClave(nombre);
+                    mapaUnicos.set(clave, {
+                        nombre: nombre,
                         codigo: String(p.codigo || '').trim(),
                         categoria: String(p.categoria || 'Ferretería General').trim(),
-                        precioSugerido: precioProm,
+                        precioSugerido: precioSug,
                         pedidos: Number(p.pedidosCount) || 0
-                    };
-                }).filter(p => p.nombre) : [];
+                    });
+                });
             }
-            _npCatalogoProductosCache = { len: lenActual, lista };
+            // Complementar con productos guardados en PRODUCTOS_COSTOS si aún no aparecían en JSON
+            if (typeof catalogoCostosProductos !== 'undefined' && catalogoCostosProductos && typeof catalogoCostosProductos === 'object') {
+                Object.values(catalogoCostosProductos).forEach(pc => {
+                    if (!pc || !pc.nombre) return;
+                    const nombre = String(pc.nombre).trim();
+                    const clave = normalizarTextoClave(nombre);
+                    if (!clave) return;
+                    if (!mapaUnicos.has(clave)) {
+                        const pBase = Number(pc.costoConIva) || Number(pc.costoSinIva) || 0;
+                        mapaUnicos.set(clave, {
+                            nombre: nombre,
+                            codigo: String(pc.codigo || '').trim(),
+                            categoria: String(pc.categoria || 'Ferretería General').trim(),
+                            precioSugerido: pBase > 0 ? +pBase.toFixed(2) : 0,
+                            pedidos: 0
+                        });
+                    } else if (!mapaUnicos.get(clave).codigo && pc.codigo) {
+                        mapaUnicos.get(clave).codigo = String(pc.codigo).trim();
+                    }
+                });
+            }
+            const lista = Array.from(mapaUnicos.values());
+            _npCatalogoProductosCache = { len: sigCache, lista };
             return lista;
         }
 
@@ -16140,8 +16207,12 @@
                     if (!existingCor && catalogoClientes[idxNuevo].correo) existingCor = catalogoClientes[idxNuevo].correo;
                 }
 
-                const telGuardado = telFinal || existingTel || '';
-                const dirGuardada = dirFinal || existingDir || 'Sin dirección registrada';
+                const telGuardado = (cambioNombre && idxNuevo >= 0)
+                    ? (unirListaTelefonos([...parsearListaTelefonos(existingTel), ...parsearListaTelefonos(telFinal)]) || '')
+                    : (telFinal || existingTel || '');
+                const dirGuardada = (cambioNombre && idxNuevo >= 0)
+                    ? (unirListaUbicaciones([...parsearListaUbicaciones(existingDir), ...parsearListaUbicaciones(dirFinal)]) || 'Sin dirección registrada')
+                    : (dirFinal || existingDir || 'Sin dirección registrada');
                 const corGuardado = corFinal || existingCor || '';
 
                 if (cambioNombre && idxAnt >= 0 && idxNuevo >= 0 && idxAnt !== idxNuevo) {
@@ -16183,29 +16254,79 @@
                 }
             }
 
-            // 2. Migrar datos de seguimiento y notas comerciales si cambió el nombre
-            if (cambioNombre && typeof cargarSeguimientoClientesData === 'function') {
+            // 2. Migrar y FUSIONAR datos de seguimiento, notas comerciales y aliases/teléfonos extra si cambió el nombre
+            if (cambioNombre) {
+                // 2a. Fusionar aliases y teléfonos extra en logiflow_clientes_extras_v1 y registrar el nombre anterior como alias
                 try {
-                    const segData = cargarSeguimientoClientesData();
-                    if (segData && segData[claveAnt]) {
-                        if (!segData[claveNuevo]) {
-                            segData[claveNuevo] = segData[claveAnt];
-                        } else {
-                            const hAnt = Array.isArray(segData[claveAnt].historialNotas) ? segData[claveAnt].historialNotas : [];
-                            const hNew = Array.isArray(segData[claveNuevo].historialNotas) ? segData[claveNuevo].historialNotas : [];
-                            segData[claveNuevo].historialNotas = [...hNew, ...hAnt];
+                    const extrasAll = JSON.parse(localStorage.getItem('logiflow_clientes_extras_v1') || '{}') || {};
+                    const extAnt = extrasAll[claveAnt] || {};
+                    const extNew = extrasAll[claveNuevo] || {};
+                    const aliasesSet = new Set([
+                        ...(Array.isArray(extNew.aliases) ? extNew.aliases : []),
+                        ...(Array.isArray(extAnt.aliases) ? extAnt.aliases : []),
+                        nomAnt
+                    ].map(a => String(a || '').trim()).filter(a => a && normalizarTextoClave(a) !== claveNuevo));
+                    const telsExtraSet = new Set([
+                        ...(Array.isArray(extNew.telefonosExtra) ? extNew.telefonosExtra : []),
+                        ...(Array.isArray(extAnt.telefonosExtra) ? extAnt.telefonosExtra : [])
+                    ].map(t => String(t || '').trim()).filter(Boolean));
+                    extrasAll[claveNuevo] = {
+                        ...extAnt,
+                        ...extNew,
+                        aliases: Array.from(aliasesSet),
+                        telefonosExtra: Array.from(telsExtraSet)
+                    };
+                    if (claveAnt && claveAnt !== claveNuevo) delete extrasAll[claveAnt];
+                    localStorage.setItem('logiflow_clientes_extras_v1', JSON.stringify(extrasAll));
+                } catch(eExt) {}
+
+                // 2b. Fusionar seguimiento y notas comerciales (conservando notas e historial de ambos clientes)
+                if (typeof cargarSeguimientoClientesData === 'function') {
+                    try {
+                        const segData = cargarSeguimientoClientesData();
+                        if (segData && segData[claveAnt]) {
+                            if (!segData[claveNuevo]) {
+                                segData[claveNuevo] = segData[claveAnt];
+                            } else {
+                                const hAnt = Array.isArray(segData[claveAnt].historialNotas) ? segData[claveAnt].historialNotas : [];
+                                const hNew = Array.isArray(segData[claveNuevo].historialNotas) ? segData[claveNuevo].historialNotas : [];
+                                segData[claveNuevo].historialNotas = [...hNew, ...hAnt];
+                                const nAnt = String(segData[claveAnt].notas || '').trim();
+                                const nNew = String(segData[claveNuevo].notas || '').trim();
+                                if (nAnt && !nNew.includes(nAnt)) {
+                                    segData[claveNuevo].notas = nNew ? `${nNew} | ${nAnt}` : nAnt;
+                                }
+                                if (!segData[claveNuevo].telefonoContacto && segData[claveAnt].telefonoContacto) {
+                                    segData[claveNuevo].telefonoContacto = segData[claveAnt].telefonoContacto;
+                                }
+                                if (!segData[claveNuevo].ultimoContacto && segData[claveAnt].ultimoContacto) {
+                                    segData[claveNuevo].ultimoContacto = segData[claveAnt].ultimoContacto;
+                                }
+                                if (!segData[claveNuevo].proximoSeguimiento && segData[claveAnt].proximoSeguimiento) {
+                                    segData[claveNuevo].proximoSeguimiento = segData[claveAnt].proximoSeguimiento;
+                                }
+                            }
+                            delete segData[claveAnt];
+                            if (typeof guardarSeguimientoClientesData === 'function') {
+                                guardarSeguimientoClientesData(segData);
+                            } else {
+                                localStorage.setItem('logiflow_seguimiento_clientes_v1', JSON.stringify(segData));
+                            }
+                            if (typeof sincronizarNotaClienteConSheets === 'function') {
+                                sincronizarNotaClienteConSheets(claveNuevo, nomNuevo);
+                            }
                         }
-                        delete segData[claveAnt];
-                        if (typeof guardarSeguimientoClientesData === 'function') {
-                            guardarSeguimientoClientesData(segData);
-                        } else {
-                            localStorage.setItem('logiflow_seguimiento_clientes_v1', JSON.stringify(segData));
+                    } catch(eSeg) {}
+                }
+
+                // 2c. Migrar cotizaciones en memoria al nombre fusionado
+                if (typeof cotizacionesGlobales !== 'undefined' && Array.isArray(cotizacionesGlobales)) {
+                    cotizacionesGlobales.forEach(cot => {
+                        if (cot && cot.cliente && normalizarTextoClave(cot.cliente) === claveAnt) {
+                            cot.cliente = nomNuevo;
                         }
-                        if (typeof sincronizarNotaClienteConSheets === 'function') {
-                            sincronizarNotaClienteConSheets(claveNuevo, nomNuevo);
-                        }
-                    }
-                } catch(eSeg) {}
+                    });
+                }
             }
 
             // 3. Actualizar TODAS las facturas / envíos previos del cliente en memoria (registrosGlobales y subFacturas)
@@ -16269,7 +16390,9 @@
                 }).catch(err => console.warn('Error sincronizando cliente con Sheets:', err));
             }
 
-            // 5. Refrescar inmediatamente Pestaña Clientes, Autocompletado, Tablas Admin y Ficha del Cliente si está abierta
+            // 5. Invalidar caché de métricas y refrescar inmediatamente Pestaña Clientes, Autocompletado, Tablas Admin y Ficha del Cliente si está abierta
+            if (typeof invalidarCacheMetricasClientes === 'function') invalidarCacheMetricasClientes();
+            if (typeof sincronizarViajesMismaFacturaEnRegistros === 'function') sincronizarViajesMismaFacturaEnRegistros();
             if (typeof renderClientesTable === 'function') renderClientesTable();
             if (typeof renderSeguimientoClientes === 'function') renderSeguimientoClientes();
             if (typeof poblarAutocompletadoClientes === 'function') poblarAutocompletadoClientes();
@@ -23243,6 +23366,7 @@
 
             if (nomOrig && normalizarTextoClave(nomOrig) !== normalizarTextoClave(nom)) {
                 const cliAnt = catalogoClientes.find(c => normalizarTextoClave(c.nombre) === normalizarTextoClave(nomOrig));
+                const yaExisteDestino = catalogoClientes.some(c => normalizarTextoClave(c.nombre) === normalizarTextoClave(nom));
                 const cantAct = renombrarYActualizarClienteGlobal({
                     nombreAnterior: nomOrig,
                     nuevoNombre: nom,
@@ -23253,13 +23377,333 @@
                     sincronizarSheets: true
                 });
                 cerrarModalCliente();
-                showToast('Cliente Actualizado', `"${nomOrig}" ahora es "${nom}".${cantAct > 0 ? ` Se actualizaron ${cantAct} factura(s) previa(s).` : ''}`, 'success');
+                showToast(
+                    yaExisteDestino ? 'Clientes Fusionados sin Perder Datos' : 'Cliente Actualizado',
+                    yaExisteDestino
+                        ? `Se trasladaron y anexaron todas las facturas (${cantAct}), teléfonos, direcciones y notas de "${nomOrig}" dentro de "${nom}".`
+                        : `"${nomOrig}" ahora es "${nom}".${cantAct > 0 ? ` Se actualizaron ${cantAct} factura(s) previa(s).` : ''}`,
+                    'success'
+                );
                 return;
+            }
+
+            // Verificar si el teléfono ingresado ya pertenece a OTRO cliente distinto para ofrecer anexarlo
+            if (tel && typeof buscarClientesConMismoTelefono === 'function') {
+                const mismosTel = buscarClientesConMismoTelefono(tel, nomOrig || nom);
+                if (mismosTel.length > 0) {
+                    const destinoTel = mismosTel[0];
+                    const confirmarAnexo = confirm(
+                        `📞 TELÉFONO YA REGISTRADO EN OTRO CLIENTE\n\n` +
+                        `El número ${tel} ya pertenece a:\n` +
+                        `• ${destinoTel.nombre}\n\n` +
+                        `¿"${nom}" es este mismo cliente y deseas ANEXARLO / FUSIONARLO dentro de "${destinoTel.nombre}"?\n` +
+                        `(Se conservarán todas sus facturas, teléfonos, direcciones y notas sin duplicar)\n\n` +
+                        `Aceptar = Anexar "${nom}" dentro de "${destinoTel.nombre}"\n` +
+                        `Cancelar = Guardar "${nom}" como cliente aparte`
+                    );
+                    if (confirmarAnexo) {
+                        const cantAnex = renombrarYActualizarClienteGlobal({
+                            nombreAnterior: nomOrig || nom,
+                            nuevoNombre: destinoTel.nombre,
+                            telefono: tel,
+                            direccion: dir,
+                            correo: destinoTel.correo || '',
+                            actualizarFacturasPrevias: true,
+                            sincronizarSheets: true
+                        });
+                        cerrarModalCliente();
+                        showToast('Cliente Anexado', `Se anexó "${nom}" dentro de "${destinoTel.nombre}" (${cantAnex} factura(s) trasladadas).`, 'success');
+                        return;
+                    }
+                }
             }
 
             guardarClienteEnCatalogo(nom, tel, dir);
             cerrarModalCliente();
             showToast('Cliente Guardado', `${nom} guardado en la base de datos y Google Sheets.`, 'success');
+        }
+
+        // ==========================================
+        // DETECTOR Y ANEXIÓN DE CLIENTES CON EL MISMO TELÉFONO
+        // ==========================================
+        const STORAGE_KEY_DUP_TEL_IGNORADOS = 'logiflow_duplicados_tel_ignorados_v1';
+
+        function normalizarTelefonoClave8(telStr) {
+            const digs = String(telStr || '').replace(/\D/g, '');
+            if (digs.length < 8) return '';
+            // En El Salvador los números locales tienen 8 dígitos (con o sin prefijo 503)
+            return digs.slice(-8);
+        }
+
+        function extraerClavesTelefonosCliente(cliObj) {
+            const setT = new Set();
+            if (!cliObj) return [];
+            parsearListaTelefonos(cliObj.telefono || '').forEach(t => {
+                const k = normalizarTelefonoClave8(t);
+                if (k) setT.add(k);
+            });
+            try {
+                const extrasAll = JSON.parse(localStorage.getItem('logiflow_clientes_extras_v1') || '{}') || {};
+                const ext = extrasAll[normalizarTextoClave(cliObj.nombre || '')];
+                if (ext && Array.isArray(ext.telefonosExtra)) {
+                    ext.telefonosExtra.forEach(t => {
+                        const k = normalizarTelefonoClave8(t);
+                        if (k) setT.add(k);
+                    });
+                }
+            } catch(e) {}
+            return Array.from(setT);
+        }
+
+        function buscarClientesConMismoTelefono(telefonoTexto, nombreExcluir = '') {
+            if (!telefonoTexto || typeof catalogoClientes === 'undefined' || !Array.isArray(catalogoClientes)) return [];
+            const exclClave = normalizarTextoClave(nombreExcluir);
+            const clavesBuscadas = parsearListaTelefonos(telefonoTexto).map(normalizarTelefonoClave8).filter(Boolean);
+            if (clavesBuscadas.length === 0) return [];
+            const encontrados = [];
+            const vistos = new Set();
+            catalogoClientes.forEach(c => {
+                if (!c || !c.nombre) return;
+                const cl = normalizarTextoClave(c.nombre);
+                if (!cl || (exclClave && cl === exclClave) || vistos.has(cl)) return;
+                const telsC = extraerClavesTelefonosCliente(c);
+                if (clavesBuscadas.some(k => telsC.includes(k))) {
+                    vistos.add(cl);
+                    encontrados.push(c);
+                }
+            });
+            return encontrados;
+        }
+
+        function obtenerGruposDuplicadosPorTelefono(clientesMetricasOpt = null) {
+            const listaBase = Array.isArray(clientesMetricasOpt)
+                ? clientesMetricasOpt
+                : (typeof calcularMetricasCompletasClientes === 'function' ? calcularMetricasCompletasClientes() : catalogoClientes);
+            let ignorados = [];
+            try { ignorados = JSON.parse(localStorage.getItem(STORAGE_KEY_DUP_TEL_IGNORADOS) || '[]') || []; } catch(e) {}
+
+            const porTel = new Map();
+            listaBase.forEach(c => {
+                if (!c || !c.nombre) return;
+                const clavesTel = extraerClavesTelefonosCliente(c);
+                clavesTel.forEach(tel8 => {
+                    if (!porTel.has(tel8)) porTel.set(tel8, []);
+                    const arr = porTel.get(tel8);
+                    const clNom = normalizarTextoClave(c.nombre);
+                    if (!arr.some(x => normalizarTextoClave(x.nombre) === clNom)) {
+                        arr.push(c);
+                    }
+                });
+            });
+
+            const grupos = [];
+            porTel.forEach((clientesGrp, tel8) => {
+                if (clientesGrp.length < 2) return;
+                const firma = `${tel8}:${clientesGrp.map(c => normalizarTextoClave(c.nombre)).sort().join('|')}`;
+                if (ignorados.includes(firma)) return;
+                grupos.push({ tel8, telFormato: `${tel8.slice(0, 4)}-${tel8.slice(4)}`, firma, clientes: clientesGrp });
+            });
+            return { grupos, ignoradosCount: ignorados.length };
+        }
+
+        function actualizarBadgeDuplicadosTelefonoClientes(clientesMetricasOpt = null) {
+            const badge = document.getElementById('badgeDuplicadosTelClientes');
+            const btn = document.getElementById('btnRevisarDuplicadosTelClientes');
+            if (!badge || !btn) return;
+            const { grupos } = obtenerGruposDuplicadosPorTelefono(clientesMetricasOpt);
+            badge.textContent = String(grupos.length);
+            if (grupos.length > 0) {
+                btn.classList.add('ring-1', 'ring-purple-400/70', 'bg-purple-500/25');
+                badge.className = 'px-1.5 py-0.2 rounded-full text-[10px] font-black bg-amber-500 text-slate-950';
+            } else {
+                btn.classList.remove('ring-1', 'ring-purple-400/70', 'bg-purple-500/25');
+                badge.className = 'px-1.5 py-0.2 rounded-full text-[10px] font-black bg-slate-700 text-slate-300';
+            }
+        }
+
+        function abrirModalDuplicadosTelefonoClientes(telFiltro8 = '') {
+            const modal = document.getElementById('modalDuplicadosTelefonoClientes');
+            const cont = document.getElementById('listaDuplicadosTelefonoClientes');
+            const btnRest = document.getElementById('btnRestaurarIgnoradosDupTel');
+            if (!modal || !cont) return;
+
+            const { grupos: todosGrupos, ignoradosCount } = obtenerGruposDuplicadosPorTelefono();
+            const grupos = telFiltro8
+                ? todosGrupos.filter(g => g.tel8 === telFiltro8)
+                : todosGrupos;
+            if (btnRest) btnRest.classList.toggle('hidden', ignoradosCount === 0);
+
+            if (grupos.length === 0) {
+                cont.innerHTML = `
+                    <div class="p-8 text-center rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2">
+                        <i class="fa-solid fa-circle-check text-3xl text-emerald-400"></i>
+                        <div class="text-sm font-bold text-slate-200">No hay clientes duplicados compartiendo el mismo teléfono</div>
+                        <p class="text-xs text-slate-400">Cuando dos o más clientes tengan el mismo número registrado, aparecerán aquí para que puedas verificar si son el mismo y anexarlos en 1 clic.</p>
+                    </div>
+                `;
+            } else {
+                cont.innerHTML = grupos.map((g, gIdx) => {
+                    const tarjetas = g.clientes.map(cli => {
+                        const viajesN = Number(cli.totalViajes) || 0;
+                        const comprasN = Number(cli.totalCompras) || 0;
+                        const encNom = encodeURIComponent(cli.nombre);
+                        const otrosNombres = g.clientes.filter(o => o.nombre !== cli.nombre).map(o => o.nombre);
+                        const encOtros = encodeURIComponent(JSON.stringify(otrosNombres));
+                        return `
+                            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80 flex flex-wrap items-center justify-between gap-2.5">
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-bold text-xs sm:text-sm text-white truncate">${escTxtDrive(cli.nombre)}</div>
+                                    <div class="text-[11px] text-slate-400 flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
+                                        <span>🧾 <strong class="text-slate-200">${viajesN}</strong> viaje(s)</span>
+                                        <span>💰 <strong class="text-emerald-400 font-mono">$${comprasN.toFixed(2)}</strong></span>
+                                        <span class="truncate">📍 ${escTxtDrive(cli.direccion || 'Sin dirección')}</span>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="ejecutarAnexionGrupoTelefono('${encNom}', '${encOtros}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0 shadow-sm transition-colors" title="Conservar este nombre y anexar aquí todas las facturas, teléfonos y notas de los demás">
+                                    <i class="fa-solid fa-object-group"></i> <span>Conservar este y Anexar</span>
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+                    const encFirma = encodeURIComponent(g.firma);
+                    return `
+                        <div class="p-4 rounded-2xl bg-purple-950/25 border border-purple-500/35 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-500/25 pb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-purple-600/30 border border-purple-400/40 text-purple-200 font-mono text-xs font-bold">
+                                        <i class="fa-solid fa-phone mr-1"></i>${g.telFormato}
+                                    </span>
+                                    <span class="text-xs font-bold text-amber-300">¿Estos ${g.clientes.length} clientes son la misma persona?</span>
+                                </div>
+                                <button type="button" onclick="ignorarGrupoDuplicadoTelefono('${encFirma}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 rounded-lg text-[11px] font-semibold cursor-pointer">
+                                    <i class="fa-solid fa-eye-slash mr-1"></i> No son el mismo
+                                </button>
+                            </div>
+                            <div class="space-y-2">${tarjetas}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function cerrarModalDuplicadosTelefonoClientes() {
+            document.getElementById('modalDuplicadosTelefonoClientes')?.classList.add('hidden');
+        }
+
+        function ejecutarAnexionGrupoTelefono(encDestino, encOtrosJson) {
+            const nomDestino = decodeURIComponent(encDestino || '').trim();
+            let otros = [];
+            try { otros = JSON.parse(decodeURIComponent(encOtrosJson || '[]')); } catch(e) {}
+            if (!nomDestino || !Array.isArray(otros) || otros.length === 0) return;
+
+            if (!confirm(`¿Confirmás anexar ${otros.map(o => `"${o}"`).join(', ')} dentro de "${nomDestino}"?\n\nTodas sus facturas, teléfonos, direcciones, notas y alias se trasladarán a "${nomDestino}" sin perder ningún dato.`)) {
+                return;
+            }
+
+            let totalFacturasTrasladadas = 0;
+            const destObj = catalogoClientes.find(c => normalizarTextoClave(c.nombre) === normalizarTextoClave(nomDestino)) || {};
+            otros.forEach(nomOrig => {
+                const origObj = catalogoClientes.find(c => normalizarTextoClave(c.nombre) === normalizarTextoClave(nomOrig)) || {};
+                totalFacturasTrasladadas += renombrarYActualizarClienteGlobal({
+                    nombreAnterior: nomOrig,
+                    nuevoNombre: nomDestino,
+                    telefono: destObj.telefono || origObj.telefono || '',
+                    direccion: destObj.direccion || origObj.direccion || '',
+                    correo: destObj.correo || origObj.correo || '',
+                    actualizarFacturasPrevias: true,
+                    sincronizarSheets: true
+                });
+            });
+
+            showToast('Clientes Anexados', `Se anexaron ${otros.length} ficha(s) dentro de "${nomDestino}" (${totalFacturasTrasladadas} factura(s) unificadas).`, 'success');
+            abrirModalDuplicadosTelefonoClientes();
+        }
+
+        function ignorarGrupoDuplicadoTelefono(encFirma) {
+            const firma = decodeURIComponent(encFirma || '');
+            if (!firma) return;
+            try {
+                const arr = JSON.parse(localStorage.getItem(STORAGE_KEY_DUP_TEL_IGNORADOS) || '[]') || [];
+                if (!arr.includes(firma)) {
+                    arr.push(firma);
+                    localStorage.setItem(STORAGE_KEY_DUP_TEL_IGNORADOS, JSON.stringify(arr));
+                }
+            } catch(e) {}
+            actualizarBadgeDuplicadosTelefonoClientes();
+            abrirModalDuplicadosTelefonoClientes();
+        }
+
+        function restaurarDuplicadosTelIgnorados() {
+            try { localStorage.removeItem(STORAGE_KEY_DUP_TEL_IGNORADOS); } catch(e) {}
+            actualizarBadgeDuplicadosTelefonoClientes();
+            abrirModalDuplicadosTelefonoClientes();
+        }
+
+        function verificarTelefonoClienteExistenteAsignacion() {
+            const inpTel = document.getElementById('manInputTelefonoCliente');
+            const inpCli = document.getElementById('manInputCliente');
+            const box = document.getElementById('alertaTelClienteDuplicadoAsig');
+            if (!inpTel || !box) return;
+            const telVal = String(inpTel.value || '').trim();
+            const cliActual = String(inpCli ? inpCli.value : '').trim();
+            if (normalizarTelefonoClave8(telVal).length < 8) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            const coincidencias = buscarClientesConMismoTelefono(telVal, cliActual);
+            if (coincidencias.length === 0) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            const primero = coincidencias[0];
+            const encNom = encodeURIComponent(primero.nombre);
+            const encCliAct = encodeURIComponent(cliActual);
+            box.innerHTML = `
+                <div class="flex items-start gap-1.5">
+                    <i class="fa-solid fa-phone-volume text-amber-300 mt-0.5 shrink-0"></i>
+                    <div class="min-w-0 flex-1">
+                        <div>Este teléfono ya pertenece a <strong class="text-white">${escTxtDrive(primero.nombre)}</strong>${coincidencias.length > 1 ? ` (+${coincidencias.length - 1} más)` : ''}. ¿Es este mismo cliente?</div>
+                        <div class="flex flex-wrap gap-1.5 mt-1.5">
+                            <button type="button" onclick="usarOAnexarClientePorTelefonoAsig('${encNom}', '${encCliAct}')" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[10px] font-extrabold cursor-pointer">
+                                <i class="fa-solid fa-link mr-1"></i>Sí, usar / anexar a ${escTxtDrive(primero.nombre)}
+                            </button>
+                            <button type="button" onclick="document.getElementById('alertaTelClienteDuplicadoAsig')?.classList.add('hidden')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[10px] font-bold cursor-pointer">
+                                No, es otro cliente
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            box.classList.remove('hidden');
+        }
+
+        function usarOAnexarClientePorTelefonoAsig(encDestino, encEscrito) {
+            const nomDest = decodeURIComponent(encDestino || '').trim();
+            const nomEscrito = decodeURIComponent(encEscrito || '').trim();
+            const inpCli = document.getElementById('manInputCliente');
+            if (!nomDest) return;
+            if (inpCli) {
+                inpCli.value = nomDest;
+                if (typeof autoCompletarDatosClienteSeleccionado === 'function') autoCompletarDatosClienteSeleccionado();
+            }
+            // Si había un cliente distinto ya creado con el nombre escrito, ofrecer anexarlo de una vez
+            if (nomEscrito && normalizarTextoClave(nomEscrito) !== normalizarTextoClave(nomDest)) {
+                const existeEscrito = catalogoClientes.some(c => normalizarTextoClave(c.nombre) === normalizarTextoClave(nomEscrito));
+                if (existeEscrito && confirm(`"${nomEscrito}" también existe como ficha aparte. ¿Deseas anexar sus facturas y datos dentro de "${nomDest}" ahora mismo?`)) {
+                    renombrarYActualizarClienteGlobal({
+                        nombreAnterior: nomEscrito,
+                        nuevoNombre: nomDest,
+                        actualizarFacturasPrevias: true,
+                        sincronizarSheets: true
+                    });
+                }
+            }
+            document.getElementById('alertaTelClienteDuplicadoAsig')?.classList.add('hidden');
+            showToast('Cliente Seleccionado', `Se asignó "${nomDest}" para evitar duplicados.`, 'success');
         }
 
         function eliminarClienteDesdeModal() {
@@ -25247,6 +25691,9 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             const sortVal = sortSelect ? sortSelect.value : 'compras_desc';
 
             const clientesConMetricas = calcularMetricasCompletasClientes();
+            if (typeof actualizarBadgeDuplicadosTelefonoClientes === 'function') {
+                actualizarBadgeDuplicadosTelefonoClientes(clientesConMetricas);
+            }
 
             // Actualizar KPIs de la pestaña Clientes
             const totalClientes = clientesConMetricas.length;
@@ -25322,9 +25769,33 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 return;
             }
 
+            // Pre-mapear clientes que comparten el mismo teléfono para mostrar el aviso directo en su fila
+            const dupsTelInfo = (typeof obtenerGruposDuplicadosPorTelefono === 'function')
+                ? obtenerGruposDuplicadosPorTelefono(clientesConMetricas)
+                : { grupos: [] };
+            const mapaDupTelPorClaveCli = new Map();
+            (dupsTelInfo.grupos || []).forEach(g => {
+                g.clientes.forEach(gc => {
+                    const cl = normalizarTextoClave(gc.nombre);
+                    const otros = g.clientes.filter(o => normalizarTextoClave(o.nombre) !== cl).map(o => o.nombre);
+                    if (cl && otros.length > 0 && !mapaDupTelPorClaveCli.has(cl)) {
+                        mapaDupTelPorClaveCli.set(cl, { tel8: g.tel8, telFormato: g.telFormato, otros });
+                    }
+                });
+            });
+
             let html = '';
             for (let i = 0; i < filtrados.length; i++) {
                 const c = filtrados[i];
+                const dupTelCli = mapaDupTelPorClaveCli.get(normalizarTextoClave(c.nombre)) || null;
+                const avisoDupTelRowHtml = dupTelCli ? `
+                    <div class="mt-1">
+                        <button type="button" onclick="abrirModalDuplicadosTelefonoClientes('${dupTelCli.tel8}')" class="px-2 py-0.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors" title="Este cliente comparte el teléfono ${dupTelCli.telFormato} con ${escTxtDrive(dupTelCli.otros.join(', '))}. Toca para verificar si es el mismo y anexarlo.">
+                            <i class="fa-solid fa-phone-volume text-amber-300"></i>
+                            <span>Mismo tel. que <strong>${escTxtDrive(dupTelCli.otros[0])}</strong>${dupTelCli.otros.length > 1 ? ` (+${dupTelCli.otros.length - 1})` : ''} — ¿Anexar?</span>
+                        </button>
+                    </div>
+                ` : '';
                 
                 const listaTels = parsearListaTelefonos(c.telefono);
                 let telHTML = '<span class="text-slate-500 italic">Sin teléfono</span>';
@@ -25383,6 +25854,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                                 <i class="fa-solid fa-chart-line text-[11px] text-cyan-400/60 group-hover:text-cyan-300"></i>
                             </button>
                             ${correoCliHtml}
+                            ${avisoDupTelRowHtml}
                         </td>
                         <td class="py-3 px-3 text-center whitespace-nowrap">${badgeRango}</td>
                         <td class="py-3 px-3 whitespace-nowrap">${sucursalBadgeHTML}</td>
@@ -26201,7 +26673,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             const clavesFacturasProcesadasProd = new Set();
             viajes.forEach(r => {
                 // Evitar duplicar unidades/ventas cuando la MISMA factura/CCF salió dividida en varios viajes (ej. 4 viajes = 1 sola factura)
-                if (r._esViajeAdicionalMismaFactura || esViajeSecundarioPorNombre(r.factura)) return;
+                if (typeof esRegistroViajeAdicionalReal === 'function' ? esRegistroViajeAdicionalReal(r) : (r._esViajeAdicionalMismaFactura || esViajeSecundarioPorNombre(r.factura))) return;
                 const claveUnicaProd = r._claveUnicaFactura || obtenerClaveUnicaDocumentoFacturado(r);
                 if (claveUnicaProd) {
                     if (clavesFacturasProcesadasProd.has(claveUnicaProd)) return;
@@ -29646,9 +30118,33 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 return;
             }
 
+            // Pre-mapear clientes que comparten el mismo teléfono para mostrar el aviso directo en su fila
+            const dupsTelInfo = (typeof obtenerGruposDuplicadosPorTelefono === 'function')
+                ? obtenerGruposDuplicadosPorTelefono(clientesConMetricas)
+                : { grupos: [] };
+            const mapaDupTelPorClaveCli = new Map();
+            (dupsTelInfo.grupos || []).forEach(g => {
+                g.clientes.forEach(gc => {
+                    const cl = normalizarTextoClave(gc.nombre);
+                    const otros = g.clientes.filter(o => normalizarTextoClave(o.nombre) !== cl).map(o => o.nombre);
+                    if (cl && otros.length > 0 && !mapaDupTelPorClaveCli.has(cl)) {
+                        mapaDupTelPorClaveCli.set(cl, { tel8: g.tel8, telFormato: g.telFormato, otros });
+                    }
+                });
+            });
+
             let html = '';
             for (let i = 0; i < filtrados.length; i++) {
                 const c = filtrados[i];
+                const dupTelCli = mapaDupTelPorClaveCli.get(normalizarTextoClave(c.nombre)) || null;
+                const avisoDupTelRowHtml = dupTelCli ? `
+                    <div class="mt-1">
+                        <button type="button" onclick="abrirModalDuplicadosTelefonoClientes('${dupTelCli.tel8}')" class="px-2 py-0.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors" title="Este cliente comparte el teléfono ${dupTelCli.telFormato} con ${escTxtDrive(dupTelCli.otros.join(', '))}. Toca para verificar si es el mismo y anexarlo.">
+                            <i class="fa-solid fa-phone-volume text-amber-300"></i>
+                            <span>Mismo tel. que <strong>${escTxtDrive(dupTelCli.otros[0])}</strong>${dupTelCli.otros.length > 1 ? ` (+${dupTelCli.otros.length - 1})` : ''} — ¿Anexar?</span>
+                        </button>
+                    </div>
+                ` : '';
                 const normKey = c.normNom;
 
                 // Contacto Teléfono / WhatsApp
