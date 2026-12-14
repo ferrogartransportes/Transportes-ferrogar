@@ -2295,102 +2295,111 @@
                     </div>
 
                     <!-- ================= SUB-VISTA 1: DIRECTORIO GENERAL DE CLIENTES ================= -->
-                    <div id="subViewClientesDirectorio" class="bg-darkCard border border-slate-700/60 rounded-2xl p-6 space-y-5 shadow-xl">
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-                            <div>
-                                <h3 class="font-bold text-base flex items-center gap-2 text-emerald-400">
-                                    <i class="fa-solid fa-address-book"></i> Directorio y Base de Datos de Clientes
+                    <div id="subViewClientesDirectorio" class="bg-darkCard border border-slate-700/60 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+                        <!-- Encabezado y Acciones de Exportación -->
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+                            <div class="min-w-0">
+                                <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2 text-emerald-400">
+                                    <span class="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-address-book"></i></span>
+                                    <span>Directorio y Base de Datos de Clientes</span>
                                 </h3>
-                                <p class="text-xs text-slate-400 mt-1">Base de datos con clasificación por rango de compras, sucursal de salida y contacto directo.</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Clasificación por rango, sucursal de salida, alias y contacto directo — vista compacta en pantalla completa.</p>
                             </div>
-                            
-                            <div class="flex flex-wrap items-center gap-2">
-                                <div class="relative w-full sm:w-52">
-                                    <input type="text" id="clientesSearchInput" oninput="debouncedRenderClientes()" placeholder="Buscar cliente, teléfono..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-400">
-                                    <span class="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-500"><i class="fa-solid fa-magnifying-glass text-xs"></i></span>
-                                </div>
-                                <select id="clientesFilterRango" onchange="renderClientesTable()" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-400 font-medium">
-                                    <option value="todos">Todos los Rangos</option>
-                                    <option value="Excelente">⭐⭐⭐ Excelente</option>
-                                    <option value="Bueno">⭐⭐ Bueno</option>
-                                    <option value="Normal">⭐ Normal</option>
-                                </select>
-                                <select id="clientesFilterSucursal" onchange="renderClientesTable()" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-400 font-medium">
-                                    <option value="todos">Todas las Sucursales (Salida)</option>
-                                    <option value="FG MATRIZ">FG MATRIZ</option>
-                                    <option value="FG HIERROGAR">FG HIERROGAR</option>
-                                    <option value="FG VIÑEDO">FG VIÑEDO</option>
-                                    <option value="FG COMALAPA">FG COMALAPA</option>
-                                    <option value="CONSTRUGAR AGUILA">CONSTRUGAR AGUILA</option>
-                                    <option value="CONSTRUGAR AUTOPISTA">CONSTRUGAR AUTOPISTA</option>
-                                    <option value="LOCAL 5">LOCAL 5</option>
-                                    <option value="LOCAL 6">LOCAL 6</option>
-                                    <option value="sin_compras">Sin compras registradas</option>
-                                </select>
-                                <select id="clientesSortSelect" onchange="renderClientesTable()" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-400 font-medium">
-                                    <option value="compras_desc">Mayor Compra ($)</option>
-                                    <option value="compras_asc">Menor Compra ($)</option>
-                                    <option value="nombre_asc">Nombre (A - Z)</option>
-                                    <option value="estrellas_desc">Rango de Estrellas</option>
-                                    <option value="sucursal_asc">Sucursal Origen (A - Z)</option>
-                                    <option value="reciente_desc">Última Compra (Más reciente)</option>
-                                    <option value="reciente_asc">Última Compra (Más antigua)</option>
-                                </select>
-                                <button onclick="abrirModalConfigRangos()" title="Configurar parámetros de rangos de compras ($)" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 rounded-xl text-xs transition-all flex items-center gap-1.5 font-medium cursor-pointer">
-                                    <i class="fa-solid fa-sliders"></i> <span class="hidden sm:inline">Rangos</span>
+                            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                <button onclick="abrirModalConfigRangos()" title="Configurar parámetros de rangos de compras ($)" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 rounded-xl text-[11px] transition-all flex items-center gap-1.5 font-semibold cursor-pointer">
+                                    <i class="fa-solid fa-sliders"></i> <span>Rangos</span>
                                 </button>
-                                <button onclick="exportarClientesExcel()" title="Descargar catálogo de clientes en Excel (.xlsx)" class="px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs transition-all flex items-center gap-1.5 font-bold cursor-pointer">
+                                <button onclick="exportarClientesExcel()" title="Descargar catálogo de clientes en Excel (.xlsx)" class="px-2.5 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-xl text-[11px] transition-all flex items-center gap-1.5 font-bold cursor-pointer">
                                     <i class="fa-solid fa-file-excel"></i> <span>Excel</span>
                                 </button>
-                                <button onclick="exportarClientesPDF()" title="Descargar catálogo de clientes en PDF" class="px-3 py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 rounded-xl text-xs transition-all flex items-center gap-1.5 font-bold cursor-pointer">
+                                <button onclick="exportarClientesPDF()" title="Descargar catálogo de clientes en PDF" class="px-2.5 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 rounded-xl text-[11px] transition-all flex items-center gap-1.5 font-bold cursor-pointer">
                                     <i class="fa-solid fa-file-pdf"></i> <span>PDF</span>
                                 </button>
-                                <button type="button" onclick="abrirModalReportesPdfClientes('fichas_resumidas')" title="Descargar Fichas Resumidas o Resumen por Fechas / Último Mes en PDF" class="px-3 py-2 bg-pink-600/20 hover:bg-pink-600/35 text-pink-300 border border-pink-500/40 rounded-xl text-xs transition-all flex items-center gap-1.5 font-bold cursor-pointer">
+                                <button type="button" onclick="abrirModalReportesPdfClientes('fichas_resumidas')" title="Descargar Fichas Resumidas o Resumen por Fechas / Último Mes en PDF" class="px-2.5 py-1.5 bg-pink-600/20 hover:bg-pink-600/35 text-pink-300 border border-pink-500/40 rounded-xl text-[11px] transition-all flex items-center gap-1.5 font-bold cursor-pointer">
                                     <i class="fa-solid fa-id-card"></i> <span>Fichas / Fechas PDF</span>
                                 </button>
                             </div>
                         </div>
 
-                        <!-- KPI RESUMEN DE CLIENTES Y RANGOS -->
-                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
-                                <span class="text-[10px] uppercase font-semibold text-slate-400 block">Total Clientes</span>
-                                <h4 id="kpiClientesTotal" class="text-xl font-bold text-slate-100 mt-1">0</h4>
-                            </div>
-                            <div class="bg-slate-900/80 border border-amber-500/20 rounded-xl p-3.5">
-                                <span class="text-[10px] uppercase font-semibold text-amber-400 flex items-center gap-1"><i class="fa-solid fa-star"></i> Excelentes (3★)</span>
-                                <h4 id="kpiClientesExcelentes" class="text-xl font-bold text-amber-400 mt-1">0</h4>
-                                <span id="kpiClientesParamExc" class="text-[10px] text-slate-400 mt-0.5 block">&ge; $5,000</span>
-                            </div>
-                            <div class="bg-slate-900/80 border border-cyan-500/20 rounded-xl p-3.5">
-                                <span class="text-[10px] uppercase font-semibold text-cyan-400 flex items-center gap-1"><i class="fa-solid fa-star"></i> Buenos (2★)</span>
-                                <h4 id="kpiClientesBuenos" class="text-xl font-bold text-cyan-400 mt-1">0</h4>
-                                <span id="kpiClientesParamBue" class="text-[10px] text-slate-400 mt-0.5 block">&ge; $1,000</span>
-                            </div>
-                            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5">
-                                <span class="text-[10px] uppercase font-semibold text-slate-400 flex items-center gap-1"><i class="fa-solid fa-star"></i> Normales (1★)</span>
-                                <h4 id="kpiClientesNormales" class="text-xl font-bold text-slate-300 mt-1">0</h4>
-                                <span id="kpiClientesParamNor" class="text-[10px] text-slate-400 mt-0.5 block">&lt; $1,000</span>
-                            </div>
-                            <div class="bg-slate-900/80 border border-emerald-500/20 rounded-xl p-3.5 col-span-2 sm:col-span-1">
-                                <span class="text-[10px] uppercase font-semibold text-emerald-400 block">Facturado Global</span>
-                                <h4 id="kpiClientesTotalComprado" class="text-xl font-bold text-emerald-400 mt-1">$0.00</h4>
+                        <!-- KPI RESUMEN DE CLIENTES Y RANGOS (CLICABLES PARA FILTRAR) -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                            <button type="button" onclick="const s=document.getElementById('clientesFilterRango'); if(s){s.value='todos'; renderClientesTable();}" class="text-left bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-600 rounded-xl px-3.5 py-2.5 transition-all cursor-pointer">
+                                <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400 block">Total Clientes</span>
+                                <h4 id="kpiClientesTotal" class="text-lg font-black text-slate-100 mt-0.5 font-mono">0</h4>
+                            </button>
+                            <button type="button" onclick="const s=document.getElementById('clientesFilterRango'); if(s){s.value='Excelente'; renderClientesTable();}" class="text-left bg-slate-900/80 hover:bg-amber-950/30 border border-amber-500/25 hover:border-amber-400/50 rounded-xl px-3.5 py-2.5 transition-all cursor-pointer">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[10px] uppercase font-bold tracking-wider text-amber-400 flex items-center gap-1"><i class="fa-solid fa-star"></i> Excelentes (3★)</span>
+                                    <span id="kpiClientesParamExc" class="text-[9px] text-slate-400 font-mono">&ge; $5,000</span>
+                                </div>
+                                <h4 id="kpiClientesExcelentes" class="text-lg font-black text-amber-400 mt-0.5 font-mono">0</h4>
+                            </button>
+                            <button type="button" onclick="const s=document.getElementById('clientesFilterRango'); if(s){s.value='Bueno'; renderClientesTable();}" class="text-left bg-slate-900/80 hover:bg-cyan-950/30 border border-cyan-500/25 hover:border-cyan-400/50 rounded-xl px-3.5 py-2.5 transition-all cursor-pointer">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[10px] uppercase font-bold tracking-wider text-cyan-400 flex items-center gap-1"><i class="fa-solid fa-star"></i> Buenos (2★)</span>
+                                    <span id="kpiClientesParamBue" class="text-[9px] text-slate-400 font-mono">&ge; $1,000</span>
+                                </div>
+                                <h4 id="kpiClientesBuenos" class="text-lg font-black text-cyan-400 mt-0.5 font-mono">0</h4>
+                            </button>
+                            <button type="button" onclick="const s=document.getElementById('clientesFilterRango'); if(s){s.value='Normal'; renderClientesTable();}" class="text-left bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-600 rounded-xl px-3.5 py-2.5 transition-all cursor-pointer">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400 flex items-center gap-1"><i class="fa-solid fa-star"></i> Normales (1★)</span>
+                                    <span id="kpiClientesParamNor" class="text-[9px] text-slate-400 font-mono">&lt; $1,000</span>
+                                </div>
+                                <h4 id="kpiClientesNormales" class="text-lg font-black text-slate-300 mt-0.5 font-mono">0</h4>
+                            </button>
+                            <div class="bg-emerald-950/25 border border-emerald-500/30 rounded-xl px-3.5 py-2.5 col-span-2 sm:col-span-1">
+                                <span class="text-[10px] uppercase font-bold tracking-wider text-emerald-400 block">Facturado Global</span>
+                                <h4 id="kpiClientesTotalComprado" class="text-lg font-black text-emerald-400 mt-0.5 font-mono">$0.00</h4>
                             </div>
                         </div>
 
-                        <!-- TABLA DE CLIENTES CON CLASIFICACIÓN, SUCURSAL Y COMPRAS -->
-                        <div class="overflow-x-auto pt-2">
-                            <table class="w-full text-left text-xs">
-                                <thead class="bg-slate-900/80 text-slate-300 uppercase tracking-wider border-b border-slate-800 text-[11px]">
+                        <!-- BARRA DE BÚSQUEDA Y FILTROS COMPACTA EN 1 FILA -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800/80">
+                            <div class="relative lg:col-span-4">
+                                <input type="text" id="clientesSearchInput" oninput="debouncedRenderClientes()" placeholder="Buscar cliente, alias, teléfono o dirección..." class="w-full bg-slate-950 border border-slate-700/80 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-400">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-500"><i class="fa-solid fa-magnifying-glass text-xs"></i></span>
+                            </div>
+                            <select id="clientesFilterRango" onchange="renderClientesTable()" class="lg:col-span-2 bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-400 font-medium cursor-pointer">
+                                <option value="todos">Todos los Rangos</option>
+                                <option value="Excelente">⭐⭐⭐ Excelente</option>
+                                <option value="Bueno">⭐⭐ Bueno</option>
+                                <option value="Normal">⭐ Normal</option>
+                            </select>
+                            <select id="clientesFilterSucursal" onchange="renderClientesTable()" class="lg:col-span-3 bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-400 font-medium cursor-pointer">
+                                <option value="todos">Todas las Sucursales (Salida)</option>
+                                <option value="FG MATRIZ">FG MATRIZ</option>
+                                <option value="FG HIERROGAR">FG HIERROGAR</option>
+                                <option value="FG VIÑEDO">FG VIÑEDO</option>
+                                <option value="FG COMALAPA">FG COMALAPA</option>
+                                <option value="CONSTRUGAR AGUILA">CONSTRUGAR AGUILA</option>
+                                <option value="CONSTRUGAR AUTOPISTA">CONSTRUGAR AUTOPISTA</option>
+                                <option value="LOCAL 5">LOCAL 5</option>
+                                <option value="LOCAL 6">LOCAL 6</option>
+                                <option value="sin_compras">Sin compras registradas</option>
+                            </select>
+                            <select id="clientesSortSelect" onchange="renderClientesTable()" class="lg:col-span-3 bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-400 font-medium cursor-pointer">
+                                <option value="compras_desc">Orden: Mayor Compra ($)</option>
+                                <option value="compras_asc">Orden: Menor Compra ($)</option>
+                                <option value="nombre_asc">Orden: Nombre (A - Z)</option>
+                                <option value="estrellas_desc">Orden: Rango de Estrellas</option>
+                                <option value="sucursal_asc">Orden: Sucursal Origen (A - Z)</option>
+                                <option value="reciente_desc">Orden: Compra más reciente</option>
+                                <option value="reciente_asc">Orden: Compra más antigua</option>
+                            </select>
+                        </div>
+
+                        <!-- TABLA EJECUTIVA DE 6 COLUMNAS (100% EN PANTALLA SIN DESBORDAR) -->
+                        <div class="overflow-x-auto rounded-xl border border-slate-800/80">
+                            <table class="w-full table-fixed text-left text-xs">
+                                <thead class="bg-slate-900/95 text-slate-300 uppercase tracking-wider border-b border-slate-800 text-[10px]">
                                     <tr>
-                                        <th class="py-3 px-3 rounded-l-xl w-10 text-center text-slate-500">#</th>
-                                        <th class="py-3 px-3 font-bold text-slate-200">Cliente (Nombre del Cliente)</th>
-                                        <th class="py-3 px-3 font-bold text-amber-400 text-center">Rango</th>
-                                        <th class="py-3 px-3 font-bold text-cyan-400">Sucursal Origen (Salida)</th>
-                                        <th class="py-3 px-3 font-bold text-emerald-400 text-right">Total Compras ($)</th>
-                                        <th class="py-3 px-3 font-bold text-slate-300">Teléfono</th>
-                                        <th class="py-3 px-3 font-bold text-accentBlue">Dirección / Enlace</th>
-                                        <th class="py-3 px-3 rounded-r-xl text-right">Acción</th>
+                                        <th class="py-2.5 px-2 w-9 text-center text-slate-500">#</th>
+                                        <th class="py-2.5 px-2.5 w-[28%] font-bold text-slate-200">Cliente &amp; Rango</th>
+                                        <th class="py-2.5 px-2 w-[13%] font-bold text-cyan-400">Sucursal</th>
+                                        <th class="py-2.5 px-2.5 w-[13%] font-bold text-emerald-400 text-right">Facturado</th>
+                                        <th class="py-2.5 px-2.5 w-[26%] font-bold text-slate-300">Contacto &amp; Dirección</th>
+                                        <th class="py-2.5 px-2.5 w-[17%] text-right font-bold text-slate-300">Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody id="clientesTableBody" class="divide-y divide-slate-800/60"></tbody>
@@ -5686,6 +5695,23 @@
                             <div class="pt-1.5 border-t border-slate-800/80">
                                 <div id="expedienteClienteSucursales" class="flex flex-wrap items-center gap-1 text-xs"></div>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Bloque 4: Alias / Subnombres (Maestro de Obra / Cartera de Clientes) -->
+                    <div class="bg-slate-900/80 border border-indigo-500/35 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-1.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-tags text-cyan-400"></i> Alias / Subnombres (Maestro de Obra / Compra a nombre de varios)
+                            </span>
+                            <button type="button" onclick="toggleAgregarAliasExpediente()" class="px-2.5 py-0.5 bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-400/40 rounded-lg text-[10px] font-bold cursor-pointer transition-colors flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> <span>Agregar Alias / Subnombre</span>
+                            </button>
+                        </div>
+                        <div id="expedienteClienteAliases" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+                        <div id="expedienteBoxAgregarAlias" class="hidden pt-1.5 border-t border-slate-800 flex items-center gap-1.5">
+                            <input type="text" id="expedienteInputNuevoAlias" placeholder="Ej. Nombre de obra, cliente de su cartera o alias..." class="flex-1 min-w-0 bg-slate-950 border border-indigo-500/40 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-indigo-400" onkeydown="if(event.key==='Enter'){event.preventDefault();agregarAliasDesdeExpediente();}">
+                            <button type="button" onclick="agregarAliasDesdeExpediente()" class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-[11px] font-bold cursor-pointer shrink-0">Guardar Alias</button>
                         </div>
                     </div>
 
@@ -16317,9 +16343,16 @@
                     });
                 }
 
-                // Barrido de seguridad: eliminar cualquier residuo con el nombre anterior si cambió
+                // Barrido de seguridad: eliminar cualquier residuo con el nombre anterior si cambió y marcarlo como absorbido para que jamás reaparezca duplicado
                 if (cambioNombre && claveAnt) {
                     catalogoClientes = catalogoClientes.filter(c => normalizarTextoClave(c.nombre) !== claveAnt);
+                    try {
+                        let eliminadosAnt = JSON.parse(localStorage.getItem('logiflow_clientes_eliminados_v1') || '[]');
+                        if (!eliminadosAnt.includes(claveAnt)) {
+                            eliminadosAnt.push(claveAnt);
+                            localStorage.setItem('logiflow_clientes_eliminados_v1', JSON.stringify(eliminadosAnt));
+                        }
+                    } catch(eDelAnt) {}
                 }
 
                 if (typeof depurarDuplicadosCatalogo === 'function') {
@@ -23634,9 +23667,14 @@
                                         <span class="truncate">📍 ${escTxtDrive(cli.direccion || 'Sin dirección')}</span>
                                     </div>
                                 </div>
-                                <button type="button" onclick="ejecutarAnexionGrupoTelefono('${encNom}', '${encOtros}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0 shadow-sm transition-colors" title="Conservar este nombre y anexar aquí todas las facturas, teléfonos y notas de los demás">
-                                    <i class="fa-solid fa-object-group"></i> <span>Conservar este y Anexar</span>
-                                </button>
+                                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                    <button type="button" onclick="ejecutarAnexionGrupoTelefono('${encNom}', '${encOtros}', false)" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-sm transition-colors" title="Es la misma persona: une todas las facturas en este nombre y BORRA las fichas duplicadas">
+                                        <i class="fa-solid fa-object-group"></i> <span>Anexar y borrar duplicado</span>
+                                    </button>
+                                    <button type="button" onclick="ejecutarAnexionGrupoTelefono('${encNom}', '${encOtros}', true)" class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-sm transition-colors" title="Maestro de obra / cartera: conserva este titular, guarda los demás nombres como Alias / Subnombres y quita las fichas duplicadas para no duplicar ventas">
+                                        <i class="fa-solid fa-tags"></i> <span>Guardar otros como Alias</span>
+                                    </button>
+                                </div>
                             </div>
                         `;
                     }).join('');
@@ -23667,32 +23705,146 @@
             document.getElementById('modalDuplicadosTelefonoClientes')?.classList.add('hidden');
         }
 
-        function ejecutarAnexionGrupoTelefono(encDestino, encOtrosJson) {
+        function guardarAliasYQuitarDuplicadoCliente(nomDestino, nomAliasOrig) {
+            const dest = String(nomDestino || '').trim();
+            const aliasNom = String(nomAliasOrig || '').trim();
+            if (!dest || !aliasNom) return 0;
+            const claveDest = normalizarTextoClave(dest);
+            const claveAlias = normalizarTextoClave(aliasNom);
+            if (!claveDest || !claveAlias || claveDest === claveAlias) return 0;
+
+            const destObj = catalogoClientes.find(c => normalizarTextoClave(c.nombre) === claveDest);
+            const origObj = catalogoClientes.find(c => normalizarTextoClave(c.nombre) === claveAlias);
+
+            // 1. Registrar aliasNom como Alias / Subnombre del titular en logiflow_clientes_extras_v1
+            try {
+                const extrasAll = JSON.parse(localStorage.getItem('logiflow_clientes_extras_v1') || '{}') || {};
+                const extDest = extrasAll[claveDest] || {};
+                const extOrig = extrasAll[claveAlias] || {};
+                const aliasesSet = new Set([
+                    ...(Array.isArray(extDest.aliases) ? extDest.aliases : []),
+                    ...(Array.isArray(extOrig.aliases) ? extOrig.aliases : []),
+                    aliasNom
+                ].map(a => String(a || '').trim()).filter(a => a && normalizarTextoClave(a) !== claveDest));
+                const telsSet = new Set([
+                    ...(Array.isArray(extDest.telefonosExtra) ? extDest.telefonosExtra : []),
+                    ...(Array.isArray(extOrig.telefonosExtra) ? extOrig.telefonosExtra : [])
+                ].map(t => String(t || '').trim()).filter(Boolean));
+                extrasAll[claveDest] = { ...extOrig, ...extDest, aliases: Array.from(aliasesSet), telefonosExtra: Array.from(telsSet) };
+                delete extrasAll[claveAlias];
+                localStorage.setItem('logiflow_clientes_extras_v1', JSON.stringify(extrasAll));
+            } catch(e) {}
+
+            // 2. Combinar teléfonos, direcciones, correo y notas comerciales en el titular
+            if (destObj && origObj) {
+                destObj.telefono = unirListaTelefonos([...parsearListaTelefonos(destObj.telefono), ...parsearListaTelefonos(origObj.telefono)]);
+                destObj.direccion = unirListaUbicaciones([...parsearListaUbicaciones(destObj.direccion), ...parsearListaUbicaciones(origObj.direccion)]) || 'Sin dirección registrada';
+                if (!destObj.correo && origObj.correo) destObj.correo = origObj.correo;
+            }
+            if (typeof cargarSeguimientoClientesData === 'function') {
+                try {
+                    const segData = cargarSeguimientoClientesData();
+                    if (segData && segData[claveAlias]) {
+                        if (!segData[claveDest]) {
+                            segData[claveDest] = segData[claveAlias];
+                        } else {
+                            const hA = Array.isArray(segData[claveAlias].historialNotas) ? segData[claveAlias].historialNotas : [];
+                            const hD = Array.isArray(segData[claveDest].historialNotas) ? segData[claveDest].historialNotas : [];
+                            segData[claveDest].historialNotas = [...hD, ...hA];
+                            const nA = String(segData[claveAlias].notas || '').trim();
+                            const nD = String(segData[claveDest].notas || '').trim();
+                            if (nA && !nD.includes(nA)) segData[claveDest].notas = nD ? `${nD} | ${nA}` : nA;
+                        }
+                        delete segData[claveAlias];
+                        if (typeof guardarSeguimientoClientesData === 'function') guardarSeguimientoClientesData(segData);
+                        if (typeof sincronizarNotaClienteConSheets === 'function') sincronizarNotaClienteConSheets(claveDest, dest);
+                    }
+                } catch(eSeg) {}
+            }
+
+            // 3. Quitar la ficha duplicada del catálogo local y de la hoja CLIENTES en Google Sheets (sin duplicar ventas ni tarjetas)
+            catalogoClientes = catalogoClientes.filter(c => normalizarTextoClave(c.nombre) !== claveAlias);
+            try {
+                let eliminados = JSON.parse(localStorage.getItem('logiflow_clientes_eliminados_v1') || '[]');
+                if (!eliminados.includes(claveAlias)) {
+                    eliminados.push(claveAlias);
+                    localStorage.setItem('logiflow_clientes_eliminados_v1', JSON.stringify(eliminados));
+                }
+            } catch(e) {}
+            guardarCatalogoClientesEnLocalStorage();
+
+            if (scriptEndpoint) {
+                if (destObj) {
+                    fetch(scriptEndpoint, {
+                        method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
+                        body: JSON.stringify({ action: 'saveClient', client: { nombre: destObj.nombre, telefono: destObj.telefono || '', direccion: destObj.direccion || 'Sin dirección registrada', correo: destObj.correo || '' } })
+                    }).catch(() => {});
+                }
+                fetch(scriptEndpoint, {
+                    method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify({ action: 'deleteClient', clientName: aliasNom })
+                }).catch(() => {});
+            }
+
+            if (typeof invalidarCacheMetricasClientes === 'function') invalidarCacheMetricasClientes();
+            if (typeof renderClientesTable === 'function') renderClientesTable();
+            if (typeof renderSeguimientoClientes === 'function') renderSeguimientoClientes();
+            if (typeof poblarAutocompletadoClientes === 'function') poblarAutocompletadoClientes();
+            if (typeof actualizarTodoAdmin === 'function') actualizarTodoAdmin();
+            return 1;
+        }
+
+        function ejecutarAnexionGrupoTelefono(encDestino, encOtrosJson, comoAliasMaestro = false) {
             const nomDestino = decodeURIComponent(encDestino || '').trim();
             let otros = [];
             try { otros = JSON.parse(decodeURIComponent(encOtrosJson || '[]')); } catch(e) {}
             if (!nomDestino || !Array.isArray(otros) || otros.length === 0) return;
 
-            if (!confirm(`¿Confirmás anexar ${otros.map(o => `"${o}"`).join(', ')} dentro de "${nomDestino}"?\n\nTodas sus facturas, teléfonos, direcciones, notas y alias se trasladarán a "${nomDestino}" sin perder ningún dato.`)) {
+            const msgConfirm = comoAliasMaestro
+                ? `¿Guardar ${otros.map(o => `"${o}"`).join(', ')} como ALIAS / SUBNOMBRE de "${nomDestino}" (Maestro de Obra)?\n\n• Se quitarán las fichas duplicadas de la lista de clientes para no duplicar ventas.\n• Las facturas conservarán su nombre original, pero todas sumarán dentro de la ficha de "${nomDestino}".`
+                : `¿Confirmás anexar ${otros.map(o => `"${o}"`).join(', ')} dentro de "${nomDestino}" y BORRAR la(s) ficha(s) duplicada(s)?\n\nTodas sus facturas, teléfonos, direcciones, notas y alias se trasladarán a "${nomDestino}" sin duplicar ventas.`;
+
+            if (!confirm(msgConfirm)) {
                 return;
             }
 
             let totalFacturasTrasladadas = 0;
             const destObj = catalogoClientes.find(c => normalizarTextoClave(c.nombre) === normalizarTextoClave(nomDestino)) || {};
             otros.forEach(nomOrig => {
-                const origObj = catalogoClientes.find(c => normalizarTextoClave(c.nombre) === normalizarTextoClave(nomOrig)) || {};
-                totalFacturasTrasladadas += renombrarYActualizarClienteGlobal({
-                    nombreAnterior: nomOrig,
-                    nuevoNombre: nomDestino,
-                    telefono: destObj.telefono || origObj.telefono || '',
-                    direccion: destObj.direccion || origObj.direccion || '',
-                    correo: destObj.correo || origObj.correo || '',
-                    actualizarFacturasPrevias: true,
-                    sincronizarSheets: true
-                });
+                if (comoAliasMaestro) {
+                    guardarAliasYQuitarDuplicadoCliente(nomDestino, nomOrig);
+                } else {
+                    const origObj = catalogoClientes.find(c => normalizarTextoClave(c.nombre) === normalizarTextoClave(nomOrig)) || {};
+                    totalFacturasTrasladadas += renombrarYActualizarClienteGlobal({
+                        nombreAnterior: nomOrig,
+                        nuevoNombre: nomDestino,
+                        telefono: destObj.telefono || origObj.telefono || '',
+                        direccion: destObj.direccion || origObj.direccion || '',
+                        correo: destObj.correo || origObj.correo || '',
+                        actualizarFacturasPrevias: true,
+                        sincronizarSheets: true
+                    });
+                    // Garantizar borrado de la fila vieja en hoja CLIENTES de Google Sheets
+                    if (scriptEndpoint) {
+                        fetch(scriptEndpoint, {
+                            method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
+                            body: JSON.stringify({ action: 'deleteClient', clientName: nomOrig })
+                        }).catch(() => {});
+                    }
+                }
             });
 
-            showToast('Clientes Anexados', `Se anexaron ${otros.length} ficha(s) dentro de "${nomDestino}" (${totalFacturasTrasladadas} factura(s) unificadas).`, 'success');
+            if (typeof invalidarCacheMetricasClientes === 'function') invalidarCacheMetricasClientes();
+            if (typeof renderClientesTable === 'function') renderClientesTable();
+            if (typeof actualizarBadgeDuplicadosTelefonoClientes === 'function') actualizarBadgeDuplicadosTelefonoClientes();
+
+            showToast(
+                comoAliasMaestro ? 'Alias Guardados (Maestro de Obra)' : 'Clientes Anexados y Duplicado Eliminado',
+                comoAliasMaestro
+                    ? `Se guardaron ${otros.length} subnombre(s) como Alias de "${nomDestino}" y se quitaron las fichas duplicadas.`
+                    : `Se anexaron ${otros.length} ficha(s) en "${nomDestino}" (${totalFacturasTrasladadas} factura(s) unificadas) y se eliminó el duplicado.`,
+                'success'
+            );
             abrirModalDuplicadosTelefonoClientes();
         }
 
@@ -25812,10 +25964,14 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 }
             }
 
-            // Filtrar por Búsqueda (términos)
+            // Filtrar por Búsqueda (términos, incluyendo Alias / Subnombres)
             if (terms.length > 0) {
+                let extrasCliTableMap = {};
+                try { extrasCliTableMap = JSON.parse(localStorage.getItem('logiflow_clientes_extras_v1') || '{}') || {}; } catch(e) {}
                 filtrados = filtrados.filter(c => {
-                    const rowText = `${c.nombre || ''} ${c.telefono || ''} ${c.direccion || ''} ${c.rango || ''} ${c.sucursalPrincipal || ''} ${c.sucursalesArr.join(' ')} ${c.materialesHabituales.join(' ')}`.toLowerCase();
+                    const extT = extrasCliTableMap[normalizarTextoClave(c.nombre || '')];
+                    const aliasesTxt = (extT && Array.isArray(extT.aliases)) ? extT.aliases.join(' ') : '';
+                    const rowText = `${c.nombre || ''} ${aliasesTxt} ${c.telefono || ''} ${c.direccion || ''} ${c.rango || ''} ${c.sucursalPrincipal || ''} ${c.sucursalesArr.join(' ')} ${c.materialesHabituales.join(' ')}`.toLowerCase();
                     return terms.every(t => rowText.includes(t));
                 });
             }
@@ -25840,7 +25996,7 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             });
 
             if (filtrados.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-500 italic">No se encontraron clientes con los filtros de sucursal, rango o búsqueda aplicados.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 italic">No se encontraron clientes con los filtros de sucursal, rango o búsqueda aplicados.</td></tr>`;
                 return;
             }
 
@@ -25859,10 +26015,19 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 });
             });
 
+            let extrasTablaCliAll = {};
+            try { extrasTablaCliAll = JSON.parse(localStorage.getItem('logiflow_clientes_extras_v1') || '{}') || {}; } catch(e) {}
+
             let html = '';
             for (let i = 0; i < filtrados.length; i++) {
                 const c = filtrados[i];
-                const dupTelCli = mapaDupTelPorClaveCli.get(normalizarTextoClave(c.nombre)) || null;
+                const claveRowCli = normalizarTextoClave(c.nombre);
+                const extRowCli = extrasTablaCliAll[claveRowCli];
+                const aliasesRow = (extRowCli && Array.isArray(extRowCli.aliases)) ? extRowCli.aliases.filter(Boolean) : [];
+                const aliasesRowHtml = aliasesRow.length > 0
+                    ? `<div class="text-[10px] text-indigo-300 font-medium mt-0.5 flex items-center gap-1 flex-wrap" title="Alias / Subnombres vinculados (Maestro de Obra)"><i class="fa-solid fa-tags text-[9px] text-cyan-400"></i> <span>Alias: ${aliasesRow.slice(0, 3).map(a => escTxtDrive(a)).join(', ')}${aliasesRow.length > 3 ? ` (+${aliasesRow.length - 3})` : ''}</span></div>`
+                    : '';
+                const dupTelCli = mapaDupTelPorClaveCli.get(claveRowCli) || null;
                 const avisoDupTelRowHtml = dupTelCli ? `
                     <div class="mt-1">
                         <button type="button" onclick="abrirModalDuplicadosTelefonoClientes('${dupTelCli.tel8}')" class="px-2 py-0.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors" title="Este cliente comparte el teléfono ${dupTelCli.telFormato} con ${escTxtDrive(dupTelCli.otros.join(', '))}. Toca para verificar si es el mismo y anexarlo.">
@@ -25873,93 +26038,103 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 ` : '';
                 
                 const listaTels = parsearListaTelefonos(c.telefono);
-                let telHTML = '<span class="text-slate-500 italic">Sin teléfono</span>';
+                let telHTML = '<span class="text-slate-500 italic text-[11px]">Sin teléfono</span>';
                 if (listaTels.length > 0) {
-                    telHTML = `<div class="space-y-1">` + listaTels.map((t, idxT) => {
+                    telHTML = `<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">` + listaTels.slice(0, 2).map((t, idxT) => {
                         const cleanTel = limpiarTelefonoWhatsApp(t);
-                        const lblTel = listaTels.length > 1 ? `<span class="text-[10px] text-slate-400 font-bold">Tel ${idxT + 1}:</span> ` : '';
-                        return `<div class="flex items-center gap-1">${lblTel}<a href="https://api.whatsapp.com/send?phone=${cleanTel}" target="_blank" class="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-semibold"><i class="fa-brands fa-whatsapp text-xs"></i> ${t}</a></div>`;
-                    }).join('') + `</div>`;
+                        const lblTel = listaTels.length > 1 ? `<span class="text-[9px] text-slate-400 font-bold">T${idxT + 1}:</span> ` : '';
+                        return `<a href="https://api.whatsapp.com/send?phone=${cleanTel}" target="_blank" class="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-semibold text-[11px]">${lblTel}<i class="fa-brands fa-whatsapp text-[11px]"></i> ${t}</a>`;
+                    }).join('') + (listaTels.length > 2 ? `<span class="text-[9px] text-slate-400">+${listaTels.length - 2}</span>` : '') + `</div>`;
                 }
 
                 const listaDirs = parsearListaUbicaciones(c.direccion);
-                let dirHTML = '<span class="text-slate-500 italic">Sin dirección</span>';
+                let dirHTML = '<span class="text-slate-500 italic text-[10px]">Sin dirección</span>';
                 if (listaDirs.length > 0) {
-                    dirHTML = `<div class="space-y-1">` + listaDirs.map((d, idxD) => {
-                        const infoUbic = detectarTipoUbicacion(d);
-                        const lblDir = listaDirs.length > 1 ? `<span class="text-[10px] text-slate-400 font-bold">Ubic. ${idxD + 1}:</span> ` : '';
-                        if (infoUbic.tipo === 'maps') {
-                            return `<div>${lblDir}<a href="${infoUbic.url}" target="_blank" class="text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1 font-medium"><i class="fa-solid fa-map-location-dot"></i> Google Maps</a></div>`;
-                        } else if (infoUbic.tipo === 'waze') {
-                            return `<div>${lblDir}<a href="${infoUbic.url}" target="_blank" class="text-[#33ccff] hover:text-blue-300 inline-flex items-center gap-1 font-medium"><i class="fa-brands fa-waze"></i> Waze</a></div>`;
-                        } else if (infoUbic.tipo === 'link') {
-                            return `<div>${lblDir}<a href="${infoUbic.url}" target="_blank" class="text-accentBlue hover:text-blue-300 inline-flex items-center gap-1 font-medium"><i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir Enlace</a></div>`;
-                        } else {
-                            return `<div class="text-slate-200 leading-snug">${lblDir}<i class="fa-solid fa-location-dot text-rose-400 mr-1"></i>${repararTextoCodificado(d)}</div>`;
-                        }
-                    }).join('') + `</div>`;
+                    const d0 = listaDirs[0];
+                    const infoUbic = detectarTipoUbicacion(d0);
+                    const extraU = listaDirs.length > 1 ? ` <span class="text-[9px] text-cyan-400 font-semibold">(+${listaDirs.length - 1} ubic.)</span>` : '';
+                    if (infoUbic.tipo === 'maps') {
+                        dirHTML = `<a href="${infoUbic.url}" target="_blank" class="text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1 text-[10px] font-medium"><i class="fa-solid fa-map-location-dot"></i> Google Maps</a>${extraU}`;
+                    } else if (infoUbic.tipo === 'waze') {
+                        dirHTML = `<a href="${infoUbic.url}" target="_blank" class="text-[#33ccff] hover:text-blue-300 inline-flex items-center gap-1 text-[10px] font-medium"><i class="fa-brands fa-waze"></i> Waze</a>${extraU}`;
+                    } else if (infoUbic.tipo === 'link') {
+                        dirHTML = `<a href="${infoUbic.url}" target="_blank" class="text-accentBlue hover:text-blue-300 inline-flex items-center gap-1 text-[10px] font-medium"><i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir Enlace</a>${extraU}`;
+                    } else {
+                        const txtDirLimpio = repararTextoCodificado(d0);
+                        dirHTML = `<div class="text-[10px] text-slate-400 truncate" title="${escTxtDrive(txtDirLimpio)}"><i class="fa-solid fa-location-dot text-rose-400 mr-1"></i>${escTxtDrive(txtDirLimpio)}${extraU}</div>`;
+                    }
                 }
 
                 const primerTelWa = listaTels.length > 0 ? limpiarTelefonoWhatsApp(listaTels[0]) : '';
                 const correoCliHtml = (c.correo && String(c.correo).trim() !== '')
-                    ? `<div class="text-[10px] text-cyan-400/90 font-normal mt-0.5 flex items-center gap-1"><i class="fa-solid fa-envelope text-[9px]"></i> ${c.correo}</div>`
+                    ? `<div class="text-[10px] text-cyan-400/90 font-normal mt-0.5 truncate" title="${escTxtDrive(c.correo)}"><i class="fa-solid fa-envelope text-[9px] mr-1"></i>${escTxtDrive(c.correo)}</div>`
                     : '';
 
-                let badgeRango = '';
+                let badgeRangoCompact = '';
                 if (c.rango === 'Excelente') {
-                    badgeRango = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> Excelente</span>`;
+                    badgeRangoCompact = `<span title="Cliente Excelente (3 estrellas)" class="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center gap-0.5 shrink-0">★★★</span>`;
                 } else if (c.rango === 'Bueno') {
-                    badgeRango = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i> Bueno</span>`;
+                    badgeRangoCompact = `<span title="Cliente Bueno (2 estrellas)" class="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 inline-flex items-center gap-0.5 shrink-0">★★</span>`;
                 } else {
-                    badgeRango = `<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700 inline-flex items-center gap-1"><i class="fa-solid fa-star text-slate-400"></i> Normal</span>`;
+                    badgeRangoCompact = `<span title="Cliente Normal (1 estrella)" class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-slate-800 text-slate-400 border border-slate-700 inline-flex items-center shrink-0">★</span>`;
                 }
 
-                // Badge de Sucursal de Salida (Origen) con soporte multitienda
                 let sucursalBadgeHTML = getBadgeSucursalHTML(c.sucursalPrincipal);
                 if (c.sucursalesArr.length > 1) {
-                    sucursalBadgeHTML += `<span class="ml-1 text-[10px] text-cyan-400 font-semibold cursor-help" title="También compra en: ${c.sucursalesArr.slice(1).join(', ')}">+${c.sucursalesArr.length - 1} sucursal${c.sucursalesArr.length > 2 ? 'es' : ''}</span>`;
+                    sucursalBadgeHTML += `<div class="text-[9px] text-cyan-400 font-semibold mt-0.5 cursor-help" title="También compra en: ${c.sucursalesArr.slice(1).join(', ')}">+${c.sucursalesArr.length - 1} sucursal${c.sucursalesArr.length > 2 ? 'es' : ''}</div>`;
                 }
 
+                const diasRec = Number(c.diasSinComprar);
+                const recenciaTxt = (c.totalViajes > 0 && isFinite(diasRec) && diasRec < 9000)
+                    ? (diasRec === 0 ? '<span class="text-emerald-400">Hoy</span>' : (diasRec <= 7 ? `<span class="text-cyan-400">Hace ${diasRec}d</span>` : (diasRec <= 30 ? `<span class="text-amber-400">Hace ${diasRec}d</span>` : `<span class="text-rose-400">Hace ${diasRec}d</span>`)))
+                    : '<span class="text-slate-500">Sin compras</span>';
+
                 html += `
-                    <tr class="hover:bg-slate-900/40 transition-colors">
-                        <td class="py-3 px-3 text-center text-slate-500 font-mono">${i + 1}</td>
-                        <td class="py-3 px-3 font-bold text-slate-100">
-                            <button onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" title="Haga clic para ver ficha completa e historial de compras de ${c.nombre}" class="text-left font-bold text-slate-100 hover:text-cyan-400 inline-flex items-center gap-1.5 transition-colors cursor-pointer group">
-                                <span>${c.nombre}</span>
-                                <i class="fa-solid fa-chart-line text-[11px] text-cyan-400/60 group-hover:text-cyan-300"></i>
-                            </button>
+                    <tr class="hover:bg-slate-800/45 transition-colors">
+                        <td class="py-2.5 px-2 text-center text-slate-500 font-mono text-[11px] align-top">${i + 1}</td>
+                        <td class="py-2.5 px-2.5 align-top min-w-0">
+                            <div class="flex items-start gap-1.5">
+                                <button onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" title="Ver ficha completa e historial de compras de ${escTxtDrive(c.nombre)}" class="text-left font-bold text-slate-100 hover:text-cyan-400 leading-snug transition-colors cursor-pointer break-words min-w-0">
+                                    ${escTxtDrive(c.nombre)}
+                                </button>
+                                ${badgeRangoCompact}
+                            </div>
                             ${correoCliHtml}
+                            ${aliasesRowHtml}
                             ${avisoDupTelRowHtml}
                         </td>
-                        <td class="py-3 px-3 text-center whitespace-nowrap">${badgeRango}</td>
-                        <td class="py-3 px-3 whitespace-nowrap">${sucursalBadgeHTML}</td>
-                        <td class="py-3 px-3 text-right whitespace-nowrap">
-                            <span class="text-emerald-400 font-bold block">$${c.totalCompras.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                            <span class="text-[10px] text-slate-400 font-medium">${c.totalViajes} pedido${c.totalViajes === 1 ? '' : 's'}</span>
+                        <td class="py-2.5 px-2 align-top">${sucursalBadgeHTML}</td>
+                        <td class="py-2.5 px-2.5 text-right align-top">
+                            <span class="text-emerald-400 font-black font-mono block text-xs">$${c.totalCompras.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                            <span class="text-[10px] text-slate-400 block">${c.totalViajes} ped. • ${recenciaTxt}</span>
                         </td>
-                        <td class="py-3 px-3 font-medium whitespace-nowrap">${telHTML}</td>
-                        <td class="py-3 px-3">${dirHTML}</td>
-                        <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
-                            <button onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" title="Ver ficha completa e historial de compras" class="px-2.5 py-1 bg-cyan-600/20 hover:bg-cyan-600/30 text-cyan-300 border border-cyan-500/30 rounded-xl text-xs inline-flex items-center gap-1 transition-colors">
-                                <i class="fa-solid fa-address-card"></i> <span class="hidden sm:inline">Ficha</span>
-                            </button>
-                            <button onclick="exportarFichaCompletaClientePDF('${encodeURIComponent(c.nombre)}')" title="Descargar Ficha Completa 360° en PDF" class="px-2 py-1 bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 rounded-xl text-xs inline-flex items-center gap-1 transition-colors cursor-pointer">
-                                <i class="fa-solid fa-file-pdf"></i>
-                            </button>
-                            <button onclick="irASeguimientoCliente('${encodeURIComponent(c.nombre)}')" title="Iniciar seguimiento comercial y fidelización" class="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 rounded-xl text-xs inline-flex items-center gap-1 transition-colors">
-                                <i class="fa-solid fa-user-tag"></i> <span class="hidden sm:inline">Seguimiento</span>
-                            </button>
-                            <button onclick="abrirModalEditarCliente('${encodeURIComponent(c.nombre)}')" title="Editar datos del cliente" class="px-2.5 py-1 bg-blue-600/20 hover:bg-blue-600/30 text-accentBlue border border-blue-500/30 rounded-xl text-xs inline-flex items-center gap-1 transition-colors">
-                                <i class="fa-solid fa-pen"></i> <span class="hidden sm:inline">Editar</span>
-                            </button>
-                            ${primerTelWa ? `
-                                <a href="https://api.whatsapp.com/send?phone=${primerTelWa}" target="_blank" title="Enviar WhatsApp al cliente" class="p-2 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs inline-flex items-center gap-1 transition-colors">
-                                    <i class="fa-brands fa-whatsapp"></i> <span class="hidden sm:inline">WhatsApp</span>
-                                </a>
-                            ` : ''}
-                            <button onclick="eliminarCliente('${encodeURIComponent(c.nombre)}')" title="Eliminar cliente del catálogo" class="px-2.5 py-1 bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 rounded-xl text-xs inline-flex items-center gap-1 transition-colors">
-                                <i class="fa-solid fa-trash"></i> <span class="hidden sm:inline">Eliminar</span>
-                            </button>
+                        <td class="py-2.5 px-2.5 align-top space-y-1 min-w-0">
+                            ${telHTML}
+                            ${dirHTML}
+                        </td>
+                        <td class="py-2.5 px-2 text-right align-top">
+                            <div class="inline-flex items-center justify-end gap-1 flex-wrap">
+                                <button onclick="abrirModalExpedienteCliente('${encodeURIComponent(c.nombre)}')" title="Ver Ficha 360° e historial de compras" class="px-2 py-1 bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-300 border border-cyan-500/35 rounded-lg text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors">
+                                    <i class="fa-solid fa-address-card"></i> <span>Ficha</span>
+                                </button>
+                                <button onclick="exportarFichaCompletaClientePDF('${encodeURIComponent(c.nombre)}')" title="Descargar Ficha 360° en PDF" class="w-6 h-6 bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 rounded-lg text-[10px] inline-flex items-center justify-center cursor-pointer transition-colors">
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </button>
+                                <button onclick="irASeguimientoCliente('${encodeURIComponent(c.nombre)}')" title="Seguimiento comercial y notas" class="w-6 h-6 bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 rounded-lg text-[10px] inline-flex items-center justify-center cursor-pointer transition-colors">
+                                    <i class="fa-solid fa-user-tag"></i>
+                                </button>
+                                <button onclick="abrirModalEditarCliente('${encodeURIComponent(c.nombre)}')" title="Editar cliente" class="w-6 h-6 bg-blue-600/15 hover:bg-blue-600/30 text-accentBlue border border-blue-500/30 rounded-lg text-[10px] inline-flex items-center justify-center cursor-pointer transition-colors">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                ${primerTelWa ? `
+                                    <a href="https://api.whatsapp.com/send?phone=${primerTelWa}" target="_blank" title="Abrir WhatsApp" class="w-6 h-6 bg-emerald-600/15 hover:bg-emerald-600/35 text-emerald-400 border border-emerald-500/30 rounded-lg text-[11px] inline-flex items-center justify-center transition-colors">
+                                        <i class="fa-brands fa-whatsapp"></i>
+                                    </a>
+                                ` : ''}
+                                <button onclick="eliminarCliente('${encodeURIComponent(c.nombre)}')" title="Eliminar cliente" class="w-6 h-6 bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 rounded-lg text-[10px] inline-flex items-center justify-center cursor-pointer transition-colors">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -30840,10 +31015,16 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             // Correo Electrónico
             actualizarVistaExpedienteCorreo(cliente);
 
+            // Alias / Subnombres (Maestro de Obra / Cartera)
+            if (typeof actualizarVistaExpedienteAliases === 'function') {
+                actualizarVistaExpedienteAliases(cliente);
+            }
+
             // Ocultar cajitas de agregado rápido al abrir
             document.getElementById('expedienteBoxAgregarTel')?.classList.add('hidden');
             document.getElementById('expedienteBoxAgregarUbic')?.classList.add('hidden');
             document.getElementById('expedienteBoxEditarCorreo')?.classList.add('hidden');
+            document.getElementById('expedienteBoxAgregarAlias')?.classList.add('hidden');
 
             // Actualizar tarjetas de KPI del cliente
             const kpiTot = document.getElementById('expedienteKpiTotalCompras');
@@ -31145,6 +31326,106 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
             renderClientesTable();
             actualizarVistaExpedienteTelefono(clienteExpedienteActual);
             showToast('Teléfono Removido', 'Se actualizó la lista de teléfonos del cliente.', 'info');
+        }
+
+        function actualizarVistaExpedienteAliases(cliente) {
+            const cont = document.getElementById('expedienteClienteAliases');
+            if (!cont || !cliente || !cliente.nombre) return;
+            const normNom = normalizarTextoClave(cliente.nombre);
+            let aliases = [];
+            try {
+                const extrasAll = JSON.parse(localStorage.getItem('logiflow_clientes_extras_v1') || '{}') || {};
+                const ext = extrasAll[normNom];
+                if (ext && Array.isArray(ext.aliases)) aliases = ext.aliases.filter(Boolean);
+            } catch(e) {}
+            if (aliases.length === 0) {
+                cont.innerHTML = `<span class="text-slate-500 italic text-[11px]">Sin alias ni subnombres registrados. Usa "+ Agregar Alias / Subnombre" si este cliente (ej. maestro de obra) compra a nombre de otros clientes o proyectos.</span>`;
+                return;
+            }
+            cont.innerHTML = aliases.map((al, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-[11px] font-bold">
+                    <i class="fa-solid fa-tag text-[9px] text-cyan-400"></i>
+                    <span>${escTxtDrive(al)}</span>
+                    <button type="button" onclick="eliminarAliasDesdeExpediente(${idx})" class="text-rose-300 hover:text-rose-200 cursor-pointer ml-0.5" title="Quitar alias">
+                        <i class="fa-solid fa-xmark text-[10px]"></i>
+                    </button>
+                </span>
+            `).join('');
+        }
+
+        function toggleAgregarAliasExpediente() {
+            const box = document.getElementById('expedienteBoxAgregarAlias');
+            const inp = document.getElementById('expedienteInputNuevoAlias');
+            if (!box) return;
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden') && inp) {
+                inp.value = '';
+                setTimeout(() => inp.focus(), 50);
+            }
+        }
+
+        function agregarAliasDesdeExpediente() {
+            if (!clienteExpedienteActual || !clienteExpedienteActual.nombre) return;
+            const inp = document.getElementById('expedienteInputNuevoAlias');
+            const nuevoAlias = String(inp ? inp.value : '').trim();
+            if (!nuevoAlias) return;
+
+            const normActual = normalizarTextoClave(clienteExpedienteActual.nombre);
+            const normAlias = normalizarTextoClave(nuevoAlias);
+            if (!normAlias || normAlias === normActual) {
+                showToast('Alias inválido', 'El alias debe ser diferente al nombre principal del cliente.', 'warning');
+                return;
+            }
+
+            // Si ese alias ya existe como ficha aparte en el catálogo, ofrecer absorberlo y borrar el duplicado
+            const existeComoFicha = catalogoClientes.find(c => normalizarTextoClave(c.nombre) === normAlias);
+            if (existeComoFicha) {
+                if (confirm(`"${existeComoFicha.nombre}" ya existe como ficha aparte en la lista de Clientes.\n\n¿Deseas guardarlo como Alias de "${clienteExpedienteActual.nombre}" y QUITAR la ficha duplicada para que todas sus compras sumen aquí sin duplicar ventas?`)) {
+                    guardarAliasYQuitarDuplicadoCliente(clienteExpedienteActual.nombre, existeComoFicha.nombre);
+                    if (inp) inp.value = '';
+                    document.getElementById('expedienteBoxAgregarAlias')?.classList.add('hidden');
+                    abrirModalExpedienteCliente(encodeURIComponent(clienteExpedienteActual.nombre));
+                    showToast('Alias Agregado y Duplicado Quitado', `"${existeComoFicha.nombre}" ahora es alias de "${clienteExpedienteActual.nombre}".`, 'success');
+                    return;
+                }
+            }
+
+            try {
+                const extrasAll = JSON.parse(localStorage.getItem('logiflow_clientes_extras_v1') || '{}') || {};
+                const ext = extrasAll[normActual] || {};
+                const arr = Array.isArray(ext.aliases) ? ext.aliases : [];
+                if (!arr.some(a => normalizarTextoClave(a) === normAlias)) {
+                    arr.push(nuevoAlias);
+                }
+                extrasAll[normActual] = { ...ext, aliases: arr };
+                localStorage.setItem('logiflow_clientes_extras_v1', JSON.stringify(extrasAll));
+            } catch(e) {}
+
+            if (inp) inp.value = '';
+            document.getElementById('expedienteBoxAgregarAlias')?.classList.add('hidden');
+            if (typeof invalidarCacheMetricasClientes === 'function') invalidarCacheMetricasClientes();
+            actualizarVistaExpedienteAliases(clienteExpedienteActual);
+            if (typeof renderClientesTable === 'function') renderClientesTable();
+            abrirModalExpedienteCliente(encodeURIComponent(clienteExpedienteActual.nombre));
+            showToast('Alias Guardado', `Se agregó "${nuevoAlias}" como alias / subnombre de "${clienteExpedienteActual.nombre}".`, 'success');
+        }
+
+        function eliminarAliasDesdeExpediente(idx) {
+            if (!clienteExpedienteActual || !clienteExpedienteActual.nombre) return;
+            const normActual = normalizarTextoClave(clienteExpedienteActual.nombre);
+            try {
+                const extrasAll = JSON.parse(localStorage.getItem('logiflow_clientes_extras_v1') || '{}') || {};
+                const ext = extrasAll[normActual];
+                if (!ext || !Array.isArray(ext.aliases) || idx < 0 || idx >= ext.aliases.length) return;
+                ext.aliases.splice(idx, 1);
+                extrasAll[normActual] = ext;
+                localStorage.setItem('logiflow_clientes_extras_v1', JSON.stringify(extrasAll));
+            } catch(e) {}
+            if (typeof invalidarCacheMetricasClientes === 'function') invalidarCacheMetricasClientes();
+            actualizarVistaExpedienteAliases(clienteExpedienteActual);
+            if (typeof renderClientesTable === 'function') renderClientesTable();
+            abrirModalExpedienteCliente(encodeURIComponent(clienteExpedienteActual.nombre));
+            showToast('Alias Removido', 'Se actualizó la lista de alias / subnombres del cliente.', 'info');
         }
 
         function toggleAgregarUbicacionExpediente() {
