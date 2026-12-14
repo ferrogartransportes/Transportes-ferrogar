@@ -294,9 +294,9 @@
                         </div>
                     </div>
 
-                    <button onclick="cargarDatosDesdeGoogleSheets()" class="px-2.5 sm:px-3.5 py-2 bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 border border-emerald-500/30 rounded-xl text-xs font-medium transition-all flex items-center space-x-1.5 sm:space-x-2">
-                        <i class="fa-solid fa-rotate"></i>
-                        <span class="hidden sm:inline">Sincronizar Datos</span>
+                    <button id="btnSincronizarSheetsAdmin" onclick="cargarDatosDesdeGoogleSheets()" class="px-2.5 sm:px-3.5 py-2 bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 border border-emerald-500/30 rounded-xl text-xs font-medium transition-all flex items-center space-x-1.5 sm:space-x-2 cursor-pointer" title="Sincronizar ahora con Google Sheets">
+                        <i id="iconSincronizarSheetsAdmin" class="fa-solid fa-rotate"></i>
+                        <span id="lblSincronizarSheetsAdmin" class="hidden sm:inline">Sincronizar Datos</span>
                     </button>
                     <button onclick="openConfigModal()" class="px-2.5 sm:px-3.5 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-medium transition-all flex items-center space-x-1.5 sm:space-x-2">
                         <i class="fa-solid fa-gear text-slate-400"></i>
@@ -6937,7 +6937,11 @@
         let currentRole = 'admin';
         let currentDriverKey = '';
 
-        let scriptEndpoint = localStorage.getItem('logiflow_endpoint_v2') || DEFAULT_ENDPOINT;
+        let _rawEndpointLocal = '';
+        try { _rawEndpointLocal = String(localStorage.getItem('logiflow_endpoint_v2') || '').trim(); } catch(e) {}
+        let scriptEndpoint = (_rawEndpointLocal && /^https:\/\/script\.google\.com\/macros\/s\//i.test(_rawEndpointLocal))
+            ? _rawEndpointLocal
+            : DEFAULT_ENDPOINT;
 
         let fechaActualStr = '';
 
@@ -7864,6 +7868,8 @@
             restaurarSesionActiva();
             sincronizarCatalogoClientesDesdeRegistros();
             cargarCotizacionesDeLocalStorage();
+            // Cargar caché instantáneo de IndexedDB en paralelo mientras Google Sheets descarga de inmediato
+            cargarCacheSheetsInstantaneoIDB();
             cargarDatosDesdeGoogleSheets(true);
 
             setInterval(() => {
@@ -7921,10 +7927,299 @@
             }, actionUrl ? 7000 : 3500);
         }
 
+        // ==========================================
+        // CACHÉ INSTANTÁNEO EN INDEXEDDB + INDICADOR DE ESTADO GOOGLE SHEETS
+        // ==========================================
+        function actualizarIndicadorEstadoSheets(estado, detalle = '') {
+            const btn = document.getElementById('btnSincronizarSheetsAdmin');
+            const icon = document.getElementById('iconSincronizarSheetsAdmin');
+            const lbl = document.getElementById('lblSincronizarSheetsAdmin');
+            if (!btn || !icon || !lbl) return;
+            if (estado === 'loading') {
+                btn.className = 'px-2.5 sm:px-3.5 py-2 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 sm:space-x-2 cursor-pointer';
+                icon.className = 'fa-solid fa-rotate fa-spin';
+                lbl.textContent = detalle || 'Cargando Sheets...';
+            } else if (estado === 'ok') {
+                btn.className = 'px-2.5 sm:px-3.5 py-2 bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 border border-emerald-500/30 rounded-xl text-xs font-medium transition-all flex items-center space-x-1.5 sm:space-x-2 cursor-pointer';
+                icon.className = 'fa-solid fa-rotate';
+                lbl.textContent = detalle || 'Sincronizar Datos';
+            } else if (estado === 'error') {
+                btn.className = 'px-2.5 sm:px-3.5 py-2 bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/40 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 sm:space-x-2 cursor-pointer';
+                icon.className = 'fa-solid fa-triangle-exclamation';
+                lbl.textContent = detalle || 'Reintentar Sheets';
+            }
+        }
+
+        function abrirBaseCacheSheetsIDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) { resolve(null); return; }
+                try {
+                    const req = indexedDB.open('logiflow_sheets_cache_db_v1', 1);
+                    req.onupgradeneeded = (ev) => {
+                        const db = ev.target.result;
+                        if (!db.objectStoreNames.contains('snapshots')) {
+                            db.createObjectStore('snapshots');
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => resolve(null);
+                } catch(e) { resolve(null); }
+            });
+        }
+
+        async function guardarCacheSheetsIDB(dataObj) {
+            try {
+                const db = await abrirBaseCacheSheetsIDB();
+                if (!db) return;
+                const tx = db.transaction('snapshots', 'readwrite');
+                tx.objectStore('snapshots').put({ ts: Date.now(), data: dataObj }, 'ultimo_sheets');
+            } catch(e) {}
+        }
+
+        async function cargarCacheSheetsInstantaneoIDB() {
+            try {
+                const db = await abrirBaseCacheSheetsIDB();
+                if (!db) return false;
+                const snap = await new Promise((resolve) => {
+                    const tx = db.transaction('snapshots', 'readonly');
+                    const req = tx.objectStore('snapshots').get('ultimo_sheets');
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+                if (snap && snap.data && snap.data.status === 'success' && (!Array.isArray(registrosGlobales) || registrosGlobales.length === 0)) {
+                    aplicarPayloadGoogleSheetsEnMemoria(snap.data, true);
+                    return true;
+                }
+            } catch(e) {}
+            return false;
+        }
+
+        function aplicarPayloadGoogleSheetsEnMemoria(data, desdeCache = false) {
+            if (!data || data.status !== 'success') return;
+            if (data.conductores && data.conductores.length > 0) {
+                let nuevosDrivers = {};
+                let nuevosCamiones = [];
+                data.conductores.forEach(c => {
+                    nuevosDrivers[c.key] = {
+                        key: c.key, name: c.name, unit: c.unit, phone: limpiarTelefonoWhatsApp(c.phone), pass: c.pass, active: true,
+                        lat: 13.6929, lng: -89.2182, origen: 'FG MATRIZ', destination: 'Sin Asignar',
+                        invoice: 'N/A', client: 'N/A', amount: 0, description: 'N/A', transport: 0
+                    };
+                    if (!nuevosCamiones.some(cam => cam.name === c.unit)) {
+                        nuevosCamiones.push({ id: c.key, name: c.unit });
+                    }
+                });
+                driversData = nuevosDrivers;
+                camionesDisponibles = nuevosCamiones;
+
+                if (!desdeCache) {
+                    const oscarExist = Object.values(driversData).find(d => normalizarTextoClave(d.key) === 'oscar' || normalizarTextoClave(d.name) === 'oscar sanchez');
+                    if ((!oscarExist || String(oscarExist.unit || '').trim() === 'Camión 08') && !localStorage.getItem('logiflow_driver_oscar_eq2_v1')) {
+                        const oscarKeyFinal = oscarExist ? oscarExist.key : 'Oscar';
+                        driversData[oscarKeyFinal] = { ...(oscarExist || driversRespaldo.oscar), key: oscarKeyFinal, name: 'Oscar Sanchez', unit: 'EQ-2', phone: '50379374493', pass: 'Sanchez2026' };
+                        camionesDisponibles = camionesDisponibles.filter(cam => cam.name !== 'Camión 08');
+                        if (!camionesDisponibles.some(cam => cam.name === 'EQ-2')) camionesDisponibles.push({ id: oscarKeyFinal, name: 'EQ-2' });
+                        localStorage.setItem('logiflow_driver_oscar_eq2_v1', '1');
+                        try {
+                            fetch(scriptEndpoint, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                body: JSON.stringify({
+                                    action: 'saveDriver',
+                                    driver: { key: oscarKeyFinal, name: 'Oscar Sanchez', unit: 'EQ-2', phone: '50379374493', pass: 'Sanchez2026' }
+                                })
+                            }).catch(() => {});
+                        } catch (eOsc) {}
+                    }
+                }
+            } else if (Object.keys(driversData).length === 0) {
+                driversData = driversRespaldo;
+                camionesDisponibles = camionesRespaldo;
+            }
+
+            if (Array.isArray(data.registros)) {
+                registrosGlobales = data.registros.map((item, index) => {
+                    const estadoLimpio = String(item.estado || '').trim();
+                    const cleanFact = String(item.factura || '').trim().toLowerCase();
+                    const localEntrega = (typeof buscarEntregaConfirmadaLocal === 'function')
+                        ? buscarEntregaConfirmadaLocal(item.factura)
+                        : entregasConfirmadasLocales[cleanFact];
+                    const localPod = (typeof obtenerComprobanteLocal === 'function')
+                        ? obtenerComprobanteLocal(item.factura)
+                        : null;
+
+                    const esEntregado = (estadoLimpio.toLowerCase() === 'entregado') ||
+                                        (estadoLimpio.toLowerCase() === 'entregada') ||
+                                        (estadoLimpio.toLowerCase() === 'finalizado') ||
+                                        (estadoLimpio.toLowerCase() === 'completado') ||
+                                        Boolean(localEntrega) ||
+                                        Boolean(localPod) ||
+                                        Boolean(item.fotoComprobante) ||
+                                        Boolean(item.firmaDigital) ||
+                                        Boolean(item.horaEntrega);
+                    const coords = obtenerCoordenadas(item.destino);
+                    const fechaRecuperada = item.fecha || item.fechaHora || fechaActualStr;
+
+                    let fProg = item.fechaProgramada || '';
+                    if (typeof fProg === 'string' && fProg.includes('T')) {
+                        fProg = fProg.split('T')[0];
+                    }
+
+                    let driverKeyNormalizado = item.driverKey || '';
+                    let conductorNormalizado = item.conductor || '';
+                    if (conductorNormalizado) {
+                        const choferMatch = Object.values(driversData).find(d => normalizarTextoClave(d.name) === normalizarTextoClave(conductorNormalizado));
+                        if (choferMatch) {
+                            driverKeyNormalizado = choferMatch.key;
+                            conductorNormalizado = choferMatch.name;
+                        }
+                    }
+
+                    const clienteResuelto = resolverNombreClienteRenombrado(item.cliente || '');
+                    const subsResueltas = Array.isArray(item.subFacturas)
+                        ? item.subFacturas.map(sf => (sf && sf.cliente ? { ...sf, cliente: resolverNombreClienteRenombrado(sf.cliente) } : sf))
+                        : [];
+
+                    return {
+                        id: index + 1,
+                        ordenAsignacion: item.ordenAsignacion || (index + 1),
+                        fecha: fechaRecuperada,
+                        origen: item.origen || '',
+                        driverKey: driverKeyNormalizado,
+                        conductor: conductorNormalizado,
+                        camion: item.camion || '',
+                        factura: item.factura || '',
+                        cliente: clienteResuelto,
+                        telefonoCliente: item.telefonoCliente || '',
+                        monto: parseFloat(item.monto) || 0,
+                        transporte: parseFloat(item.transporte) || 0,
+                        descripcion: item.descripcion || '',
+                        destino: item.destino || '',
+                        lat: coords.lat,
+                        lng: coords.lng,
+                        estado: esEntregado ? 'Entregado' : (item.estado === 'En Tránsito' ? 'En Tránsito' : 'Pendiente'),
+                        estadoFactura: item.estadoFactura || 'N/A',
+                        tipoViaje: item.tipoViaje || 'N/A',
+                        cantidadMercaderia: item.cantidadMercaderia || '',
+                        horarioEntrega: item.horarioEntrega || 'Cualquier hora',
+                        fechaProgramada: fProg,
+                        horaEntrega: item.horaEntrega || (localEntrega ? localEntrega.horaEntrega : '') || (localPod ? localPod.fechaHora : ''),
+                        motivoRetraso: item.motivoRetraso || (localEntrega ? localEntrega.motivoRetraso : ''),
+                        fotoComprobante: item.fotoComprobante || (localEntrega ? localEntrega.fotoComprobante : '') || (localPod ? localPod.fotoComprobante : ''),
+                        firmaDigital: item.firmaDigital || (localEntrega ? localEntrega.firmaDigital : '') || (localPod ? localPod.firmaDigital : ''),
+                        receptorNombre: item.receptorNombre || (localEntrega ? localEntrega.receptorNombre : '') || (localPod ? localPod.receptorNombre : ''),
+                        linkUbicacion: item.linkUbicacion || (item.destino && /^https?:\/\//i.test(item.destino) ? item.destino : ''),
+                        subFacturas: subsResueltas,
+                        jsonData: item.jsonData || null,
+                        jsonRaw: item.jsonRaw || '',
+                        tipoDocumento: item.tipoDocumento || ((String(item.factura || '').toUpperCase().startsWith('CCF') || String(item.factura || '').toUpperCase().includes('CREDITO')) ? 'CCF' : 'FACTURA'),
+                        drivePdfUrl: item.drivePdfUrl || '',
+                        notas: item.notas || (typeof obtenerNotasFacturaLocal === 'function' ? obtenerNotasFacturaLocal(item.factura, item.tipoDocumento || '') : '') || ''
+                    };
+                });
+
+                registrosGlobales.forEach(r => {
+                    if (esRegistroEntregado(r)) {
+                        r.estado = 'Entregado';
+                        if (!desdeCache) {
+                            registrarEntregaConfirmadaLocal(r.factura, {
+                                horaEntrega: r.horaEntrega,
+                                motivoRetraso: r.motivoRetraso,
+                                fotoComprobante: r.fotoComprobante,
+                                firmaDigital: r.firmaDigital,
+                                receptorNombre: r.receptorNombre
+                            });
+                        }
+                    }
+                });
+
+                if (typeof recalcularMontosTodosJsonVinculados === 'function') {
+                    recalcularMontosTodosJsonVinculados();
+                }
+                sincronizarCatalogoClientesDesdeRegistros();
+            }
+
+            if (Array.isArray(data.clientes) && data.clientes.length > 0) {
+                let eliminados = [];
+                try {
+                    const raw = localStorage.getItem('logiflow_clientes_eliminados_v1');
+                    if (raw) eliminados = JSON.parse(raw);
+                } catch(e) {}
+
+                data.clientes.forEach(c => {
+                    if (c.nombre) {
+                        const nom = resolverNombreClienteRenombrado(String(c.nombre).trim());
+                        const tel = String(c.telefono || '').trim();
+                        const dir = String(c.direccion || '').trim();
+                        const cor = String(c.correo || c.email || '').trim();
+                        const claveC = normalizarTextoClave(nom);
+                        if (!claveC || eliminados.includes(claveC)) return;
+
+                        let idx = catalogoClientes.findIndex(x => normalizarTextoClave(x.nombre) === claveC);
+                        if (idx >= 0) {
+                            if (tel && !catalogoClientes[idx].telefono) catalogoClientes[idx].telefono = tel;
+                            if (dir && dir !== 'Sin dirección registrada' && (!catalogoClientes[idx].direccion || catalogoClientes[idx].direccion === 'Sin dirección registrada')) catalogoClientes[idx].direccion = dir;
+                            if (cor && !catalogoClientes[idx].correo) catalogoClientes[idx].correo = cor;
+                        } else {
+                            catalogoClientes.push({
+                                nombre: nom,
+                                telefono: tel,
+                                direccion: dir || 'Sin dirección registrada',
+                                correo: cor
+                            });
+                        }
+                    }
+                });
+                depurarDuplicadosCatalogo();
+                renderClientesTable();
+                poblarAutocompletadoClientes();
+            }
+
+            if (Array.isArray(data.productosCostos) && data.productosCostos.length > 0 && typeof importarCostosProductosDesdeSheets === 'function') {
+                importarCostosProductosDesdeSheets(data.productosCostos);
+            }
+            if (typeof importarNotasClientesDesdeSheets === 'function') {
+                importarNotasClientesDesdeSheets(Array.isArray(data.notasClientes) ? data.notasClientes : []);
+            }
+            if (data.respaldoMontosManuales && typeof data.respaldoMontosManuales === 'object' && typeof importarRespaldoMontosManualesDesdeSheets === 'function') {
+                importarRespaldoMontosManualesDesdeSheets(data.respaldoMontosManuales);
+            }
+            if (Array.isArray(data.cotizaciones) && data.cotizaciones.length > 0) {
+                let eliminadasCot = [];
+                try {
+                    const raw = localStorage.getItem('logiflow_cotizaciones_eliminadas_v1');
+                    if (raw) eliminadasCot = JSON.parse(raw);
+                } catch(e) {}
+                data.cotizaciones.forEach(cotRemota => {
+                    if (!cotRemota || (!cotRemota.id && !cotRemota.folio)) return;
+                    const idRef = String(cotRemota.id || cotRemota.folio).trim();
+                    if (eliminadasCot.includes(idRef)) return;
+                    const idx = cotizacionesGlobales.findIndex(c => String(c.id).trim() === idRef || (cotRemota.folio && String(c.folio).trim() === String(cotRemota.folio).trim()));
+                    if (idx >= 0) {
+                        cotizacionesGlobales[idx] = Object.assign({}, cotizacionesGlobales[idx], cotRemota);
+                    } else {
+                        cotizacionesGlobales.push(cotRemota);
+                    }
+                });
+                guardarCotizacionesEnLocalStorage();
+                renderCotizacionesTable();
+            }
+
+            if (typeof invalidarCacheMetricasClientes === 'function') invalidarCacheMetricasClientes();
+            if (document.getElementById('loginScreen').classList.contains('hidden')) {
+                if (currentRole === 'admin') {
+                    actualizarTodoAdmin();
+                    poblarSelectsAsignacionConductores();
+                    renderConductoresGestionTable();
+                } else if (currentRole === 'driver' && currentDriverKey) {
+                    initDriverDashboard();
+                }
+            }
+        }
+
         let _promesaCargaSheetsActual = null;
         async function cargarDatosDesdeGoogleSheets(silent = false) {
             if (!scriptEndpoint) return;
-            // Evitar peticiones simultáneas apiladas (si ya hay una descarga en curso, reutilizarla)
             if (_promesaCargaSheetsActual) {
                 if (!silent && document.getElementById('loginScreen').classList.contains('hidden')) {
                     showToast('Sincronizando', 'Ya hay una carga de Google Sheets en curso, esperando respuesta...', 'info');
@@ -7932,6 +8227,7 @@
                 return _promesaCargaSheetsActual;
             }
             const sinDatosAun = (!Array.isArray(registrosGlobales) || registrosGlobales.length === 0);
+            actualizarIndicadorEstadoSheets('loading', 'Cargando Sheets...');
             if ((!silent || sinDatosAun) && document.getElementById('loginScreen').classList.contains('hidden')) {
                 showToast('Sincronizando', 'Descargando datos desde Google Sheets...', 'info');
             }
@@ -7945,244 +8241,20 @@
                 const data = await response.json();
 
                 if (data.status === 'success') {
-                    if (data.conductores && data.conductores.length > 0) {
-                        let nuevosDrivers = {};
-                        let nuevosCamiones = [];
-                        
-                        data.conductores.forEach(c => {
-                            nuevosDrivers[c.key] = {
-                                key: c.key, name: c.name, unit: c.unit, phone: limpiarTelefonoWhatsApp(c.phone), pass: c.pass, active: true,
-                                lat: 13.6929, lng: -89.2182, origen: 'FG MATRIZ', destination: 'Sin Asignar',
-                                invoice: 'N/A', client: 'N/A', amount: 0, description: 'N/A', transport: 0
-                            };
-                            if (!nuevosCamiones.some(cam => cam.name === c.unit)) {
-                                nuevosCamiones.push({ id: c.key, name: c.unit });
-                            }
-                        });
-                        driversData = nuevosDrivers;
-                        camionesDisponibles = nuevosCamiones;
-
-                        // Asegurar registro/actualización de Oscar Sanchez con unidad EQ-2 en Google Sheets
-                        const oscarExist = Object.values(driversData).find(d => normalizarTextoClave(d.key) === 'oscar' || normalizarTextoClave(d.name) === 'oscar sanchez');
-                        if ((!oscarExist || String(oscarExist.unit || '').trim() === 'Camión 08') && !localStorage.getItem('logiflow_driver_oscar_eq2_v1')) {
-                            const oscarKeyFinal = oscarExist ? oscarExist.key : 'Oscar';
-                            driversData[oscarKeyFinal] = { ...(oscarExist || driversRespaldo.oscar), key: oscarKeyFinal, name: 'Oscar Sanchez', unit: 'EQ-2', phone: '50379374493', pass: 'Sanchez2026' };
-                            camionesDisponibles = camionesDisponibles.filter(cam => cam.name !== 'Camión 08');
-                            if (!camionesDisponibles.some(cam => cam.name === 'EQ-2')) camionesDisponibles.push({ id: oscarKeyFinal, name: 'EQ-2' });
-                            localStorage.setItem('logiflow_driver_oscar_eq2_v1', '1');
-                            try {
-                                fetch(scriptEndpoint, {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                    body: JSON.stringify({
-                                        action: 'saveDriver',
-                                        driver: { key: oscarKeyFinal, name: 'Oscar Sanchez', unit: 'EQ-2', phone: '50379374493', pass: 'Sanchez2026' }
-                                    })
-                                }).catch(() => {});
-                            } catch (eOsc) {}
-                        }
-                    } else {
-                        if(Object.keys(driversData).length === 0) {
-                            driversData = driversRespaldo;
-                            camionesDisponibles = camionesRespaldo;
-                        }
-                    }
-
-                    if (Array.isArray(data.registros)) {
-                        registrosGlobales = data.registros.map((item, index) => {
-                            const estadoLimpio = String(item.estado || '').trim();
-                            const cleanFact = String(item.factura || '').trim().toLowerCase();
-                            const localEntrega = (typeof buscarEntregaConfirmadaLocal === 'function') 
-                                ? buscarEntregaConfirmadaLocal(item.factura) 
-                                : entregasConfirmadasLocales[cleanFact];
-                            const localPod = (typeof obtenerComprobanteLocal === 'function') 
-                                ? obtenerComprobanteLocal(item.factura) 
-                                : null;
-
-                            const esEntregado = (estadoLimpio.toLowerCase() === 'entregado') ||
-                                                (estadoLimpio.toLowerCase() === 'entregada') ||
-                                                (estadoLimpio.toLowerCase() === 'finalizado') ||
-                                                (estadoLimpio.toLowerCase() === 'completado') ||
-                                                Boolean(localEntrega) || 
-                                                Boolean(localPod) ||
-                                                Boolean(item.fotoComprobante) ||
-                                                Boolean(item.firmaDigital) ||
-                                                Boolean(item.horaEntrega);
-                            const coords = obtenerCoordenadas(item.destino);
-                            const fechaRecuperada = item.fecha || item.fechaHora || fechaActualStr;
-
-                            let fProg = item.fechaProgramada || '';
-                            if (typeof fProg === 'string' && fProg.includes('T')) {
-                                fProg = fProg.split('T')[0];
-                            }
-
-                            let driverKeyNormalizado = item.driverKey || '';
-                            let conductorNormalizado = item.conductor || '';
-                            if (conductorNormalizado) {
-                                const choferMatch = Object.values(driversData).find(d => normalizarTextoClave(d.name) === normalizarTextoClave(conductorNormalizado));
-                                if (choferMatch) {
-                                    driverKeyNormalizado = choferMatch.key;
-                                    conductorNormalizado = choferMatch.name;
-                                }
-                            }
-
-                            const clienteResuelto = resolverNombreClienteRenombrado(item.cliente || '');
-                            const subsResueltas = Array.isArray(item.subFacturas)
-                                ? item.subFacturas.map(sf => (sf && sf.cliente ? { ...sf, cliente: resolverNombreClienteRenombrado(sf.cliente) } : sf))
-                                : [];
-
-                            return {
-                                id: index + 1,
-                                ordenAsignacion: item.ordenAsignacion || (index + 1),
-                                fecha: fechaRecuperada,
-                                origen: item.origen || '',
-                                driverKey: driverKeyNormalizado,
-                                conductor: conductorNormalizado,
-                                camion: item.camion || '',
-                                factura: item.factura || '',
-                                cliente: clienteResuelto,
-                                telefonoCliente: item.telefonoCliente || '',
-                                monto: parseFloat(item.monto) || 0,
-                                transporte: parseFloat(item.transporte) || 0,
-                                descripcion: item.descripcion || '',
-                                destino: item.destino || '',
-                                lat: coords.lat,
-                                lng: coords.lng,
-                                estado: esEntregado ? 'Entregado' : (item.estado === 'En Tránsito' ? 'En Tránsito' : 'Pendiente'),
-                                estadoFactura: item.estadoFactura || 'N/A',
-                                tipoViaje: item.tipoViaje || 'N/A',
-                                cantidadMercaderia: item.cantidadMercaderia || '',
-                                horarioEntrega: item.horarioEntrega || 'Cualquier hora',
-                                fechaProgramada: fProg,
-                                horaEntrega: item.horaEntrega || (localEntrega ? localEntrega.horaEntrega : '') || (localPod ? localPod.fechaHora : ''),
-                                motivoRetraso: item.motivoRetraso || (localEntrega ? localEntrega.motivoRetraso : ''),
-                                fotoComprobante: item.fotoComprobante || (localEntrega ? localEntrega.fotoComprobante : '') || (localPod ? localPod.fotoComprobante : ''),
-                                firmaDigital: item.firmaDigital || (localEntrega ? localEntrega.firmaDigital : '') || (localPod ? localPod.firmaDigital : ''),
-                                receptorNombre: item.receptorNombre || (localEntrega ? localEntrega.receptorNombre : '') || (localPod ? localPod.receptorNombre : ''),
-                                linkUbicacion: item.linkUbicacion || (item.destino && /^https?:\/\//i.test(item.destino) ? item.destino : ''),
-                                subFacturas: subsResueltas,
-                                jsonData: item.jsonData || null,
-                                jsonRaw: item.jsonRaw || '',
-                                tipoDocumento: item.tipoDocumento || ((String(item.factura || '').toUpperCase().startsWith('CCF') || String(item.factura || '').toUpperCase().includes('CREDITO')) ? 'CCF' : 'FACTURA'),
-                                drivePdfUrl: item.drivePdfUrl || '',
-                                notas: item.notas || (typeof obtenerNotasFacturaLocal === 'function' ? obtenerNotasFacturaLocal(item.factura, item.tipoDocumento || '') : '') || ''
-                            };
-                        });
-
-                        // Re-asegurar que cualquier registro entregado mantenga permanentemente su estado 'Entregado'
-                        registrosGlobales.forEach(r => {
-                            if (esRegistroEntregado(r)) {
-                                r.estado = 'Entregado';
-                                registrarEntregaConfirmadaLocal(r.factura, {
-                                    horaEntrega: r.horaEntrega,
-                                    motivoRetraso: r.motivoRetraso,
-                                    fotoComprobante: r.fotoComprobante,
-                                    firmaDigital: r.firmaDigital,
-                                    receptorNombre: r.receptorNombre
-                                });
-                            }
-                        });
-
-                        // Recalcular IVA 13% + montoTotalOperacion en memoria en todos los JSON ya vinculados (sin saturar localStorage en cada sincronización)
-                        if (typeof recalcularMontosTodosJsonVinculados === 'function') {
-                            recalcularMontosTodosJsonVinculados();
-                        }
-
-                        sincronizarCatalogoClientesDesdeRegistros();
-                    }
-
-                    // Cargar catálogo de clientes provenientes de la hoja "CLIENTES" de Google Sheets (SIN DUPLICADOS)
-                    if (Array.isArray(data.clientes) && data.clientes.length > 0) {
-                        let eliminados = [];
-                        try {
-                            const raw = localStorage.getItem('logiflow_clientes_eliminados_v1');
-                            if (raw) eliminados = JSON.parse(raw);
-                        } catch(e) {}
-
-                        data.clientes.forEach(c => {
-                            if (c.nombre) {
-                                const nom = resolverNombreClienteRenombrado(String(c.nombre).trim());
-                                const tel = String(c.telefono || '').trim();
-                                const dir = String(c.direccion || '').trim();
-                                const cor = String(c.correo || c.email || '').trim();
-                                const claveC = normalizarTextoClave(nom);
-                                if (!claveC || eliminados.includes(claveC)) return;
-                                
-                                let idx = catalogoClientes.findIndex(x => normalizarTextoClave(x.nombre) === claveC);
-                                if (idx >= 0) {
-                                    if (tel && !catalogoClientes[idx].telefono) catalogoClientes[idx].telefono = tel;
-                                    if (dir && dir !== 'Sin dirección registrada' && (!catalogoClientes[idx].direccion || catalogoClientes[idx].direccion === 'Sin dirección registrada')) catalogoClientes[idx].direccion = dir;
-                                    if (cor && !catalogoClientes[idx].correo) catalogoClientes[idx].correo = cor;
-                                } else {
-                                    catalogoClientes.push({
-                                        nombre: nom,
-                                        telefono: tel,
-                                        direccion: dir || 'Sin dirección registrada',
-                                        correo: cor
-                                    });
-                                }
-                            }
-                        });
-                        depurarDuplicadosCatalogo();
-                        renderClientesTable();
-                        poblarAutocompletadoClientes();
-                    }
-
-                    // Cargar costos y fichas de productos sincronizados desde la hoja "PRODUCTOS_COSTOS"
-                    if (Array.isArray(data.productosCostos) && data.productosCostos.length > 0 && typeof importarCostosProductosDesdeSheets === 'function') {
-                        importarCostosProductosDesdeSheets(data.productosCostos);
-                    }
-
-                    // Cargar notas comerciales, teléfonos contactados y conversaciones desde la hoja "NOTAS_CLIENTES"
-                    if (typeof importarNotasClientesDesdeSheets === 'function') {
-                        importarNotasClientesDesdeSheets(Array.isArray(data.notasClientes) ? data.notasClientes : []);
-                    }
-
-                    // Sincronizar respaldo de montos manuales desde la hoja aparte "RESPALDO_MONTOS_MANUALES"
-                    if (data.respaldoMontosManuales && typeof data.respaldoMontosManuales === 'object' && typeof importarRespaldoMontosManualesDesdeSheets === 'function') {
-                        importarRespaldoMontosManualesDesdeSheets(data.respaldoMontosManuales);
-                    }
-
-                    // Cargar cotizaciones provenientes de la hoja "COTIZACIONES" de Google Sheets
-                    if (Array.isArray(data.cotizaciones) && data.cotizaciones.length > 0) {
-                        let eliminadasCot = [];
-                        try {
-                            const raw = localStorage.getItem('logiflow_cotizaciones_eliminadas_v1');
-                            if (raw) eliminadasCot = JSON.parse(raw);
-                        } catch(e) {}
-
-                        data.cotizaciones.forEach(cotRemota => {
-                            if (!cotRemota || (!cotRemota.id && !cotRemota.folio)) return;
-                            const idRef = String(cotRemota.id || cotRemota.folio).trim();
-                            if (eliminadasCot.includes(idRef)) return;
-
-                            const idx = cotizacionesGlobales.findIndex(c => String(c.id).trim() === idRef || (cotRemota.folio && String(c.folio).trim() === String(cotRemota.folio).trim()));
-                            if (idx >= 0) {
-                                cotizacionesGlobales[idx] = Object.assign({}, cotizacionesGlobales[idx], cotRemota);
-                            } else {
-                                cotizacionesGlobales.push(cotRemota);
-                            }
-                        });
-                        guardarCotizacionesEnLocalStorage();
-                        renderCotizacionesTable();
-                    }
-
-                    if (document.getElementById('loginScreen').classList.contains('hidden')) {
-                        if (currentRole === 'admin') {
-                            actualizarTodoAdmin();
-                            poblarSelectsAsignacionConductores();
-                            renderConductoresGestionTable();
-                        } else if (currentRole === 'driver' && currentDriverKey) {
-                            initDriverDashboard();
-                        }
-                        if (!silent || sinDatosAun) showToast('Sincronizado', `Datos cargados correctamente (${registrosGlobales.length} registros, ${catalogoClientes.length} clientes).`);
+                    aplicarPayloadGoogleSheetsEnMemoria(data, false);
+                    guardarCacheSheetsIDB(data);
+                    actualizarIndicadorEstadoSheets('ok', `Sincronizado (${registrosGlobales.length})`);
+                    if (document.getElementById('loginScreen').classList.contains('hidden') && (!silent || sinDatosAun)) {
+                        showToast('Sincronizado', `Datos cargados correctamente (${registrosGlobales.length} registros, ${catalogoClientes.length} clientes).`);
                     }
                 } else if (data && data.status === 'error') {
                     console.error('Error reportado por Apps Script:', data.message);
+                    actualizarIndicadorEstadoSheets('error', 'Error Sheets');
                     if (!silent || sinDatosAun) showToast('Error en Google Sheets', data.message || 'Apps Script devolvió un error.', 'error');
                 }
             } catch (err) {
                 console.error('Error al cargar datos desde Google Sheets:', err);
+                actualizarIndicadorEstadoSheets('error', 'Reintentar Sheets');
                 if (!silent || sinDatosAun) showToast('Sin conexión con Sheets', `No se pudieron descargar los datos (${err.message || 'Error de red'}).`, 'error');
             } finally {
                 _promesaCargaSheetsActual = null;
@@ -30121,33 +30193,9 @@ Si ahorita estás cotizando alguna obra, ampliación o necesitas reabastecer hie
                 return;
             }
 
-            // Pre-mapear clientes que comparten el mismo teléfono para mostrar el aviso directo en su fila
-            const dupsTelInfo = (typeof obtenerGruposDuplicadosPorTelefono === 'function')
-                ? obtenerGruposDuplicadosPorTelefono(clientesConMetricas)
-                : { grupos: [] };
-            const mapaDupTelPorClaveCli = new Map();
-            (dupsTelInfo.grupos || []).forEach(g => {
-                g.clientes.forEach(gc => {
-                    const cl = normalizarTextoClave(gc.nombre);
-                    const otros = g.clientes.filter(o => normalizarTextoClave(o.nombre) !== cl).map(o => o.nombre);
-                    if (cl && otros.length > 0 && !mapaDupTelPorClaveCli.has(cl)) {
-                        mapaDupTelPorClaveCli.set(cl, { tel8: g.tel8, telFormato: g.telFormato, otros });
-                    }
-                });
-            });
-
             let html = '';
             for (let i = 0; i < filtrados.length; i++) {
                 const c = filtrados[i];
-                const dupTelCli = mapaDupTelPorClaveCli.get(normalizarTextoClave(c.nombre)) || null;
-                const avisoDupTelRowHtml = dupTelCli ? `
-                    <div class="mt-1">
-                        <button type="button" onclick="abrirModalDuplicadosTelefonoClientes('${dupTelCli.tel8}')" class="px-2 py-0.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors" title="Este cliente comparte el teléfono ${dupTelCli.telFormato} con ${escTxtDrive(dupTelCli.otros.join(', '))}. Toca para verificar si es el mismo y anexarlo.">
-                            <i class="fa-solid fa-phone-volume text-amber-300"></i>
-                            <span>Mismo tel. que <strong>${escTxtDrive(dupTelCli.otros[0])}</strong>${dupTelCli.otros.length > 1 ? ` (+${dupTelCli.otros.length - 1})` : ''} — ¿Anexar?</span>
-                        </button>
-                    </div>
-                ` : '';
                 const normKey = c.normNom;
 
                 // Contacto Teléfono / WhatsApp
