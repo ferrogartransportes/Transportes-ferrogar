@@ -7867,10 +7867,10 @@
             cargarDatosDesdeGoogleSheets(true);
 
             setInterval(() => {
-                if(currentRole && document.getElementById('loginScreen').classList.contains('hidden')) {
+                if (!document.hidden && currentRole && document.getElementById('loginScreen').classList.contains('hidden')) {
                     cargarDatosDesdeGoogleSheets(true);
                 }
-            }, 15000);
+            }, 60000);
 
             iniciarVigilanteActualizacionesSilenciosas();
         };
@@ -7921,14 +7921,27 @@
             }, actionUrl ? 7000 : 3500);
         }
 
+        let _promesaCargaSheetsActual = null;
         async function cargarDatosDesdeGoogleSheets(silent = false) {
             if (!scriptEndpoint) return;
-            if (!silent && document.getElementById('loginScreen').classList.contains('hidden')) {
-                showToast('Sincronizando', 'Consultando hoja de cálculo...', 'info');
+            // Evitar peticiones simultáneas apiladas (si ya hay una descarga en curso, reutilizarla)
+            if (_promesaCargaSheetsActual) {
+                if (!silent && document.getElementById('loginScreen').classList.contains('hidden')) {
+                    showToast('Sincronizando', 'Ya hay una carga de Google Sheets en curso, esperando respuesta...', 'info');
+                }
+                return _promesaCargaSheetsActual;
+            }
+            const sinDatosAun = (!Array.isArray(registrosGlobales) || registrosGlobales.length === 0);
+            if ((!silent || sinDatosAun) && document.getElementById('loginScreen').classList.contains('hidden')) {
+                showToast('Sincronizando', 'Descargando datos desde Google Sheets...', 'info');
             }
 
+            _promesaCargaSheetsActual = (async () => {
             try {
                 const response = await fetch(scriptEndpoint);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
                 const data = await response.json();
 
                 if (data.status === 'success') {
@@ -8070,24 +8083,7 @@
                             }
                         });
 
-                        // Restaurar en memoria local los JSON sincronizados desde Sheets y recalcular IVA 13% + montoTotalOperacion en todos los JSON ya vinculados
-                        registrosGlobales.forEach(r => {
-                            if (r.jsonRaw) {
-                                guardarJsonFacturaLocal(r.factura, r.jsonRaw, r.tipoDocumento || '');
-                            }
-                            if (r.subFacturas && Array.isArray(r.subFacturas)) {
-                                r.subFacturas.forEach(sf => {
-                                    const rawS = sf.jsonRaw || (sf.jsonData ? JSON.stringify(sf.jsonData) : '');
-                                    if (rawS) {
-                                        const tipoSf = sf.tipo || '';
-                                        if (sf.numero) guardarJsonFacturaLocal(sf.numero, rawS, tipoSf);
-                                        if (sf.factura) guardarJsonFacturaLocal(sf.factura, rawS, tipoSf);
-                                        if (sf.docCompleto) guardarJsonFacturaLocal(sf.docCompleto, rawS, tipoSf);
-                                    }
-                                });
-                            }
-                        });
-
+                        // Recalcular IVA 13% + montoTotalOperacion en memoria en todos los JSON ya vinculados (sin saturar localStorage en cada sincronización)
                         if (typeof recalcularMontosTodosJsonVinculados === 'function') {
                             recalcularMontosTodosJsonVinculados();
                         }
@@ -8179,13 +8175,20 @@
                         } else if (currentRole === 'driver' && currentDriverKey) {
                             initDriverDashboard();
                         }
-                        if (!silent) showToast('Sincronizado', `Datos y conductores cargados correctamente desde la nube.`);
+                        if (!silent || sinDatosAun) showToast('Sincronizado', `Datos cargados correctamente (${registrosGlobales.length} registros, ${catalogoClientes.length} clientes).`);
                     }
+                } else if (data && data.status === 'error') {
+                    console.error('Error reportado por Apps Script:', data.message);
+                    if (!silent || sinDatosAun) showToast('Error en Google Sheets', data.message || 'Apps Script devolvió un error.', 'error');
                 }
             } catch (err) {
                 console.error('Error al cargar datos desde Google Sheets:', err);
-                if (!silent) showToast('Aviso', 'No se pudieron descargar los datos remotos.', 'error');
+                if (!silent || sinDatosAun) showToast('Sin conexión con Sheets', `No se pudieron descargar los datos (${err.message || 'Error de red'}).`, 'error');
+            } finally {
+                _promesaCargaSheetsActual = null;
             }
+            })();
+            return _promesaCargaSheetsActual;
         }
 
         function setRole(role) {
